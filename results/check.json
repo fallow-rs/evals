@@ -1,0 +1,967 @@
+{
+ "label": "check",
+ "tasks_total": 219,
+ "status_counts": {
+  "ok": 119,
+  "not_measured": 100
+ },
+ "excluded_by_repo": [
+  [
+   "ChainSafe/lodestar",
+   "not_measured",
+   1
+  ],
+  [
+   "GladysAssistant/Gladys",
+   "not_measured",
+   1
+  ],
+  [
+   "Milkdown/milkdown",
+   "not_measured",
+   1
+  ],
+  [
+   "Mintplex-Labs/anything-llm",
+   "not_measured",
+   1
+  ],
+  [
+   "NVIDIA/NemoClaw",
+   "not_measured",
+   1
+  ],
+  [
+   "RocketChat/Rocket.Chat.ReactNative",
+   "not_measured",
+   1
+  ],
+  [
+   "RooCodeInc/Roo-Code",
+   "not_measured",
+   1
+  ],
+  [
+   "TryGhost/Ghost",
+   "not_measured",
+   1
+  ],
+  [
+   "TypeCellOS/BlockNote",
+   "not_measured",
+   1
+  ],
+  [
+   "appium/appium-inspector",
+   "not_measured",
+   1
+  ],
+  [
+   "aralroca/next-translate",
+   "not_measured",
+   1
+  ],
+  [
+   "assistant-ui/assistant-ui",
+   "not_measured",
+   1
+  ],
+  [
+   "aws-amplify/amplify-ui",
+   "not_measured",
+   1
+  ],
+  [
+   "better-auth/better-auth",
+   "not_measured",
+   1
+  ],
+  [
+   "camunda/camunda-modeler",
+   "not_measured",
+   1
+  ],
+  [
+   "can1357/oh-my-pi",
+   "not_measured",
+   1
+  ],
+  [
+   "chimurai/http-proxy-middleware",
+   "not_measured",
+   1
+  ],
+  [
+   "cloudflare/workers-sdk",
+   "not_measured",
+   3
+  ],
+  [
+   "code-charity/youtube",
+   "not_measured",
+   1
+  ],
+  [
+   "code-yeongyu/oh-my-openagent",
+   "not_measured",
+   1
+  ],
+  [
+   "cthackers/adm-zip",
+   "not_measured",
+   1
+  ],
+  [
+   "cytoscape/cytoscape.js",
+   "not_measured",
+   1
+  ],
+  [
+   "decaporg/decap-cms",
+   "not_measured",
+   1
+  ],
+  [
+   "denoland/std",
+   "not_measured",
+   1
+  ],
+  [
+   "docsifyjs/docsify",
+   "not_measured",
+   1
+  ],
+  [
+   "dsherret/ts-morph",
+   "not_measured",
+   1
+  ],
+  [
+   "ember-cli/ember-cli",
+   "not_measured",
+   1
+  ],
+  [
+   "ether/etherpad",
+   "not_measured",
+   1
+  ],
+  [
+   "excalidraw/excalidraw",
+   "not_measured",
+   1
+  ],
+  [
+   "facebook/stylex",
+   "not_measured",
+   2
+  ],
+  [
+   "fastify/fastify",
+   "not_measured",
+   1
+  ],
+  [
+   "ghostfolio/ghostfolio",
+   "not_measured",
+   1
+  ],
+  [
+   "google/zx",
+   "not_measured",
+   1
+  ],
+  [
+   "hapijs/joi",
+   "not_measured",
+   1
+  ],
+  [
+   "haraka/Haraka",
+   "not_measured",
+   1
+  ],
+  [
+   "highcharts/highcharts",
+   "not_measured",
+   1
+  ],
+  [
+   "hotwired/turbo",
+   "not_measured",
+   1
+  ],
+  [
+   "iOfficeAI/AionUi",
+   "not_measured",
+   1
+  ],
+  [
+   "jestjs/jest",
+   "not_measured",
+   1
+  ],
+  [
+   "jhlywa/chess.js",
+   "not_measured",
+   1
+  ],
+  [
+   "katspaugh/wavesurfer.js",
+   "not_measured",
+   1
+  ],
+  [
+   "kepano/defuddle",
+   "not_measured",
+   1
+  ],
+  [
+   "maplibre/maplibre-gl-js",
+   "not_measured",
+   2
+  ],
+  [
+   "marko-js/marko",
+   "not_measured",
+   1
+  ],
+  [
+   "mikro-orm/mikro-orm",
+   "not_measured",
+   1
+  ],
+  [
+   "mnfst/manifest",
+   "not_measured",
+   1
+  ],
+  [
+   "moment/luxon",
+   "not_measured",
+   1
+  ],
+  [
+   "monkeytypegame/monkeytype",
+   "not_measured",
+   1
+  ],
+  [
+   "mozilla/pdf.js",
+   "not_measured",
+   1
+  ],
+  [
+   "mui/mui-x",
+   "not_measured",
+   1
+  ],
+  [
+   "nock/nock",
+   "not_measured",
+   1
+  ],
+  [
+   "open-gsd/gsd-core",
+   "not_measured",
+   5
+  ],
+  [
+   "openai/codex-plugin-cc",
+   "not_measured",
+   1
+  ],
+  [
+   "openai/openai-agents-js",
+   "not_measured",
+   5
+  ],
+  [
+   "openapi-ts/openapi-typescript",
+   "not_measured",
+   1
+  ],
+  [
+   "orval-labs/orval",
+   "not_measured",
+   1
+  ],
+  [
+   "prettier/prettier",
+   "not_measured",
+   1
+  ],
+  [
+   "proj4js/proj4js",
+   "not_measured",
+   1
+  ],
+  [
+   "puppeteer/puppeteer",
+   "not_measured",
+   1
+  ],
+  [
+   "react-hook-form/react-hook-form",
+   "not_measured",
+   2
+  ],
+  [
+   "reactjs/react-rails",
+   "not_measured",
+   1
+  ],
+  [
+   "remotion-dev/remotion",
+   "not_measured",
+   2
+  ],
+  [
+   "reown-com/appkit",
+   "not_measured",
+   1
+  ],
+  [
+   "shaka-project/shaka-player",
+   "not_measured",
+   1
+  ],
+  [
+   "siimon/prom-client",
+   "not_measured",
+   1
+  ],
+  [
+   "simple-icons/simple-icons",
+   "not_measured",
+   1
+  ],
+  [
+   "stdlib-js/stdlib",
+   "not_measured",
+   7
+  ],
+  [
+   "surveyjs/survey-library",
+   "not_measured",
+   1
+  ],
+  [
+   "taiga-family/taiga-ui",
+   "not_measured",
+   1
+  ],
+  [
+   "tailwindlabs/tailwindcss",
+   "not_measured",
+   1
+  ],
+  [
+   "twentyhq/twenty",
+   "not_measured",
+   1
+  ],
+  [
+   "unocss/unocss",
+   "not_measured",
+   1
+  ],
+  [
+   "unplugin/unplugin-vue-components",
+   "not_measured",
+   1
+  ],
+  [
+   "usebruno/bruno",
+   "not_measured",
+   1
+  ],
+  [
+   "vercel/ai",
+   "not_measured",
+   3
+  ],
+  [
+   "vueuse/vueuse",
+   "not_measured",
+   1
+  ],
+  [
+   "webdriverio/webdriverio",
+   "not_measured",
+   1
+  ],
+  [
+   "wxt-dev/wxt",
+   "not_measured",
+   1
+  ]
+ ],
+ "uninformative_repos": [],
+ "analysis_tasks": 119,
+ "analysis_repos": [
+  "Automattic/mongoose",
+  "MetaMask/metamask-mobile",
+  "MultiQC/MultiQC",
+  "QwenLM/qwen-code",
+  "Shopify/hydrogen",
+  "TanStack/form",
+  "TanStack/router",
+  "antvis/G2",
+  "asciidwango/js-primer",
+  "codeceptjs/CodeceptJS",
+  "firefox-devtools/profiler",
+  "formbricks/formbricks",
+  "getsentry/sentry-javascript",
+  "gpbl/react-day-picker",
+  "grommet/grommet",
+  "gsd-build/get-shit-done",
+  "gsd-build/gsd-2",
+  "honojs/hono",
+  "jsonata-js/jsonata",
+  "less/less.js",
+  "lightdash/lightdash",
+  "mui/base-ui",
+  "nodejs/undici",
+  "notionnext-org/NotionNext",
+  "owid/owid-grapher",
+  "playcanvas/engine",
+  "preactjs/preact",
+  "recharts/recharts",
+  "rollup/rollup",
+  "sveltejs/svelte",
+  "thlorenz/doctoc",
+  "withastro/starlight"
+ ],
+ "runs_per_task": [
+  5
+ ],
+ "m0": {
+  "x_files_changed": {
+   "or": 0.7720655569077202,
+   "p": 0.43667073008699164,
+   "ci": [
+    0.4023147887135282,
+    1.4816388581421893
+   ]
+  },
+  "x_lines_changed": {
+   "or": 0.8874077412136249,
+   "p": 0.4515460122214854,
+   "ci": [
+    0.6502282004091801,
+    1.2111017311619354
+   ]
+  },
+  "dispersion": 1.8206572137247443
+ },
+ "primary": [
+  {
+   "predictor": "clone_siblings",
+   "or": 0.9753258734617374,
+   "p": 0.880606266799521,
+   "ci95": [
+    0.7039878082179357,
+    1.3512457862756284
+   ],
+   "ci90": [
+    0.7418706627100994,
+    1.2822458243177957
+   ],
+   "nonzero": 42,
+   "p_holm": 1.0,
+   "verdict": "inconclusive"
+  },
+  {
+   "predictor": "hidden_coupling",
+   "or": 1.056546220028306,
+   "p": 0.6992717743553166,
+   "ci95": [
+    0.7992579436449344,
+    1.3966578924012631
+   ],
+   "ci90": [
+    0.8359358723661288,
+    1.3353774517373282
+   ],
+   "nonzero": 6,
+   "p_holm": 1.0,
+   "verdict": "inconclusive"
+  },
+  {
+   "predictor": "dead_code",
+   "or": 1.0117967650119013,
+   "p": 0.9515076264658437,
+   "ci95": [
+    0.6933326611284611,
+    1.4765389705171712
+   ],
+   "ci90": [
+    0.7367716360406764,
+    1.3894843987072671
+   ],
+   "nonzero": 33,
+   "p_holm": 1.0,
+   "verdict": "inconclusive"
+  },
+  {
+   "predictor": "search_gap",
+   "or": 1.0935136331620583,
+   "p": 0.6166140624951653,
+   "ci95": [
+    0.770610962639642,
+    1.5517195107312003
+   ],
+   "ci90": [
+    0.8152128116649132,
+    1.4668219743371713
+   ],
+   "nonzero": 29,
+   "p_holm": 1.0,
+   "verdict": "inconclusive"
+  },
+  {
+   "predictor": "cyclomatic",
+   "or": 0.9149992578387983,
+   "p": 0.5906393381817897,
+   "ci95": [
+    0.6619890112684051,
+    1.2647092740125518
+   ],
+   "ci90": [
+    0.6973498493144328,
+    1.2005790818892832
+   ],
+   "nonzero": 119,
+   "p_holm": 1.0,
+   "verdict": "inconclusive"
+  },
+  {
+   "predictor": "cognitive",
+   "or": 0.9694303291996521,
+   "p": 0.8526611870207322,
+   "ci95": [
+    0.6985942060913566,
+    1.3452661859741317
+   ],
+   "ci90": [
+    0.7363795311862485,
+    1.2762374881037377
+   ],
+   "nonzero": 106,
+   "p_holm": 1.0,
+   "verdict": "inconclusive"
+  }
+ ],
+ "joint": {
+  "clone_siblings": {
+   "or": 1.0927736438827151,
+   "p": 0.652738675554674,
+   "ci95": [
+    0.7425030003176782,
+    1.6082820355659047
+   ]
+  },
+  "hidden_coupling": {
+   "or": 1.0923772358101875,
+   "p": 0.5698187657012882,
+   "ci95": [
+    0.8054463711550153,
+    1.4815238705528255
+   ]
+  },
+  "dead_code": {
+   "or": 0.9796071010712142,
+   "p": 0.9254477153111598,
+   "ci95": [
+    0.6362513196703418,
+    1.5082563175921697
+   ]
+  },
+  "search_gap": {
+   "or": 1.1506209211035676,
+   "p": 0.489578158723187,
+   "ci95": [
+    0.7728548607610605,
+    1.7130363944111038
+   ]
+  },
+  "cyclomatic": {
+   "or": 0.5088212102881933,
+   "p": 0.2233617749608764,
+   "ci95": [
+    0.17149022568580058,
+    1.50970134305782
+   ]
+  },
+  "cognitive": {
+   "or": 1.799454361703825,
+   "p": 0.2758700237524079,
+   "ci95": [
+    0.6254808131497166,
+    5.176875024429977
+   ]
+  }
+ },
+ "blocks": {
+  "fallow": {
+   "F": 0.21179229314640086,
+   "df": [
+    4,
+    79
+   ],
+   "p": 0.9311700177416583,
+   "deviance_drop_pct_of_m0": 0.8464049012540634
+  },
+  "human": {
+   "F": 0.7710691197200688,
+   "df": [
+    2,
+    79
+   ],
+   "p": 0.4659673414648753,
+   "deviance_drop_pct_of_m0": 1.5407470036824924
+  }
+ },
+ "deviance": {
+  "m0": 191.99985766145002,
+  "m1": 188.167068615226,
+  "null": 314.68537879635096
+ },
+ "betabinomial": [
+  {
+   "predictor": "clone_siblings",
+   "or": 0.9600606350657862,
+   "p": 0.7735723274726969,
+   "ci95": [
+    0.7272940793802071,
+    1.2673228741094642
+   ],
+   "converged": true,
+   "precision": 10.39148590473441
+  },
+  {
+   "predictor": "hidden_coupling",
+   "or": 1.045033975040004,
+   "p": 0.7103324959186046,
+   "ci95": [
+    0.8282804284374039,
+    1.3185099774097162
+   ],
+   "converged": true,
+   "precision": 10.559058353885511
+  },
+  {
+   "predictor": "dead_code",
+   "or": 0.9992586118225896,
+   "p": 0.9963776767245167,
+   "ci95": [
+    0.7254736888754084,
+    1.3763666258516682
+   ],
+   "converged": true,
+   "precision": 10.44916828993002
+  },
+  {
+   "predictor": "search_gap",
+   "or": 1.0829280948755502,
+   "p": 0.5975548835012213,
+   "ci95": [
+    0.8056464986214997,
+    1.4556424693428103
+   ],
+   "converged": true,
+   "precision": 10.592814103714991
+  },
+  {
+   "predictor": "cyclomatic",
+   "or": 0.9345975902641923,
+   "p": 0.625521720462852,
+   "ci95": [
+    0.712284488944847,
+    1.2262974545768457
+   ],
+   "converged": true,
+   "precision": 10.657597047975479
+  },
+  {
+   "predictor": "cognitive",
+   "or": 0.9883606528706711,
+   "p": 0.9335705127533803,
+   "ci95": [
+    0.7505122975687156,
+    1.3015866406286298
+   ],
+   "converged": true,
+   "precision": 10.47322246583196
+  }
+ ],
+ "quartiles": {
+  "clone_siblings": [
+   {
+    "bin": "0 to 1",
+    "tasks": 92,
+    "pooled": 0.46304347826086956,
+    "repo_avg": 0.45342261904761905
+   },
+   {
+    "bin": "2 to 31",
+    "tasks": 27,
+    "pooled": 0.4444444444444444,
+    "repo_avg": 0.4644444444444444
+   }
+  ],
+  "hidden_coupling": [
+   {
+    "bin": "0 to 4",
+    "tasks": 119,
+    "pooled": 0.4588235294117647,
+    "repo_avg": 0.45005208333333335
+   }
+  ],
+  "dead_code": [
+   {
+    "bin": "0 to 1",
+    "tasks": 99,
+    "pooled": 0.4727272727272727,
+    "repo_avg": 0.45075268817204295
+   },
+   {
+    "bin": "2 to 83",
+    "tasks": 20,
+    "pooled": 0.39,
+    "repo_avg": 0.33030303030303027
+   }
+  ],
+  "search_gap": [
+   {
+    "bin": "0 to 770",
+    "tasks": 119,
+    "pooled": 0.4588235294117647,
+    "repo_avg": 0.45005208333333335
+   }
+  ],
+  "cyclomatic": [
+   {
+    "bin": "1 to 4",
+    "tasks": 32,
+    "pooled": 0.48125,
+    "repo_avg": 0.46833333333333327
+   },
+   {
+    "bin": "5 to 12",
+    "tasks": 29,
+    "pooled": 0.5241379310344828,
+    "repo_avg": 0.55
+   },
+   {
+    "bin": "13 to 29",
+    "tasks": 29,
+    "pooled": 0.3448275862068966,
+    "repo_avg": 0.32507936507936513
+   },
+   {
+    "bin": "30 to 172",
+    "tasks": 29,
+    "pooled": 0.4827586206896552,
+    "repo_avg": 0.4404444444444444
+   }
+  ],
+  "cognitive": [
+   {
+    "bin": "0 to 4",
+    "tasks": 32,
+    "pooled": 0.4875,
+    "repo_avg": 0.47666666666666657
+   },
+   {
+    "bin": "5 to 15",
+    "tasks": 28,
+    "pooled": 0.4857142857142857,
+    "repo_avg": 0.47822222222222227
+   },
+   {
+    "bin": "16 to 39",
+    "tasks": 30,
+    "pooled": 0.36666666666666664,
+    "repo_avg": 0.36456140350877186
+   },
+   {
+    "bin": "40 to 358",
+    "tasks": 29,
+    "pooled": 0.496551724137931,
+    "repo_avg": 0.4741341991341991
+   }
+  ],
+  "files_changed": [
+   {
+    "bin": "1 to 2",
+    "tasks": 72,
+    "pooled": 0.5055555555555555,
+    "repo_avg": 0.4877777777777778
+   },
+   {
+    "bin": "3 to 4",
+    "tasks": 24,
+    "pooled": 0.4083333333333333,
+    "repo_avg": 0.35875
+   },
+   {
+    "bin": "5 to 63",
+    "tasks": 23,
+    "pooled": 0.3652173913043478,
+    "repo_avg": 0.3302197802197802
+   }
+  ],
+  "lines_changed": [
+   {
+    "bin": "2 to 9",
+    "tasks": 30,
+    "pooled": 0.4533333333333333,
+    "repo_avg": 0.4583333333333333
+   },
+   {
+    "bin": "10 to 24",
+    "tasks": 30,
+    "pooled": 0.5466666666666666,
+    "repo_avg": 0.4811111111111111
+   },
+   {
+    "bin": "25 to 78",
+    "tasks": 29,
+    "pooled": 0.4689655172413793,
+    "repo_avg": 0.44166666666666665
+   },
+   {
+    "bin": "79 to 5468",
+    "tasks": 30,
+    "pooled": 0.36666666666666664,
+    "repo_avg": 0.36253968253968255
+   }
+  ]
+ },
+ "exploratory": {
+  "per_repo": {},
+  "leave_one_out": {},
+  "variants": {
+   "search_edges": {
+    "or": 0.7951864336177435,
+    "lo": 0.49892284072221527,
+    "hi": 1.2673732541376332,
+    "p": 0.3352209169387673
+   },
+   "search_frac": {
+    "or": 1.13000107024858,
+    "lo": 0.8039528853289402,
+    "hi": 1.5882801617665532,
+    "p": 0.4816540599782586
+   },
+   "search_gap_adjusted_for_edges": {
+    "or": 1.178887679639543,
+    "lo": 0.8155152340071252,
+    "hi": 1.7041694664330005,
+    "p": 0.3814104642691516
+   }
+  }
+ },
+ "describe": {
+  "clone_siblings": {
+   "count": 119.0,
+   "mean": 1.66,
+   "std": 4.26,
+   "min": 0.0,
+   "25%": 0.0,
+   "50%": 0.0,
+   "75%": 1.0,
+   "max": 31.0
+  },
+  "hidden_coupling": {
+   "count": 119.0,
+   "mean": 0.1,
+   "std": 0.51,
+   "min": 0.0,
+   "25%": 0.0,
+   "50%": 0.0,
+   "75%": 0.0,
+   "max": 4.0
+  },
+  "dead_code": {
+   "count": 119.0,
+   "mean": 2.54,
+   "std": 9.38,
+   "min": 0.0,
+   "25%": 0.0,
+   "50%": 0.0,
+   "75%": 1.0,
+   "max": 83.0
+  },
+  "search_gap": {
+   "count": 119.0,
+   "mean": 12.76,
+   "std": 74.1,
+   "min": 0.0,
+   "25%": 0.0,
+   "50%": 0.0,
+   "75%": 0.0,
+   "max": 770.0
+  },
+  "cyclomatic": {
+   "count": 119.0,
+   "mean": 22.37,
+   "std": 30.97,
+   "min": 1.0,
+   "25%": 4.0,
+   "50%": 12.0,
+   "75%": 29.0,
+   "max": 172.0
+  },
+  "cognitive": {
+   "count": 119.0,
+   "mean": 32.38,
+   "std": 54.98,
+   "min": 0.0,
+   "25%": 4.0,
+   "50%": 15.0,
+   "75%": 39.0,
+   "max": 358.0
+  },
+  "files_changed": {
+   "count": 119.0,
+   "mean": 4.09,
+   "std": 7.26,
+   "min": 1.0,
+   "25%": 1.0,
+   "50%": 2.0,
+   "75%": 4.0,
+   "max": 63.0
+  },
+  "lines_changed": {
+   "count": 119.0,
+   "mean": 119.04,
+   "std": 515.85,
+   "min": 2.0,
+   "25%": 9.5,
+   "50%": 24.0,
+   "75%": 78.5,
+   "max": 5468.0
+  },
+  "search_edges": {
+   "count": 119.0,
+   "mean": 106.84,
+   "std": 321.91,
+   "min": 0.0,
+   "25%": 2.0,
+   "50%": 11.0,
+   "75%": 79.0,
+   "max": 3034.0
+  }
+ },
+ "spearman_with_lines": {
+  "clone_siblings": 0.3206748686748059,
+  "hidden_coupling": 0.09841761450599047,
+  "dead_code": 0.37624946928899927,
+  "search_gap": 0.2253301443437464,
+  "cyclomatic": 0.2543354039630641,
+  "cognitive": 0.23669592396313954
+ }
+}

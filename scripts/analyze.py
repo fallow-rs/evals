@@ -9,6 +9,7 @@ Reads the per-instance cache in work/cache/, writes data/metrics_<label>.csv
 import json
 import os
 import sys
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -73,7 +74,11 @@ def design(d, terms):
 
 def glm(d, terms):
     y = np.column_stack([d.k, d.n - d.k])
-    return sm.GLM(y, design(d, terms), family=sm.families.Binomial()).fit(scale="X2")
+    model = sm.GLM(y, design(d, terms), family=sm.families.Binomial())
+    # statsmodels scale="X2" gives a wrong dispersion for a two-column
+    # binomial endog; the Pearson chi-square attribute is correct.
+    first = model.fit()
+    return model.fit(scale=float(first.pearson_chi2 / first.df_resid))
 
 
 class BetaBinomial(GenericLikelihoodModel):
@@ -209,15 +214,63 @@ def run(tasks_csv, label):
             i = list(r.model.exog_names).index(z)
             lo, hi = r.conf_int()[i]
             bb.append({"predictor": c, "or": float(np.exp(r.params[i])), "p": float(r.pvalues[i]),
-                       "ci95": [float(np.exp(lo)), float(np.exp(hi))]})
+                       "ci95": [float(np.exp(lo)), float(np.exp(hi))],
+                       "converged": bool(r.mle_retvals.get("converged", False)),
+                       "precision": float(np.exp(r.params[-1]))})
         except Exception as e:  # report the failure, do not hide it
             bb.append({"predictor": c, "error": str(e)[:200]})
     out["betabinomial"] = bb
     out["quartiles"] = {c: quartiles(d, c) for c in PREDICTORS + CONTROLS}
+    out["exploratory"] = exploratory(d, ctrl)
     out["describe"] = d[PREDICTORS + CONTROLS + ["search_edges"]].describe().round(2).to_dict()
     out["spearman_with_lines"] = {c: float(stats.spearmanr(d[c], d.lines_changed).statistic)
                                   for c in PREDICTORS}
     return out, d
+
+
+def single(d, ctrl, z):
+    """OR per SD with 95% CI for one predictor; None when the fit is not possible."""
+    if d[z].std() == 0 or d.k.sum() == 0:
+        return None
+    try:
+        r = glm(d, ctrl + [z])
+    except Exception:  # a degenerate subset, reported as missing
+        return None
+    lo, hi = np.exp(r.conf_int().loc[z])
+    return {"or": float(np.exp(r.params[z])), "lo": float(lo), "hi": float(hi),
+            "p": float(r.pvalues[z])}
+
+
+def exploratory(d, ctrl):
+    """Not pre-registered. Per-repo fits, leave-one-repo-out, search-gap variants."""
+    out = {"per_repo": {}, "leave_one_out": {}, "variants": {}}
+    big = d.repo.value_counts()
+    for repo in big[big >= 40].index:
+        g = d[d.repo == repo].copy()
+        for c in PREDICTORS:
+            s = g["x_" + c].std()
+            g["z_" + c] = (g["x_" + c] - g["x_" + c].mean()) / s if s > 0 else 0.0
+        out["per_repo"][repo] = {"tasks": len(g), "rate": float(g.k.sum() / g.n.sum()),
+                                 **{c: single(g, ctrl, "z_" + c) for c in PREDICTORS}}
+    for repo in big[big >= 40].index:
+        g = d[d.repo != repo]
+        out["leave_one_out"][repo] = {c: single(g, ctrl, "z_" + c) for c in PREDICTORS}
+    v = d.copy()
+    v["search_frac"] = np.where(v.search_edges > 0, v.search_gap / v.search_edges.clip(lower=1), 0)
+    for c, x in (("search_edges", np.log1p(v.search_edges)), ("search_frac", v.search_frac)):
+        v["z_" + c] = (x - x.mean()) / x.std()
+        out["variants"][c] = single(v, ctrl, "z_" + c)
+    v["z_gap_given_edges"] = v["z_search_gap"]
+    r = glm(v, ctrl + ["z_search_edges", "z_search_gap"])
+    lo, hi = np.exp(r.conf_int().loc["z_search_gap"])
+    out["variants"]["search_gap_adjusted_for_edges"] = {
+        "or": float(np.exp(r.params["z_search_gap"])), "lo": float(lo), "hi": float(hi),
+        "p": float(r.pvalues["z_search_gap"])}
+    return out
+
+
+def cell(r):
+    return "n/a" if r is None else f"{r['or']:.2f} ({r['lo']:.2f} to {r['hi']:.2f})"
 
 
 def fmt(x, nd=2):
@@ -255,25 +308,42 @@ def markdown(o):
         L.append(f"| {k} | {r['F']:.2f} | {r['df'][0]}, {r['df'][1]} | {r['p']:.3g} | "
                  f"{r['deviance_drop_pct_of_m0']:.1f} |")
     L += ["", "Beta-binomial sensitivity (M0 plus one predictor):", "",
-          "| predictor | OR | 95% CI | p |", "|---|---|---|---|"]
+          "| predictor | OR | 95% CI | p | converged | precision |", "|---|---|---|---|---|---|"]
     for r in o["betabinomial"]:
         if "error" in r:
-            L.append(f"| {r['predictor']} | fit failed: {r['error']} | | |")
+            L.append(f"| {r['predictor']} | fit failed: {r['error']} | | | | |")
         else:
             L.append(f"| {r['predictor']} | {fmt(r['or'])} | {fmt(r['ci95'][0])} to "
-                     f"{fmt(r['ci95'][1])} | {r['p']:.3g} |")
+                     f"{fmt(r['ci95'][1])} | {r['p']:.3g} | {r['converged']} | {r['precision']:.1f} |")
     L += ["", "Solve rate by quartile (bins merge where values tie):", "",
           "| variable | bin (raw value) | tasks | pooled rate | repo-average rate |",
           "|---|---|---|---|---|"]
     for c, rows in o["quartiles"].items():
         for r in rows:
             L.append(f"| {c} | {r['bin']} | {r['tasks']} | {r['pooled']:.3f} | {r['repo_avg']:.3f} |")
+    ex = o.get("exploratory", {})
+    if ex.get("per_repo"):
+        L += ["", "Exploratory, not pre-registered. Per-repo fits (repos with 40 or more tasks), "
+              "OR per within-repo SD (95% CI):", "",
+              "| repo | tasks | rate | " + " | ".join(PREDICTORS) + " |",
+              "|---|---|---|" + "---|" * len(PREDICTORS)]
+        for repo, r in ex["per_repo"].items():
+            L.append(f"| {repo} | {r['tasks']} | {r['rate']:.3f} | "
+                     + " | ".join(cell(r[c]) for c in PREDICTORS) + " |")
+        L += ["", "Exploratory. Leave one repo out (pooled model without that repo):", "",
+              "| left out | " + " | ".join(PREDICTORS) + " |", "|---|" + "---|" * len(PREDICTORS)]
+        for repo, r in ex["leave_one_out"].items():
+            L.append(f"| {repo} | " + " | ".join(cell(r[c]) for c in PREDICTORS) + " |")
+    if ex.get("variants"):
+        L += ["", "Exploratory. Search-gap variants: " + "; ".join(
+            f"{k} {cell(v)} p {v['p']:.3g}" for k, v in ex["variants"].items() if v) + "."]
     L += ["", "Spearman correlation with lines_changed: " + ", ".join(
         f"{k} {v:.2f}" for k, v in o["spearman_with_lines"].items()) + "."]
     return "\n".join(L)
 
 
 if __name__ == "__main__":
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
     tasks_csv, label = sys.argv[1], sys.argv[2]
     o, _ = run(tasks_csv, label)
     os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
