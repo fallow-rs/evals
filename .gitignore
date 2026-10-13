@@ -1,0 +1,7 @@
+fallow-src/
+target/
+work/
+.venv/
+__pycache__/
+*.pyc
+work-build.log
