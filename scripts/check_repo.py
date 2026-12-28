@@ -38,8 +38,8 @@ SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA64_RE = re.compile(r"^[0-9a-f]{64}$")
 
 LEAK_PATTERNS = [
-    ("home path (macOS)", re.compile(r"/Users/[A-Za-z0-9._-]+")),
-    ("home path (Linux)", re.compile(r"/home/[A-Za-z0-9._-]+")),
+    ("home path (macOS)", re.compile(r"(?:^|[\s\"'(=:,])/Users/[A-Za-z0-9._-]+")),
+    ("home path (Linux)", re.compile(r"(?:^|[\s\"'(=:,])/home/[A-Za-z0-9._-]+")),
     ("private plans path", re.compile(r"fallow-cloud/plans/")),
     ("private internal path", re.compile(r"fallow-cloud/internal/")),
     ("private .plans path", re.compile(r"\.plans/")),
@@ -264,6 +264,51 @@ def reproduce_study01(errors):
                 )
 
 
+def reproduce_study02(errors):
+    import math
+    import tempfile
+
+    study_dir = os.path.join(ROOT, "studies", "02-dead-code-lifecycle")
+    expected_path = os.path.join(study_dir, "results", "summary.json")
+    if not os.path.isfile(expected_path):
+        return
+    with open(expected_path, encoding="utf-8") as fh:
+        expected = json.load(fh)
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run(
+            [
+                sys.executable,
+                os.path.join(study_dir, "scripts", "analyze.py"),
+                "--data-dir",
+                os.path.join(study_dir, "data"),
+                "--results-dir",
+                tmp,
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        if r.returncode != 0:
+            errors.append(f"study02: analyze.py failed: {r.stderr.strip()}")
+            return
+        with open(os.path.join(tmp, "summary.json"), encoding="utf-8") as fh:
+            got = json.load(fh)
+    for subset in ("all", "installed_only"):
+        for rule, e_row in expected["lifecycle"][subset]["rules"].items():
+            g_row = got["lifecycle"][subset]["rules"][rule]
+            for vk in ("h1_verdict", "h2_verdict", "n_effective", "still_dead", "deleted"):
+                if g_row[vk] != e_row[vk]:
+                    errors.append(f"study02[{subset}:{rule}]: {vk} mismatch")
+            for fk in ("verified_resurrection_rate", "persistence_rate"):
+                if not math.isclose(g_row[fk], e_row[fk], rel_tol=1e-6, abs_tol=1e-8):
+                    errors.append(f"study02[{subset}:{rule}]: {fk} mismatch")
+    for rule, e_q3 in expected["q3_dependencies"].items():
+        g_q3 = got["q3_dependencies"][rule]
+        for k in ("unused_count", "direct_exclusive_count", "exclusive_packages", "exclusive_disk_bytes", "exclusive_osv_unique_advisories"):
+            if g_q3[k] != e_q3[k]:
+                errors.append(f"study02[q3:{rule}]: {k} mismatch (got {g_q3[k]}, expected {e_q3[k]})")
+
+
 def main():
     errors = []
     corpus_entries = check_corpus(errors)
@@ -273,6 +318,7 @@ def main():
     check_leaks(errors)
     if "--reproduce" in sys.argv[1:]:
         reproduce_study01(errors)
+        reproduce_study02(errors)
 
     if errors:
         for e in errors:

@@ -2,18 +2,18 @@
   "schema_version": 1,
   "id": "02-dead-code-lifecycle",
   "title": "Dead-code lifecycle, 180-day resurrection rate, and dependency hygiene",
-  "status": "preregistered",
+  "status": "frozen",
   "design": "deterministic",
   "role": "confirmatory",
   "preregistered_on": "2026-12-28",
-  "completed_on": null,
-  "published_on": null,
-  "preregistration_commit": null,
-  "results_commit": null,
+  "completed_on": "2026-12-28",
+  "published_on": "2026-12-28",
+  "preregistration_commit": "a529152399b7e89c992a03bca65165b15b4003c0",
+  "results_commit": "5528f0cfcc20c2a89929cdb02903363a950232c6",
   "timestamp_authority": "github_release_and_swh",
   "fallow_version": "4.0.1",
   "fallow_commit": "e36b983adf074a1382fb1041fa1a40068986a69d",
-  "agent_generation": "none (deterministic zero-LLM study)",
+  "agent_generation": "none for measurement (deterministic); manual audit of 58 candidates assisted by coding assistant with independent GPT-6.3 Astra spot-checks",
   "corpora": [
     "documenso",
     "plane",
@@ -24,5 +24,17 @@
     "hoppscotch",
     "uptime-kuma"
   ],
-  "frozen_files": {}
+  "frozen_files": {
+    "PREREGISTRATION.md": "c512636b3b42decf2ce6b95ac3755cded5b40a9e07c9f6d96238b9705a827475",
+    "RESULTS.md": "eed73ddfc89625187c2fbb03eaa16e05d18d50b92897a65d96112f8eaf039906",
+    "data/dependencies_t1.csv": "668c28009967dc31569273a052c0dce36024583f262c045a70483ff847b9eff5",
+    "data/lifecycle.csv": "8a76339c428ccaba4f92b3f9b095857a89be34cd59ef85728ecb8ef33552fcb4",
+    "data/package_disk_sizes_t1.csv": "e2f2c03453c50e5f4cacdf882e3377ca7eabc52da7564a4018a42d48296511dc",
+    "data/projects.csv": "aff0c72a44775c1ee600a76a2af7f22f4eff28672525757012182fe0be3c31b7",
+    "data/resurrection_audit.csv": "62add6fb1c43afc038970940d4b414645e46540fa3499fd1453b6e588ebc834f",
+    "results/summary.json": "7f204101de41e00fd48b61d82082ef5f423666fa183386eb1405d05ae4ab6c51",
+    "results/summary.md": "89514711544eec95935e312a34bd0ccc85ddf3ca664e0b0073a5d89b2b18b9ae",
+    "scripts/analyze.py": "3c307da18d490661f40cfb4da2c01694ae6e4dcacedf3ffe3f0054870191bea5",
+    "scripts/measure.py": "bdc8f3a433f71bb2d7d1579a1dccfa62faa23bf441dc9fdd2a5cdde6fc3d3faa"
+  }
 }

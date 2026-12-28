@@ -41,7 +41,9 @@
       "commit": "cc491f1ec224bda8d3e09338e291ca11fe47641a",
       "role": "held_out",
       "tuned_by": [],
-      "spent_by": [],
+      "spent_by": [
+        "02-dead-code-lifecycle"
+      ],
       "notes": "Pinned precision corpus app monorepo (matches fallow benchmarks/rule-precision.json)."
     },
     "plane": {
@@ -50,7 +52,9 @@
       "commit": "723bb178f97b87e80a23df9eed134eb1388d7465",
       "role": "held_out",
       "tuned_by": [],
-      "spent_by": [],
+      "spent_by": [
+        "02-dead-code-lifecycle"
+      ],
       "notes": "Pinned precision corpus app monorepo."
     },
     "immich": {
@@ -59,7 +63,9 @@
       "commit": "7b27863b13d7ec52340e87637d71a39aa8d7efc0",
       "role": "held_out",
       "tuned_by": [],
-      "spent_by": [],
+      "spent_by": [
+        "02-dead-code-lifecycle"
+      ],
       "notes": "Pinned precision corpus app monorepo."
     },
     "react-hook-form": {
@@ -68,7 +74,9 @@
       "commit": "f3fd1bf4a3cb1265171adfc778f279a3c7e06fc5",
       "role": "held_out",
       "tuned_by": [],
-      "spent_by": [],
+      "spent_by": [
+        "02-dead-code-lifecycle"
+      ],
       "notes": "Pinned precision corpus library."
     },
     "dub": {
@@ -77,7 +85,9 @@
       "commit": "6b463b4bdd9ed2fd9aa416f67b5b77d317b1471e",
       "role": "held_out",
       "tuned_by": [],
-      "spent_by": [],
+      "spent_by": [
+        "02-dead-code-lifecycle"
+      ],
       "notes": "Pinned precision corpus Next.js app monorepo."
     },
     "ghostfolio": {
@@ -86,7 +96,9 @@
       "commit": "9cad9e102795aca04a6a58232a22a3fadc680383",
       "role": "held_out",
       "tuned_by": [],
-      "spent_by": [],
+      "spent_by": [
+        "02-dead-code-lifecycle"
+      ],
       "notes": "Pinned precision corpus Angular and NestJS app."
     },
     "hoppscotch": {
@@ -95,7 +107,9 @@
       "commit": "6177eae1875ea4cc8fc46604d65bf85478912d85",
       "role": "held_out",
       "tuned_by": [],
-      "spent_by": [],
+      "spent_by": [
+        "02-dead-code-lifecycle"
+      ],
       "notes": "Pinned precision corpus Vue app monorepo."
     },
     "uptime-kuma": {
@@ -104,7 +118,9 @@
       "commit": "d35c3fafa1da1fe42d86de55e60632255fd9a225",
       "role": "held_out",
       "tuned_by": [],
-      "spent_by": [],
+      "spent_by": [
+        "02-dead-code-lifecycle"
+      ],
       "notes": "Pinned precision corpus Vue and Node app."
     }
   }

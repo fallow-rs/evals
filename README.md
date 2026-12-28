@@ -33,6 +33,14 @@ Read [`LEDGER.md`](LEDGER.md) for the full table.
 | 2026-10-13 | [01-agent-legibility](studies/01-agent-legibility/RESULTS.md) | `search_gap` | observational | OR 1.31 / SD | 1.10 to 1.56 | 0.0111 | **contradicted** |
 | 2026-10-13 | [01-agent-legibility](studies/01-agent-legibility/RESULTS.md) | `cyclomatic` | observational | OR 0.72 / SD | 0.60 to 0.87 | 0.00309 | **rejected** |
 | 2026-10-13 | [01-agent-legibility](studies/01-agent-legibility/RESULTS.md) | `cognitive` | observational | OR 0.71 / SD | 0.59 to 0.85 | 0.000886 | **rejected** |
+| 2026-12-28 | [02-dead-code-lifecycle](studies/02-dead-code-lifecycle/RESULTS.md) | `unused-export (resurrection)` | deterministic | 2.8% (N=1136) | 1.4% to 4.0% | n/a | **supported** |
+| 2026-12-28 | [02-dead-code-lifecycle](studies/02-dead-code-lifecycle/RESULTS.md) | `unused-type (resurrection)` | deterministic | 1.0% (14/1363) | 0.0% to 1.4% | n/a | **supported** |
+| 2026-12-28 | [02-dead-code-lifecycle](studies/02-dead-code-lifecycle/RESULTS.md) | `unused-file (resurrection)` | deterministic | 1.0% (9/912) | 0.1% to 2.2% | n/a | **supported** |
+| 2026-12-28 | [02-dead-code-lifecycle](studies/02-dead-code-lifecycle/RESULTS.md) | `unused-dependency (resurrection)` | deterministic | 1.9% (2/103) | 0.0% to 3.4% | n/a | **supported** |
+| 2026-12-28 | [02-dead-code-lifecycle](studies/02-dead-code-lifecycle/RESULTS.md) | `unused-export (persistence)` | deterministic | 71.2% (784/1101) | 51.5% to 85.4% | n/a | **supported** |
+| 2026-12-28 | [02-dead-code-lifecycle](studies/02-dead-code-lifecycle/RESULTS.md) | `unused-type (persistence)` | deterministic | 84.1% (1134/1349) | 36.2% to 96.7% | n/a | **inconclusive** |
+| 2026-12-28 | [02-dead-code-lifecycle](studies/02-dead-code-lifecycle/RESULTS.md) | `unused-file (persistence)` | deterministic | 53.2% (479/900) | 21.4% to 94.4% | n/a | **inconclusive** |
+| 2026-12-28 | [02-dead-code-lifecycle](studies/02-dead-code-lifecycle/RESULTS.md) | `unused-dependency (persistence)` | deterministic | 81.2% (82/101) | 64.2% to 95.5% | n/a | **supported** |
 
 ## Studies
 
@@ -41,6 +49,11 @@ Read [`LEDGER.md`](LEDGER.md) for the full table.
   Multi-SWE-bench and SWE-bench-Live after controlling for patch size and
   repository. See [`PUBLICATION-NOTES.md`](studies/01-agent-legibility/PUBLICATION-NOTES.md)
   for post-study audit notes and limitations.
+- [`studies/02-dead-code-lifecycle/`](studies/02-dead-code-lifecycle/README.md) (frozen, deterministic):
+  tracks Fallow 4.0.1 dead-code findings across 180 days of git history on
+  the eight pinned held-out repositories (`prereg/02-dead-code-lifecycle`),
+  measuring verified resurrection rates, persistence rates, and deduplicated
+  dependency disk and OSV advisory footprints at `T1`.
 
 ## Verify locally
 
