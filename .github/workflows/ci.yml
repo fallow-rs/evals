@@ -20,7 +20,7 @@ jobs:
           cache-dependency-path: studies/01-agent-legibility/requirements.txt
 
       - name: Install Study 01 analysis dependencies
-        run: python -m pip install --require-hashes=false -r studies/01-agent-legibility/requirements.txt
+        run: python -m pip install -r studies/01-agent-legibility/requirements.txt
 
       - name: Run repository checks and reproduce Study 01
         run: python scripts/check_repo.py --reproduce
