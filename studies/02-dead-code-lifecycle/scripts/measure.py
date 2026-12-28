@@ -29,6 +29,7 @@ Q3_RULES = ("unused-dependency", "unused-dev-dependency")
 DAYS_180 = 180 * 86400
 INSTALL_TIMEOUT = 300
 FALLOW_TIMEOUT = 300
+PINNED_FALLOW_VERSION = "4.0.1"
 
 INSTALLERS = [
     ("pnpm-lock.yaml", ["pnpm", "install", "--frozen-lockfile", "--ignore-scripts"]),
@@ -52,11 +53,23 @@ def sh(args, cwd=None, env=None, ok=(0,), timeout=300):
     return r.stdout
 
 
+def resolve_bin(name):
+    """Resolve binary path, bypassing mise shims so repo mise.toml/.nvmrc never override tools."""
+    if os.path.isabs(name) and os.path.isfile(name):
+        return name
+    if shutil.which("mise"):
+        r = subprocess.run(["mise", "which", name], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip() and os.path.isfile(r.stdout.strip()):
+            return r.stdout.strip()
+    return shutil.which(name) or name
+
+
 def fallow_version(fallow_bin):
-    return sh([fallow_bin, "--version"]).strip().splitlines()[0]
+    first = sh([fallow_bin, "--version"]).strip().splitlines()[0]
+    return first.split()[1] if first.startswith("fallow ") and len(first.split()) >= 2 else first
 
 
-def run_fallow_dead_code(fallow_bin, cwd):
+def run_fallow_dead_code(fallow_bin, expected_ver, cwd):
     env = dict(os.environ)
     env["FALLOW_TELEMETRY"] = "off"
     env["FALLOW_TELEMETRY_DISABLED"] = "1"
@@ -68,7 +81,15 @@ def run_fallow_dead_code(fallow_bin, cwd):
         ok=(0, 1),
         timeout=FALLOW_TIMEOUT,
     )
-    return json.loads(out)
+    report = json.loads(out)
+    got_ver = report.get("version")
+    if got_ver != expected_ver:
+        raise RuntimeError(f"fallow version mismatch in {cwd}: expected {expected_ver}, got {got_ver}")
+    if report.get("protocol_version") != 1:
+        raise RuntimeError(
+            f"unexpected fallow protocol_version in {cwd}: {report.get('protocol_version')!r}"
+        )
+    return report
 
 
 def extract_findings(report, allowed_rules):
@@ -115,11 +136,13 @@ def try_install(wt):
     lockfile, cmd = detect_installer(wt)
     if not cmd:
         return True, "no_lockfile"
-    if shutil.which(cmd[0]) is None:
+    real_bin = resolve_bin(cmd[0])
+    if not os.path.isfile(real_bin):
         return False, f"missing_bin:{cmd[0]}"
+    full_cmd = [real_bin, *cmd[1:]]
     try:
         subprocess.run(
-            cmd,
+            full_cmd,
             cwd=wt,
             capture_output=True,
             text=True,
@@ -163,15 +186,10 @@ def export_exists_in_text(text, symbol):
         )
     esc = re.escape(symbol)
     patterns = [
-        # export [declare] [abstract] [async] (function|const|let|var|class|type|interface|enum|namespace) NAME
         rf"\bexport\s+(?:declare\s+)?(?:abstract\s+)?(?:async\s+)?(?:function\*?|const|let|var|class|type|interface|enum|namespace)\s+{esc}\b",
-        # export { ..., NAME, ... } or export { ..., Foo as NAME, ... }
         rf"\bexport\s+(?:type\s+)?\{{[^}}]*\b{esc}\b[^}}]*\}}",
-        # export * as NAME from ...
         rf"\bexport\s+\*\s+as\s+{esc}\b",
-        # destructuring export: export const { NAME } = ... or export const [NAME] = ...
         rf"\bexport\s+(?:const|let|var)\s*[\{{\[][^\n=\}}\]]*\b{esc}\b",
-        # CommonJS exports.NAME = / module.exports.NAME =
         rf"\b(?:module\.)?exports\.{esc}\s*=",
     ]
     return any(re.search(p, text, re.MULTILINE) for p in patterns)
@@ -190,7 +208,6 @@ def dep_exists_in_pkg(wt, pkg_rel_path, package_name, section="dependencies"):
 
 
 def find_external_reference(wt, rule, rel_path, symbol):
-    """Best-effort fast external grep outside rel_path to aid audit."""
     if rule == "unused-file":
         stem = os.path.basename(rel_path)
         stem_no_ext = stem.rsplit(".", 1)[0]
@@ -231,39 +248,94 @@ def find_external_reference(wt, rule, rel_path, symbol):
     return ""
 
 
+def normalize_pkg_dir(pkg_json_rel):
+    d = os.path.dirname(pkg_json_rel).replace("\\", "/")
+    return "." if d in ("", ".") else d
+
+
 def parse_package_lock_v2(path):
-    """Return {pkg_name: (version, [dep_names])} for root packages in package-lock.json."""
+    """Parse package-lock.json v2/v3 with exact node_modules path resolution.
+
+    Returns (importers_map, graph) where:
+      importers_map: {importer_dir: {pkg_name: pkg_id}}
+      graph: {pkg_id: {"name": name, "ver": ver, "deps": [child_pkg_ids], "rel_dirs": [node_modules paths]}}
+    """
     try:
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
     except (OSError, json.JSONDecodeError):
         return {}, {}
     packages = data.get("packages") or {}
-    # Map node_modules/<name> -> (version, deps_list)
-    versions = {}
+
+    # Build lookup by exact package path in lockfile
+    path_to_id = {}
     graph = {}
     for key, meta in packages.items():
-        if not key or not key.startswith("node_modules/"):
+        if not key or "node_modules/" not in key:
             continue
-        # Only use top-level or last node_modules segment for canonical package name
+        if meta.get("link"):
+            continue
         parts = key.split("node_modules/")
         pkg_name = parts[-1]
         ver = meta.get("version", "")
-        deps = list((meta.get("dependencies") or {}).keys()) + list(
+        if not pkg_name or not ver:
+            continue
+        pid = f"{pkg_name}@{ver}"
+        path_to_id[key] = pid
+        if pid not in graph:
+            graph[pid] = {"name": pkg_name, "ver": ver, "deps": [], "rel_dirs": []}
+        if key not in graph[pid]["rel_dirs"]:
+            graph[pid]["rel_dirs"].append(key)
+
+    def resolve_from_base(base_key, dep_name):
+        # Walk up nested node_modules paths to root node_modules/<dep_name>
+        cur = base_key
+        while True:
+            cand = f"{cur}/node_modules/{dep_name}" if cur else f"node_modules/{dep_name}"
+            if cand in path_to_id:
+                return path_to_id[cand]
+            if not cur:
+                return None
+            if "/" in cur:
+                cur = cur.rsplit("/", 1)[0]
+            else:
+                cur = ""
+
+    # Populate edges for each installed package entry
+    for key, meta in packages.items():
+        if key not in path_to_id:
+            continue
+        pid = path_to_id[key]
+        dep_names = list((meta.get("dependencies") or {}).keys()) + list(
             (meta.get("optionalDependencies") or {}).keys()
         )
-        if pkg_name not in versions or key == f"node_modules/{pkg_name}":
-            versions[pkg_name] = ver
-            graph[pkg_name] = deps
-    return versions, graph
+        for d in dep_names:
+            child = resolve_from_base(key, d)
+            if child and child not in graph[pid]["deps"]:
+                graph[pid]["deps"].append(child)
+
+    # Populate importers (root "" and any workspace directory entries)
+    importers = {}
+    for key, meta in packages.items():
+        if "node_modules/" in key:
+            continue
+        imp = "." if key == "" else key.rstrip("/")
+        imp_deps = {}
+        for sec in ("dependencies", "devDependencies", "optionalDependencies"):
+            for d in (meta.get(sec) or {}).keys():
+                resolved = resolve_from_base(key, d)
+                if resolved:
+                    imp_deps[d] = resolved
+        importers[imp] = imp_deps
+    return importers, graph
 
 
 def parse_pnpm_lock(path):
-    """Lightweight parser for pnpm-lock.yaml v6/v9 snapshots & importers.
+    """Parse pnpm-lock.yaml v6/v9 importers and snapshots/packages accurately.
 
-    Returns (direct_versions, dep_graph) where:
-      direct_versions: {pkg_name: version}
-      dep_graph: {pkg_id: (pkg_name, version, [child_pkg_ids])}
+    Returns (importers_map, graph) where:
+      importers_map: {importer_dir: {pkg_name: pkg_id}}
+      graph: {pkg_id: {"name": name, "ver": ver, "deps": [child_pkg_ids], "pnpm_keys": [raw_keys]}}
     """
     try:
         with open(path, encoding="utf-8") as fh:
@@ -271,31 +343,36 @@ def parse_pnpm_lock(path):
     except OSError:
         return {}, {}
 
-    direct_versions = {}
-    graph = {}
-    section = None
-    in_deps = False
-    cur_pkg_id = None
-    cur_pkg_name = None
-    cur_pkg_ver = None
+    def strip_quotes(s):
+        s = s.strip()
+        if len(s) >= 2 and s[0] == s[-1] and s[0] in ("'", '"'):
+            return s[1:-1]
+        return s
 
     def split_pkg_key(raw):
-        k = raw.strip().strip("'\"")
+        k = strip_quotes(raw)
         if k.startswith("/"):
             k = k[1:]
-        # Strip peer suffix (...)
-        k = k.split("(", 1)[0]
-        # Format: @scope/name@ver or name@ver (v9) or @scope/name/ver (v6)
-        if "@" in k[1:]:
-            idx = k.rfind("@")
-            return k[:idx], k[idx + 1 :]
-        if "/" in k:
-            parts = k.split("/")
-            if k.startswith("@") and len(parts) >= 3:
+        base = k.split("(", 1)[0]
+        if "@" in base[1:]:
+            idx = base.rfind("@")
+            return base[:idx], base[idx + 1 :]
+        if "/" in base:
+            parts = base.split("/")
+            if base.startswith("@") and len(parts) >= 3:
                 return f"{parts[0]}/{parts[1]}", parts[2]
             if len(parts) >= 2:
                 return parts[0], parts[1]
-        return k, ""
+        return base, ""
+
+    importers = {}
+    graph = {}
+    section = None
+    cur_importer = None
+    cur_imp_sec = None
+    cur_imp_dep = None
+    cur_pkg_id = None
+    in_deps = False
 
     for line in lines:
         if not line or line.lstrip().startswith("#"):
@@ -311,32 +388,80 @@ def parse_pnpm_lock(path):
                 section = "packages"
             else:
                 section = None
-            in_deps = False
+            cur_importer = None
+            cur_imp_sec = None
+            cur_imp_dep = None
             cur_pkg_id = None
+            in_deps = False
             continue
 
-        if section in ("snapshots", "packages"):
+        if section == "importers":
             if indent == 2 and stripped.endswith(":"):
-                raw_key = stripped[:-1]
+                cur_importer = strip_quotes(stripped[:-1])
+                importers.setdefault(cur_importer, {})
+                cur_imp_sec = None
+                cur_imp_dep = None
+            elif indent == 4 and cur_importer is not None and stripped.endswith(":"):
+                sec_name = strip_quotes(stripped[:-1])
+                cur_imp_sec = (
+                    sec_name
+                    if sec_name in ("dependencies", "devDependencies", "optionalDependencies")
+                    else None
+                )
+                cur_imp_dep = None
+            elif indent == 6 and cur_importer is not None and cur_imp_sec is not None:
+                if stripped.endswith(":"):
+                    cur_imp_dep = strip_quotes(stripped[:-1])
+                elif ":" in stripped:
+                    # Inline v6 form: pkg: 1.2.3(...)
+                    dep_name, dep_val = stripped.split(":", 1)
+                    dep_name = strip_quotes(dep_name)
+                    ver = strip_quotes(dep_val).split("(", 1)[0]
+                    if ver and not ver.startswith("link:") and not ver.startswith("workspace:"):
+                        importers[cur_importer][dep_name] = f"{dep_name}@{ver}"
+                    cur_imp_dep = None
+            elif indent == 8 and cur_importer is not None and cur_imp_dep is not None:
+                if stripped.startswith("version:"):
+                    ver = strip_quotes(stripped.split(":", 1)[1]).split("(", 1)[0]
+                    if ver and not ver.startswith("link:") and not ver.startswith("workspace:"):
+                        # Handle npm alias like npm:other@1.2.3
+                        if "@" in ver[1:]:
+                            n, v = split_pkg_key(ver)
+                            importers[cur_importer][cur_imp_dep] = f"{n}@{v}"
+                        else:
+                            importers[cur_importer][cur_imp_dep] = f"{cur_imp_dep}@{ver}"
+
+        elif section in ("snapshots", "packages"):
+            if indent == 2 and stripped.endswith(":"):
+                raw_key = strip_quotes(stripped[:-1])
                 name, ver = split_pkg_key(raw_key)
-                cur_pkg_id = f"{name}@{ver}" if ver else name
-                cur_pkg_name, cur_pkg_ver = name, ver
+                if not name or not ver:
+                    cur_pkg_id = None
+                    in_deps = False
+                    continue
+                cur_pkg_id = f"{name}@{ver}"
                 if cur_pkg_id not in graph:
-                    graph[cur_pkg_id] = [name, ver, []]
-                if name and ver and name not in direct_versions:
-                    direct_versions[name] = ver
+                    graph[cur_pkg_id] = {"name": name, "ver": ver, "deps": [], "pnpm_keys": []}
+                if raw_key not in graph[cur_pkg_id]["pnpm_keys"]:
+                    graph[cur_pkg_id]["pnpm_keys"].append(raw_key)
                 in_deps = False
             elif indent == 4 and cur_pkg_id:
                 in_deps = stripped in ("dependencies:", "optionalDependencies:")
             elif indent == 6 and cur_pkg_id and in_deps and ":" in stripped:
                 dep_name, dep_val = stripped.split(":", 1)
-                dep_name = dep_name.strip().strip("'\"")
-                dep_ver = dep_val.strip().strip("'\"").split("(", 1)[0]
-                if dep_name and dep_ver:
+                dep_name = strip_quotes(dep_name)
+                dep_ver = strip_quotes(dep_val).split("(", 1)[0]
+                if not dep_name or not dep_ver or dep_ver.startswith("link:"):
+                    continue
+                if "@" in dep_ver[1:]:
+                    cn, cv = split_pkg_key(dep_ver)
+                    child_id = f"{cn}@{cv}"
+                else:
                     child_id = f"{dep_name}@{dep_ver}"
-                    graph[cur_pkg_id][2].append(child_id)
+                if child_id not in graph[cur_pkg_id]["deps"]:
+                    graph[cur_pkg_id]["deps"].append(child_id)
 
-    return direct_versions, graph
+    return importers, graph
 
 
 def dir_size_bytes(path):
@@ -365,11 +490,51 @@ def reachable_nodes(graph, starts):
         entry = graph.get(cur)
         if not entry:
             continue
-        deps = entry[2] if isinstance(entry, list) else entry
-        for nxt in deps:
+        for nxt in entry["deps"]:
             if nxt not in vis:
                 q.append(nxt)
     return vis
+
+
+def build_pnpm_store_index(lock_root):
+    """Map 'name@ver' -> unique real directory paths inside node_modules/.pnpm."""
+    store = os.path.join(lock_root, "node_modules", ".pnpm")
+    index = {}
+    if not os.path.isdir(store):
+        return index
+    try:
+        entries = os.listdir(store)
+    except OSError:
+        return index
+    for entry in entries:
+        if entry.startswith(".") or entry == "node_modules":
+            continue
+        # pnpm store dir format: @scope+pkg@ver_peers or pkg@ver_peers
+        base = entry.split("_", 1)[0]
+        if "@" not in base[1:]:
+            continue
+        idx = base.rfind("@")
+        raw_name = base[:idx]
+        ver = base[idx + 1 :]
+        pkg_name = raw_name.replace("+", "/", 1) if raw_name.startswith("@") else raw_name
+        pkg_dir = os.path.join(store, entry, "node_modules", pkg_name)
+        if os.path.isdir(pkg_dir):
+            pid = f"{pkg_name}@{ver}"
+            index.setdefault(pid, []).append(os.path.realpath(pkg_dir))
+    return index
+
+
+def find_nearest_lockfile(wt, pkg_rel_path):
+    cur = os.path.dirname(os.path.join(wt, pkg_rel_path))
+    wt_real = os.path.realpath(wt)
+    while True:
+        for lf, kind in (("pnpm-lock.yaml", "pnpm"), ("package-lock.json", "npm")):
+            cand = os.path.join(cur, lf)
+            if os.path.isfile(cand):
+                return cur, kind, cand
+        if os.path.realpath(cur) == wt_real or cur == os.path.dirname(cur):
+            return wt, "none", None
+        cur = os.path.dirname(cur)
 
 
 def resolve_pkg_version_from_node_modules(wt, pkg_rel_path, pkg_name):
@@ -388,13 +553,51 @@ def resolve_pkg_version_from_node_modules(wt, pkg_rel_path, pkg_name):
     return ""
 
 
+def osv_post(url, payload):
+    last_err = None
+    for _attempt in range(2):
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "User-Agent": "fallow-rs-evals/02"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as e:
+            last_err = e
+    raise RuntimeError(f"OSV batch query failed after 2 attempts: {last_err}")
+
+
+def osv_get_vuln_severity(vuln_id):
+    req = urllib.request.Request(
+        f"https://api.osv.dev/v1/vulns/{vuln_id}",
+        headers={"User-Agent": "fallow-rs-evals/02"},
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        db_sev = (data.get("database_specific") or {}).get("severity")
+        if db_sev:
+            return str(db_sev).upper()
+        for s in data.get("severity") or []:
+            if s.get("score"):
+                return f"{s.get('type', 'CVSS')}:{s['score']}"
+        return "UNKNOWN"
+    except Exception:
+        return "UNKNOWN"
+
+
 def query_osv_batch(pkg_versions):
-    """Query OSV.dev batch API for unique (name, version) pairs."""
+    """Query OSV.dev batch API for unique (name, version) pairs. Fails loudly on network error."""
     unique = sorted({(n, v) for n, v in pkg_versions if n and v})
     results = {}
     if not unique:
-        return results
+        return results, {}
     chunk_size = 500
+    all_vuln_ids = set()
     for i in range(0, len(unique), chunk_size):
         chunk = unique[i : i + chunk_size]
         payload = {
@@ -403,145 +606,157 @@ def query_osv_batch(pkg_versions):
                 for n, v in chunk
             ]
         }
-        req = urllib.request.Request(
-            "https://api.osv.dev/v1/querybatch",
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "User-Agent": "fallow-rs-evals/02"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                body = json.loads(resp.read().decode("utf-8"))
-            for (n, v), res in zip(chunk, body.get("results", [])):
-                vulns = [x.get("id", "") for x in res.get("vulns", []) if x.get("id")]
-                results[(n, v)] = sorted(set(vulns))
-        except Exception as e:
-            sys.stderr.write(f"WARN: OSV query failed: {e}\n")
-            for pair in chunk:
-                results[pair] = []
-    return results
+        body = osv_post("https://api.osv.dev/v1/querybatch", payload)
+        for (n, v), res in zip(chunk, body.get("results", [])):
+            vulns = sorted({x.get("id", "") for x in res.get("vulns", []) if x.get("id")})
+            results[(n, v)] = vulns
+            all_vuln_ids.update(vulns)
+    severities = {vid: osv_get_vuln_severity(vid) for vid in sorted(all_vuln_ids)}
+    return results, severities
 
 
 def measure_q3_deps(wt, project_name, install_mode, q3_findings):
-    """Compute exclusive transitive packages, disk size, and OSV exposure at T1."""
+    """Compute importer-accurate exclusive transitive packages, disk sizes, and OSV exposure at T1.
+
+    Uses per-lockfile importer resolution, never re-adds shared dependencies to exclusive sets,
+    and records exact exclusive package IDs and sizes so analyze.py deduplicates repo totals.
+    """
     if not q3_findings:
-        return []
+        return [], {}
 
-    lock_kind = "none"
-    direct_versions = {}
-    pnpm_graph = {}
-    npm_graph = {}
-
-    if os.path.isfile(os.path.join(wt, "pnpm-lock.yaml")):
-        lock_kind = "pnpm"
-        direct_versions, pnpm_graph = parse_pnpm_lock(os.path.join(wt, "pnpm-lock.yaml"))
-    elif os.path.isfile(os.path.join(wt, "package-lock.json")):
-        lock_kind = "npm"
-        direct_versions, npm_graph = parse_package_lock_v2(os.path.join(wt, "package-lock.json"))
-
-    # Collect all declared packages across every package.json in the findings' directories + root
-    all_pkg_jsons = set()
+    # Group findings by their nearest lockfile root (handles nested lockfiles like react-hook-form/app)
+    by_lock = {}
     for f in q3_findings:
-        if f["path"]:
-            all_pkg_jsons.add(f["path"])
-    if os.path.isfile(os.path.join(wt, "package.json")):
-        all_pkg_jsons.add("package.json")
-
-    unused_names = {f["symbol"] for f in q3_findings}
-    used_direct = set()
-    for pjson in all_pkg_jsons:
-        full = os.path.join(wt, pjson)
-        if not os.path.isfile(full):
-            continue
-        try:
-            with open(full, encoding="utf-8") as fh:
-                data = json.load(fh)
-        except (OSError, json.JSONDecodeError):
-            continue
-        for sec in ("dependencies", "devDependencies", "optionalDependencies"):
-            for dep in (data.get(sec) or {}).keys():
-                if dep not in unused_names:
-                    used_direct.add(dep)
-
-    if lock_kind == "pnpm":
-        used_starts = [f"{d}@{direct_versions[d]}" for d in used_direct if d in direct_versions]
-        used_reach = reachable_nodes(pnpm_graph, used_starts)
-    elif lock_kind == "npm":
-        used_reach = reachable_nodes(npm_graph, list(used_direct))
-    else:
-        used_reach = set()
+        lock_root, lock_kind, lock_path = find_nearest_lockfile(wt, f["path"])
+        by_lock.setdefault((lock_root, lock_kind, lock_path), []).append(f)
 
     rows = []
-    osv_pairs = []
-    for f in q3_findings:
-        pkg = f["symbol"]
-        ver = resolve_pkg_version_from_node_modules(wt, f["path"], pkg) or direct_versions.get(pkg, "")
-        exclusive_pairs = []
-        if lock_kind == "pnpm" and pkg in direct_versions:
-            start = f"{pkg}@{direct_versions[pkg]}"
-            reach = reachable_nodes(pnpm_graph, [start])
-            excl = reach - used_reach
-            for node in excl:
-                if node in pnpm_graph:
-                    n, v, _ = pnpm_graph[node]
-                    exclusive_pairs.append((n, v))
-                elif "@" in node[1:]:
-                    idx = node.rfind("@")
-                    exclusive_pairs.append((node[:idx], node[idx + 1 :]))
-        elif lock_kind == "npm" and pkg in npm_graph:
-            reach = reachable_nodes(npm_graph, [pkg])
-            excl = reach - used_reach
-            for n in excl:
-                exclusive_pairs.append((n, direct_versions.get(n, "")))
+    all_osv_pairs = []
+    pkg_disk_sizes = {}
+
+    for (lock_root, lock_kind, lock_path), findings in by_lock.items():
+        if lock_kind == "pnpm":
+            importers, graph = parse_pnpm_lock(lock_path)
+            pnpm_store = build_pnpm_store_index(lock_root) if install_mode == "installed" else {}
+        elif lock_kind == "npm":
+            importers, graph = parse_package_lock_v2(lock_path)
+            pnpm_store = {}
         else:
-            if pkg:
-                exclusive_pairs.append((pkg, ver))
+            importers, graph, pnpm_store = {}, {}, {}
 
-        if (pkg, ver) not in exclusive_pairs and pkg:
-            exclusive_pairs.append((pkg, ver))
+        # Track unused (importer, pkg_name) per rule and combined across Q3 rules
+        unused_by_imp = {}
+        for f in findings:
+            rel_to_lock = os.path.relpath(os.path.join(wt, f["path"]), lock_root)
+            imp = normalize_pkg_dir(rel_to_lock)
+            unused_by_imp.setdefault(imp, set()).add(f["symbol"])
 
-        disk_bytes = ""
-        if install_mode == "installed":
-            seen_dirs = set()
+        # Build used roots from every importer in the lockfile, excluding only findings in that importer
+        used_starts = set()
+        for imp, dep_map in importers.items():
+            unused_here = unused_by_imp.get(imp, set())
+            for dep_name, pid in dep_map.items():
+                if dep_name not in unused_here:
+                    used_starts.add(pid)
+
+        used_reach = reachable_nodes(graph, used_starts) if graph else set()
+
+        def measure_pid_disk(pid):
+            if pid in pkg_disk_sizes:
+                return pkg_disk_sizes[pid]
+            if install_mode != "installed":
+                return None
             total_b = 0
-            for n, _v in exclusive_pairs:
-                for base in (os.path.dirname(os.path.join(wt, f["path"])), wt):
-                    cand = os.path.join(base, "node_modules", n)
-                    if os.path.isdir(cand):
-                        real = os.path.realpath(cand)
+            seen_dirs = set()
+            if lock_kind == "pnpm":
+                # Pick first canonical store entry for this exact name@ver (duplicates are same version with peer sets)
+                for d in pnpm_store.get(pid, [])[:1]:
+                    if d not in seen_dirs:
+                        seen_dirs.add(d)
+                        total_b += dir_size_bytes(d)
+            elif lock_kind == "npm" and pid in graph:
+                for rel_d in graph[pid]["rel_dirs"]:
+                    full_d = os.path.join(lock_root, rel_d)
+                    if os.path.isdir(full_d):
+                        real = os.path.realpath(full_d)
                         if real not in seen_dirs:
                             seen_dirs.add(real)
                             total_b += dir_size_bytes(real)
-                        break
-            disk_bytes = total_b
+            pkg_disk_sizes[pid] = total_b
+            return total_b
 
-        osv_pairs.extend(exclusive_pairs)
-        rows.append(
-            {
-                "project": project_name,
-                "rule": f["rule"],
-                "path": f["path"],
-                "package_name": pkg,
-                "resolved_version": ver,
-                "lock_kind": lock_kind,
-                "install_mode": install_mode,
-                "exclusive_packages_count": len({n for n, _ in exclusive_pairs}),
-                "exclusive_disk_bytes": disk_bytes,
-                "_exclusive_pairs": exclusive_pairs,
-            }
-        )
+        for f in findings:
+            pkg = f["symbol"]
+            rel_to_lock = os.path.relpath(os.path.join(wt, f["path"]), lock_root)
+            imp = normalize_pkg_dir(rel_to_lock)
+            pid = (importers.get(imp) or {}).get(pkg)
+            if pid and "@" in pid[1:]:
+                ver = pid.rsplit("@", 1)[1]
+            else:
+                ver = resolve_pkg_version_from_node_modules(wt, f["path"], pkg)
+                pid = f"{pkg}@{ver}" if ver else ""
 
-    osv_map = query_osv_batch(osv_pairs)
+            if graph and pid and pid in graph:
+                reach = reachable_nodes(graph, [pid])
+                excl_ids = sorted(reach - used_reach)
+            elif graph and pid:
+                # Direct package resolved in importer but has no snapshot entry (leaf)
+                excl_ids = [] if pid in used_reach else [pid]
+            else:
+                excl_ids = []
+
+            excl_pairs = []
+            for eid in excl_ids:
+                if eid in graph:
+                    excl_pairs.append((graph[eid]["name"], graph[eid]["ver"]))
+                elif "@" in eid[1:]:
+                    idx = eid.rfind("@")
+                    excl_pairs.append((eid[:idx], eid[idx + 1 :]))
+
+            direct_exclusive = int(bool(pid and pid in excl_ids))
+            if ver:
+                all_osv_pairs.append((pkg, ver))
+            all_osv_pairs.extend(excl_pairs)
+
+            disk_bytes = ""
+            if install_mode == "installed":
+                disk_bytes = sum(measure_pid_disk(eid) or 0 for eid in excl_ids)
+
+            rows.append(
+                {
+                    "project": project_name,
+                    "rule": f["rule"],
+                    "path": f["path"],
+                    "package_name": pkg,
+                    "resolved_version": ver,
+                    "lock_kind": lock_kind,
+                    "install_mode": install_mode,
+                    "direct_exclusive": direct_exclusive,
+                    "exclusive_packages_count": len(excl_ids),
+                    "exclusive_disk_bytes": disk_bytes,
+                    "exclusive_pkg_ids": ";".join(excl_ids),
+                    "_excl_pairs": excl_pairs,
+                }
+            )
+
+    osv_map, severities = query_osv_batch(all_osv_pairs)
     for row in rows:
-        direct_vulns = osv_map.get((row["package_name"], row["resolved_version"]), [])
-        excl_vulns = sorted(
-            {v for pair in row["_exclusive_pairs"] for v in osv_map.get(pair, [])}
-        )
+        pkg, ver = row["package_name"], row["resolved_version"]
+        direct_vulns = osv_map.get((pkg, ver), []) if ver else []
+        excl_details = []
+        excl_vuln_ids = set()
+        for en, ev in row["_excl_pairs"]:
+            for vid in osv_map.get((en, ev), []):
+                excl_vuln_ids.add(vid)
+                excl_details.append(f"{en}@{ev}:{vid}({severities.get(vid, 'UNKNOWN')})")
         row["direct_osv_count"] = len(direct_vulns)
-        row["exclusive_osv_count"] = len(excl_vulns)
-        row["osv_ids"] = ";".join(excl_vulns)
-        del row["_exclusive_pairs"]
-    return rows
+        row["direct_osv_ids"] = ";".join(
+            f"{vid}({severities.get(vid, 'UNKNOWN')})" for vid in direct_vulns
+        )
+        row["exclusive_osv_count"] = len(excl_vuln_ids)
+        row["exclusive_osv_details"] = ";".join(sorted(set(excl_details)))
+        del row["_excl_pairs"]
+    return rows, pkg_disk_sizes
 
 
 def ensure_repo(work_dir, name, url, t1_sha):
@@ -552,7 +767,6 @@ def ensure_repo(work_dir, name, url, t1_sha):
             ["git", "clone", "-q", "--filter=blob:none", "--no-checkout", url, repo_dir],
             timeout=600,
         )
-    # Ensure T1 commit exists locally
     r = subprocess.run(
         ["git", "cat-file", "-e", f"{t1_sha}^{{commit}}"], cwd=repo_dir, capture_output=True
     )
@@ -561,7 +775,19 @@ def ensure_repo(work_dir, name, url, t1_sha):
     return repo_dir
 
 
-def measure_project(work_dir, fallow_bin, name, entry):
+def prepare_worktree(repo_dir, wt, sha, reuse_worktrees):
+    if reuse_worktrees and os.path.isdir(wt):
+        r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=wt, capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip() == sha:
+            return True
+    if os.path.isdir(wt):
+        sh(["git", "worktree", "remove", "--force", wt], cwd=repo_dir)
+    os.makedirs(os.path.dirname(wt), exist_ok=True)
+    sh(["git", "worktree", "add", "-q", "--detach", wt, sha], cwd=repo_dir, timeout=600)
+    return False
+
+
+def measure_project(work_dir, fallow_bin, expected_ver, name, entry, reuse_worktrees=False):
     t1_sha = entry["commit"]
     repo_dir = ensure_repo(work_dir, name, entry["source"] + ".git", t1_sha)
     t1_epoch = int(sh(["git", "show", "-s", "--format=%ct", t1_sha], cwd=repo_dir).strip())
@@ -587,6 +813,7 @@ def measure_project(work_dir, fallow_bin, name, entry):
             },
             [],
             [],
+            {},
         )
     t0_epoch = int(sh(["git", "show", "-s", "--format=%ct", t0_sha], cwd=repo_dir).strip())
     days_between = round((t1_epoch - t0_epoch) / 86400.0, 1)
@@ -594,25 +821,28 @@ def measure_project(work_dir, fallow_bin, name, entry):
     wt_base = os.path.join(work_dir, "wt", name)
     wt_t0 = os.path.join(wt_base, "t0")
     wt_t1 = os.path.join(wt_base, "t1")
-    for wt, sha in ((wt_t0, t0_sha), (wt_t1, t1_sha)):
-        if os.path.isdir(wt):
-            sh(["git", "worktree", "remove", "--force", wt], cwd=repo_dir)
-        os.makedirs(wt_base, exist_ok=True)
-        sh(["git", "worktree", "add", "-q", "--detach", wt, sha], cwd=repo_dir, timeout=600)
+    reused_t0 = prepare_worktree(repo_dir, wt_t0, t0_sha, reuse_worktrees)
+    reused_t1 = prepare_worktree(repo_dir, wt_t1, t1_sha, reuse_worktrees)
 
-    ok_t0, note_t0 = try_install(wt_t0)
-    ok_t1, note_t1 = try_install(wt_t1) if ok_t0 else (False, "skipped_after_t0_fail")
-    if ok_t0 and ok_t1:
+    if reused_t0 and reused_t1 and os.path.isdir(os.path.join(wt_t0, "node_modules")) and os.path.isdir(os.path.join(wt_t1, "node_modules")):
+        lock_t0, _ = detect_installer(wt_t0)
+        lock_t1, _ = detect_installer(wt_t1)
         install_mode = "installed"
-        install_note = f"t0={note_t0};t1={note_t1}"
+        install_note = f"t0={lock_t0 or 'reused'};t1={lock_t1 or 'reused'}"
     else:
-        install_mode = "no_node_modules"
-        install_note = f"t0={note_t0};t1={note_t1}"
-        clean_node_modules(wt_t0)
-        clean_node_modules(wt_t1)
+        ok_t0, note_t0 = try_install(wt_t0)
+        ok_t1, note_t1 = try_install(wt_t1) if ok_t0 else (False, "skipped_after_t0_fail")
+        if ok_t0 and ok_t1:
+            install_mode = "installed"
+            install_note = f"t0={note_t0};t1={note_t1}"
+        else:
+            install_mode = "no_node_modules"
+            install_note = f"t0={note_t0};t1={note_t1}".replace(work_dir, "<work_dir>")
+            clean_node_modules(wt_t0)
+            clean_node_modules(wt_t1)
 
-    rep_t0 = run_fallow_dead_code(fallow_bin, wt_t0)
-    rep_t1 = run_fallow_dead_code(fallow_bin, wt_t1)
+    rep_t0 = run_fallow_dead_code(fallow_bin, expected_ver, wt_t0)
+    rep_t1 = run_fallow_dead_code(fallow_bin, expected_ver, wt_t1)
 
     f_t0 = extract_findings(rep_t0, CONFIRMATORY_RULES)
     f_t1 = extract_findings(rep_t1, CONFIRMATORY_RULES)
@@ -675,7 +905,7 @@ def measure_project(work_dir, fallow_bin, name, entry):
         )
 
     q3_findings = extract_findings(rep_t1, Q3_RULES)
-    dep_rows = measure_q3_deps(wt_t1, name, install_mode, q3_findings)
+    dep_rows, pkg_sizes = measure_q3_deps(wt_t1, name, install_mode, q3_findings)
 
     summary = {
         "project": name,
@@ -690,7 +920,7 @@ def measure_project(work_dir, fallow_bin, name, entry):
         "t0_findings": len(f_t0),
         "t1_findings": len(f_t1),
     }
-    return summary, lifecycle_rows, dep_rows
+    return summary, lifecycle_rows, dep_rows, pkg_sizes
 
 
 def write_csv(path, fieldnames, rows):
@@ -706,12 +936,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work-dir", default=os.path.join(REPO_ROOT, "work", "study02"))
     ap.add_argument("--fallow-bin", default="fallow")
+    ap.add_argument("--expected-version", default=PINNED_FALLOW_VERSION)
     ap.add_argument("--corpus", default=CORPUS_PATH)
     ap.add_argument("--out-dir", default=DATA_DIR)
     ap.add_argument("--repos", nargs="*", help="Optional subset of corpus keys")
+    ap.add_argument("--reuse-worktrees", action="store_true", help="Reuse existing worktrees at matching SHA")
     args = ap.parse_args()
 
-    print(f"Fallow binary: {fallow_version(args.fallow_bin)}", flush=True)
+    work_dir = os.path.abspath(args.work_dir)
+    fallow_bin = resolve_bin(args.fallow_bin)
+    got_ver = fallow_version(fallow_bin)
+    if args.expected_version and got_ver != args.expected_version:
+        raise RuntimeError(
+            f"fallow binary version mismatch: expected {args.expected_version}, got {got_ver}"
+        )
+    print(f"Fallow binary: {fallow_bin} (version {got_ver})", flush=True)
+
     with open(args.corpus, encoding="utf-8") as fh:
         corpus = json.load(fh)["entries"]
 
@@ -727,12 +967,17 @@ def main():
     summaries = []
     all_lifecycle = []
     all_deps = []
+    all_pkg_sizes = []
     for name, entry in targets:
         print(f"Measuring {name}...", flush=True)
-        summary, lc, deps = measure_project(args.work_dir, args.fallow_bin, name, entry)
+        summary, lc, deps, pkg_sizes = measure_project(
+            work_dir, fallow_bin, got_ver, name, entry, reuse_worktrees=args.reuse_worktrees
+        )
         summaries.append(summary)
         all_lifecycle.extend(lc)
         all_deps.extend(deps)
+        for pid, b in sorted(pkg_sizes.items()):
+            all_pkg_sizes.append({"project": name, "pkg_id": pid, "disk_bytes": b})
         print(
             f"  {name}: mode={summary['install_mode']} days={summary['days_between']} "
             f"t0={summary['t0_findings']} t1={summary['t1_findings']} deps={len(deps)}",
@@ -783,13 +1028,21 @@ def main():
             "resolved_version",
             "lock_kind",
             "install_mode",
+            "direct_exclusive",
             "exclusive_packages_count",
             "exclusive_disk_bytes",
+            "exclusive_pkg_ids",
             "direct_osv_count",
+            "direct_osv_ids",
             "exclusive_osv_count",
-            "osv_ids",
+            "exclusive_osv_details",
         ],
         all_deps,
+    )
+    write_csv(
+        os.path.join(args.out_dir, "package_disk_sizes_t1.csv"),
+        ["project", "pkg_id", "disk_bytes"],
+        all_pkg_sizes,
     )
     print(f"Wrote tables to {args.out_dir}", flush=True)
 

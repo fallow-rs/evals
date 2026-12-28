@@ -105,10 +105,9 @@ def clopper_pearson(k, n, alpha=0.05):
 def cluster_bootstrap_ci(repo_pairs, seed=BOOTSTRAP_SEED, B=BOOTSTRAP_B, audit_sample=None):
     """Cluster bootstrap over repositories for pooled ratio sum(num)/sum(den).
 
-    repo_pairs: list of (num, den) for each repository with den > 0.
-    audit_sample: optional (audited_true, audited_n) tuple; when provided,
-      each bootstrap draw also resamples the audit sample with replacement so
-      the 95% CI includes audit sampling uncertainty.
+    Uses the pre-registered fixed seed 20261228 by default.
+    When audit_sample=(audited_true, audited_n) is given, jointly resamples the
+    audit sample with replacement in each bootstrap draw.
     """
     valid = [(num, den) for num, den in repo_pairs if den > 0]
     m = len(valid)
@@ -209,6 +208,25 @@ def generate_audit_sample(lifecycle_rows, out_path):
     return len(sampled)
 
 
+def validate_audit_rows(lifecycle_rows, audit_rows):
+    cand_keys = {
+        (r["project"], r["rule"], r["path"], r["symbol"])
+        for r in lifecycle_rows
+        if r["status"] == "resurrected_candidate"
+    }
+    seen = set()
+    for i, a in enumerate(audit_rows, 2):
+        key = (a["project"], a["rule"], a["path"], a["symbol"])
+        if key in seen:
+            raise ValueError(f"resurrection_audit.csv:{i}: duplicate key {key}")
+        seen.add(key)
+        if key not in cand_keys:
+            raise ValueError(f"resurrection_audit.csv:{i}: key not in resurrected_candidate set: {key}")
+        v = (a.get("verdict") or "").strip()
+        if v not in ("true_resurrection", "analysis_shift"):
+            raise ValueError(f"resurrection_audit.csv:{i}: invalid or missing verdict {v!r}")
+
+
 def verdict_h1(lo, hi):
     if lo is None or hi is None:
         return "inconclusive"
@@ -234,8 +252,6 @@ def summarize_lifecycle(rows, audit_rows, label):
     audit_by_rule = defaultdict(list)
     for a in audit_rows:
         v = (a.get("verdict") or "").strip()
-        if v not in ("true_resurrection", "analysis_shift"):
-            continue
         key = (a["project"], a["rule"], a["path"], a["symbol"])
         audit_by_key[key] = v
         audit_by_rule[a["rule"]].append(a)
@@ -259,12 +275,7 @@ def summarize_lifecycle(rows, audit_rows, label):
         raw_res = sum(c["resurrected_candidate"] for c in by_repo.values())
         n_eff = still_dead + deleted + raw_res
 
-        # Audit share for verified resurrection
-        audited_in_subset = [
-            a
-            for a in audit_by_rule[rule]
-            if a["project"] in by_repo
-        ]
+        audited_in_subset = [a for a in audit_by_rule[rule] if a["project"] in by_repo]
         audited_n = len(audited_in_subset)
         audited_true = sum(1 for a in audited_in_subset if a["verdict"] == "true_resurrection")
         if raw_res == 0:
@@ -283,9 +294,10 @@ def summarize_lifecycle(rows, audit_rows, label):
         raw_res_rate = raw_res / n_eff if n_eff > 0 else None
         raw_res_pairs = [
             (c["resurrected_candidate"], c["still_dead"] + c["deleted"] + c["resurrected_candidate"])
-            for c in by_repo.values()
+            for repo, c in sorted(by_repo.items())
         ]
-        raw_lo, raw_hi, raw_ci_method = cluster_bootstrap_ci(raw_res_pairs, seed=stable_seed(f"{label}:{rule}:raw"))
+        raw_lo, raw_hi, raw_ci_method = cluster_bootstrap_ci(raw_res_pairs, seed=BOOTSTRAP_SEED)
+        raw_cp_lo, raw_cp_hi = clopper_pearson(raw_res, n_eff)
 
         if true_share is not None and n_eff > 0:
             if full_audit:
@@ -294,35 +306,40 @@ def summarize_lifecycle(rows, audit_rows, label):
                         by_repo_true_res[repo],
                         c["still_dead"] + c["deleted"] + c["resurrected_candidate"],
                     )
-                    for repo, c in by_repo.items()
+                    for repo, c in sorted(by_repo.items())
                 ]
                 ver_res_count = sum(by_repo_true_res.values())
                 ver_res_rate = ver_res_count / n_eff
                 ver_lo, ver_hi, ver_ci_method = cluster_bootstrap_ci(
-                    ver_res_pairs, seed=stable_seed(f"{label}:{rule}:ver")
+                    ver_res_pairs, seed=BOOTSTRAP_SEED
                 )
+                ver_cp_lo, ver_cp_hi = clopper_pearson(ver_res_count, n_eff)
+                repo_ver_rates = [num / den for num, den in ver_res_pairs if den > 0]
             else:
-                # Propagate audit sampling uncertainty jointly in the two-stage bootstrap
                 ver_res_count = raw_res * true_share
                 ver_res_rate = ver_res_count / n_eff
                 ver_lo, ver_hi, ver_ci_method = cluster_bootstrap_ci(
                     raw_res_pairs,
-                    seed=stable_seed(f"{label}:{rule}:ver"),
+                    seed=BOOTSTRAP_SEED,
                     audit_sample=(audited_true, audited_n),
                 )
-            ver_cp_lo, ver_cp_hi = clopper_pearson(int(round(ver_res_count)), n_eff)
+                # Clopper-Pearson requires exact integer counts; omit when extrapolated from a sample
+                ver_cp_lo, ver_cp_hi = (None, None)
+                repo_ver_rates = [(num * true_share) / den for num, den in raw_res_pairs if den > 0]
         else:
             ver_res_count = None
             ver_res_rate = None
             ver_lo, ver_hi, ver_ci_method = (None, None, "unaudited")
             ver_cp_lo, ver_cp_hi = (None, None)
+            repo_ver_rates = []
 
         pers_den = still_dead + deleted
         pers_rate = still_dead / pers_den if pers_den > 0 else None
-        pers_pairs = [(c["still_dead"], c["still_dead"] + c["deleted"]) for c in by_repo.values()]
-        pers_lo, pers_hi, pers_ci_method = cluster_bootstrap_ci(
-            pers_pairs, seed=stable_seed(f"{label}:{rule}:pers")
-        )
+        pers_pairs = [
+            (c["still_dead"], c["still_dead"] + c["deleted"])
+            for repo, c in sorted(by_repo.items())
+        ]
+        pers_lo, pers_hi, pers_ci_method = cluster_bootstrap_ci(pers_pairs, seed=BOOTSTRAP_SEED)
         pers_cp_lo, pers_cp_hi = clopper_pearson(still_dead, pers_den)
 
         repo_raw_rates = [num / den for num, den in raw_res_pairs if den > 0]
@@ -339,7 +356,7 @@ def summarize_lifecycle(rows, audit_rows, label):
                 "deleted": c["deleted"],
                 "renamed_or_moved": c["renamed_or_moved"],
                 "resurrected_candidate": c["resurrected_candidate"],
-                "verified_true_resurrection": by_repo_true_res[repo],
+                "audited_true_resurrection": by_repo_true_res[repo],
                 "raw_resurrection_rate": c["resurrected_candidate"] / r_eff if r_eff else None,
                 "persistence_rate": c["still_dead"] / r_pden if r_pden else None,
             }
@@ -354,6 +371,7 @@ def summarize_lifecycle(rows, audit_rows, label):
             "resurrected_candidate": raw_res,
             "raw_resurrection_rate": raw_res_rate,
             "raw_resurrection_ci95": [raw_lo, raw_hi],
+            "raw_resurrection_cp95": [raw_cp_lo, raw_cp_hi],
             "raw_ci_method": raw_ci_method,
             "audited_candidates": audited_n,
             "audited_true_resurrections": audited_true,
@@ -369,40 +387,84 @@ def summarize_lifecycle(rows, audit_rows, label):
             "persistence_ci_method": pers_ci_method,
             "h2_verdict": verdict_h2(pers_lo, pers_hi),
             "repo_avg_raw_resurrection": sum(repo_raw_rates) / len(repo_raw_rates) if repo_raw_rates else None,
+            "repo_avg_verified_resurrection": sum(repo_ver_rates) / len(repo_ver_rates) if repo_ver_rates else None,
             "repo_avg_persistence": sum(repo_pers_rates) / len(repo_pers_rates) if repo_pers_rates else None,
             "per_repo": per_repo,
         }
     return out
 
 
-def summarize_q3(dep_rows):
+def summarize_q3(dep_rows, pkg_size_rows):
+    """Deduplicate exclusive package IDs and disk bytes per repository before summing."""
+    size_lookup = {
+        (r["project"], r["pkg_id"]): int(r["disk_bytes"])
+        for r in pkg_size_rows
+        if str(r.get("disk_bytes", "")).isdigit()
+    }
+
     by_rule = {}
     for rule in ("unused-dependency", "unused-dev-dependency"):
         sub = [r for r in dep_rows if r["rule"] == rule]
-        excl_pkgs = sum(int(r["exclusive_packages_count"] or 0) for r in sub)
-        bytes_vals = [int(r["exclusive_disk_bytes"]) for r in sub if str(r.get("exclusive_disk_bytes", "")).isdigit()]
-        osv_ids = sorted({vid for r in sub for vid in (r.get("osv_ids") or "").split(";") if vid})
         by_repo = defaultdict(list)
         for r in sub:
             by_repo[r["project"]].append(r)
+
         per_repo = {}
+        total_excl_pkgs = 0
+        total_disk_bytes = 0
+        has_any_installed = False
+        all_direct_osv = set()
+        all_excl_osv = set()
+        all_excl_details = set()
+
         for repo in sorted(by_repo):
             rr = by_repo[repo]
-            rb = [int(x["exclusive_disk_bytes"]) for x in rr if str(x.get("exclusive_disk_bytes", "")).isdigit()]
-            rv = sorted({vid for x in rr for vid in (x.get("osv_ids") or "").split(";") if vid})
+            installed = all(x["install_mode"] == "installed" for x in rr)
+            uniq_excl_pids = sorted(
+                {pid for x in rr for pid in (x.get("exclusive_pkg_ids") or "").split(";") if pid}
+            )
+            direct_excl_count = sum(int(x.get("direct_exclusive") or 0) for x in rr)
+            direct_osv = sorted(
+                {v for x in rr for v in (x.get("direct_osv_ids") or "").split(";") if v}
+            )
+            excl_details = sorted(
+                {d for x in rr for d in (x.get("exclusive_osv_details") or "").split(";") if d}
+            )
+            excl_osv_ids = sorted(
+                {d.split(":", 1)[1].split("(", 1)[0] for d in excl_details if ":" in d}
+            )
+
+            repo_bytes = None
+            if installed:
+                has_any_installed = True
+                repo_bytes = sum(size_lookup.get((repo, pid), 0) for pid in uniq_excl_pids)
+                total_disk_bytes += repo_bytes
+
+            total_excl_pkgs += len(uniq_excl_pids)
+            all_direct_osv.update(direct_osv)
+            all_excl_osv.update(excl_osv_ids)
+            all_excl_details.update(excl_details)
+
             per_repo[repo] = {
                 "unused_count": len(rr),
-                "exclusive_packages": sum(int(x["exclusive_packages_count"] or 0) for x in rr),
-                "exclusive_disk_bytes": sum(rb) if rb else None,
-                "osv_unique_advisories": len(rv),
-                "osv_ids": rv,
+                "direct_exclusive_count": direct_excl_count,
+                "exclusive_packages": len(uniq_excl_pids),
+                "exclusive_disk_bytes": repo_bytes,
+                "direct_osv_count": len(direct_osv),
+                "direct_osv_ids": direct_osv,
+                "exclusive_osv_unique_advisories": len(excl_osv_ids),
+                "exclusive_osv_details": excl_details,
             }
+
         by_rule[rule] = {
             "unused_count": len(sub),
-            "exclusive_packages": excl_pkgs,
-            "exclusive_disk_bytes": sum(bytes_vals) if bytes_vals else None,
-            "osv_unique_advisories": len(osv_ids),
-            "osv_ids": osv_ids,
+            "direct_exclusive_count": sum(int(x.get("direct_exclusive") or 0) for x in sub),
+            "exclusive_packages": total_excl_pkgs,
+            "exclusive_disk_bytes": total_disk_bytes if has_any_installed else None,
+            "direct_osv_unique_advisories": len(all_direct_osv),
+            "direct_osv_ids": sorted(all_direct_osv),
+            "exclusive_osv_unique_advisories": len(all_excl_osv),
+            "exclusive_osv_details": sorted(all_excl_details),
             "per_repo": per_repo,
         }
     return by_rule
@@ -423,7 +485,10 @@ def render_markdown(summary):
             f"| {p['project']} | {p['days_between']} | `{p['install_mode']}` | {p['t0_findings']} | {p['t1_findings']} |"
         )
 
-    for key, title in (("all", "All measured repositories (primary)"), ("installed_only", "Sensitivity: installed repositories only")):
+    for key, title in (
+        ("all", "All measured repositories (primary)"),
+        ("installed_only", "Sensitivity: installed repositories only"),
+    ):
         block = summary["lifecycle"][key]
         L += ["", f"## {title}", ""]
         L.append(
@@ -441,14 +506,18 @@ def render_markdown(summary):
                 f"| {pct(r['persistence_rate'])} ({pci}) | **{r['h2_verdict']}** |"
             )
 
-    L += ["", "## Q3: Mechanical dependency impact at T1", ""]
-    L.append("| Rule | Unused deps | Exclusive transitive pkgs | Exclusive disk (MB) | Unique OSV advisories |")
-    L.append("|---|---|---|---|---|")
+    L += ["", "## Q3: Mechanical dependency impact at T1 (deduplicated per repository)", ""]
+    L.append(
+        "| Rule | Unused deps | Direct exclusive | Exclusive transitive pkgs | Exclusive disk (MiB) | Direct OSV | Exclusive OSV |"
+    )
+    L.append("|---|---|---|---|---|---|---|")
     for rule in ("unused-dependency", "unused-dev-dependency"):
         q = summary["q3_dependencies"][rule]
-        mb = "n/a" if q["exclusive_disk_bytes"] is None else f"{q['exclusive_disk_bytes'] / (1024 * 1024):.1f}"
+        mib = "n/a" if q["exclusive_disk_bytes"] is None else f"{q['exclusive_disk_bytes'] / (1024 * 1024):.1f}"
         L.append(
-            f"| `{rule}` | {q['unused_count']} | {q['exclusive_packages']} | {mb} | {q['osv_unique_advisories']} |"
+            f"| `{rule}` | {q['unused_count']} | {q['direct_exclusive_count']} "
+            f"| {q['exclusive_packages']} | {mib} | {q['direct_osv_unique_advisories']} "
+            f"| {q['exclusive_osv_unique_advisories']} |"
         )
     L.append("")
     return "\n".join(L)
@@ -464,6 +533,7 @@ def main():
     projects = read_csv(os.path.join(args.data_dir, "projects.csv"))
     lifecycle = read_csv(os.path.join(args.data_dir, "lifecycle.csv"))
     deps = read_csv(os.path.join(args.data_dir, "dependencies_t1.csv"))
+    pkg_sizes = read_csv(os.path.join(args.data_dir, "package_disk_sizes_t1.csv"))
     audit_path = os.path.join(args.data_dir, "resurrection_audit.csv")
 
     if args.sample_audit:
@@ -472,6 +542,8 @@ def main():
         return
 
     audit = read_csv(audit_path)
+    if audit:
+        validate_audit_rows(lifecycle, audit)
     installed_rows = [r for r in lifecycle if r["install_mode"] == "installed"]
     summary = {
         "projects": projects,
@@ -479,7 +551,7 @@ def main():
             "all": summarize_lifecycle(lifecycle, audit, "all"),
             "installed_only": summarize_lifecycle(installed_rows, audit, "installed_only"),
         },
-        "q3_dependencies": summarize_q3(deps),
+        "q3_dependencies": summarize_q3(deps, pkg_sizes),
     }
 
     os.makedirs(args.results_dir, exist_ok=True)

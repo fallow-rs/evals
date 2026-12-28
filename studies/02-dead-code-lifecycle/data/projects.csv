@@ -1,0 +1,9 @@
+project,repo,t0_sha,t1_sha,t0_epoch,t1_epoch,days_between,install_mode,install_note,t0_findings,t1_findings
+documenso,https://github.com/documenso/documenso,22ceff43e32ee9c929b324db9287795a669a9148,cc491f1ec224bda8d3e09338e291ca11fe47641a,1779981175,1795606484,180.8,installed,t0=package-lock.json;t1=package-lock.json,1277,1588
+plane,https://github.com/makeplane/plane,0acb32e65e8c3880a32d7b73a40cae52d3960ab0,723bb178f97b87e80a23df9eed134eb1388d7465,1779878175,1795506735,180.9,installed,t0=pnpm-lock.yaml;t1=pnpm-lock.yaml,651,668
+immich,https://github.com/immich-app/immich,a838167f110deaa6c7c7c2361e01287f05219bfa,7b27863b13d7ec52340e87637d71a39aa8d7efc0,1780023244,1795605324,180.3,no_node_modules,t0=pnpm-lock.yaml;t1=pnpm_failed:  × running updateConfig hook from <work_dir>/wt/immich/t1/.pnpmfile.cjs: Error during pnpmfile execution. pnpmfile:,188,147
+react-hook-form,https://github.com/react-hook-form/react-hook-form,54198d9d807df801249ec0d33438643dcc77159d,f3fd1bf4a3cb1265171adfc778f279a3c7e06fc5,1779926378,1795605352,181.5,installed,t0=pnpm-lock.yaml;t1=pnpm-lock.yaml,95,99
+dub,https://github.com/dubinc/dub,8f4b0f5350541e5420e11275524e0650b497561e,6b463b4bdd9ed2fd9aa416f67b5b77d317b1471e,1777440879,1793032764,180.5,installed,t0=pnpm-lock.yaml;t1=pnpm-lock.yaml,638,279
+ghostfolio,https://github.com/ghostfolio/ghostfolio,fea5ee33bb5178d48ca89c90253e6e8ea48c3870,9cad9e102795aca04a6a58232a22a3fadc680383,1780126587,1795705162,180.3,installed,t0=package-lock.json;t1=package-lock.json,64,67
+hoppscotch,https://github.com/hoppscotch/hoppscotch,feaf990af6500362201b467babc608612d1578fb,6177eae1875ea4cc8fc46604d65bf85478912d85,1779867226,1795427159,180.1,installed,t0=pnpm-lock.yaml;t1=pnpm-lock.yaml,716,760
+uptime-kuma,https://github.com/louislam/uptime-kuma,9f3b837c8c7f359ec1acee80b3c0430451986a03,d35c3fafa1da1fe42d86de55e60632255fd9a225,1780188402,1795760237,180.2,installed,t0=package-lock.json;t1=package-lock.json,165,298
