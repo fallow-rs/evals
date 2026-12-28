@@ -1,0 +1,34 @@
+# Upstream notices and attribution
+
+This repository stores derived evaluation tables only. It does not redistribute
+gold patches or source files from upstream benchmark datasets.
+
+## Study 01: Agent legibility
+
+- **Multi-SWE-bench** (`ByteDance-Seed/Multi-SWE-bench`, Hugging Face)
+  - Source: https://huggingface.co/datasets/ByteDance-Seed/Multi-SWE-bench
+  - Paper: Zan et al. (2025), "Multi-SWE-bench: A Multilingual Benchmark for
+    Issue Resolving" (arXiv:2504.02605)
+  - License: CC0 (per the dataset card, subject to ByteDance intellectual
+    property rights and the respective licenses of the source open-source
+    repositories).
+  - Derived fields used: task identifiers, repository names, base commit
+    hashes, pull request URLs, and patch size counts.
+
+- **Multi-SWE-bench Experiments** (`multi-swe-bench/experiments`, GitHub)
+  - Source: https://github.com/multi-swe-bench/experiments
+  - License: Apache-2.0
+  - Derived fields used: per-task resolved run counts (`k`, `n`) and per-run
+    aggregate counts.
+
+- **SWE-bench-Live MultiLang** (`SWE-bench-Live/MultiLang`, Hugging Face)
+  - Source: https://huggingface.co/datasets/SWE-bench-Live/MultiLang
+  - License: MIT
+  - Derived fields used: task identifiers, repository names, base commit
+    hashes, pull request URLs, and patch size counts.
+
+- **SWE-bench-Live Submission** (`SWE-bench-Live/submission`, GitHub)
+  - Source: https://github.com/SWE-bench-Live/submission
+  - License: MIT
+  - Derived fields used: per-task resolved run counts (`k`, `n`) and per-run
+    aggregate counts.

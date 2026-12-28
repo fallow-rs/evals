@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fallow Evals Study Metadata",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "status",
+    "design",
+    "role",
+    "preregistered_on",
+    "preregistration_commit",
+    "timestamp_authority",
+    "fallow_version",
+    "fallow_commit",
+    "agent_generation",
+    "corpora",
+    "frozen_files"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "id": { "type": "string", "pattern": "^[0-9]{2}-[a-z0-9-]+$" },
+    "title": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["preregistered", "running", "frozen", "abandoned"] },
+    "design": { "type": "string", "enum": ["observational", "deterministic", "randomized"] },
+    "role": { "type": "string", "enum": ["confirmatory", "exploratory"] },
+    "preregistered_on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "completed_on": { "type": ["string", "null"] },
+    "published_on": { "type": ["string", "null"] },
+    "preregistration_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "results_commit": { "type": ["string", "null"] },
+    "timestamp_authority": {
+      "type": "string",
+      "enum": ["local_git_only", "github_release", "github_release_and_swh"]
+    },
+    "fallow_version": { "type": "string", "minLength": 1 },
+    "fallow_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "agent_generation": { "type": "string", "minLength": 1 },
+    "corpora": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "frozen_files": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    }
+  }
+}

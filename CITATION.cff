@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: "Fallow Evals: Pre-registered empirical studies of code analysis outcomes"
+message: "If you use these studies or derived tables, cite this repository."
+type: dataset
+authors:
+  - family-names: Waardenburg
+    given-names: Bart
+    email: bart@waardenburg.dev
+repository-code: "https://github.com/fallow-rs/evals"
+url: "https://github.com/fallow-rs/evals"
+license: MIT
+date-released: "2026-12-28"

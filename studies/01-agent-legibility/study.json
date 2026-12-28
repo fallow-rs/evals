@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "01-agent-legibility",
+  "title": "Agent legibility study, phase 1",
+  "status": "frozen",
+  "design": "observational",
+  "role": "confirmatory",
+  "preregistered_on": "2026-10-13",
+  "completed_on": "2026-10-13",
+  "published_on": "2026-12-28",
+  "preregistration_commit": "7e6b902e64a7929005f0a8d954a101814a3af3af",
+  "results_commit": "0e09246e8c23283582c9cbb3271cd819d12fc45d",
+  "timestamp_authority": "local_git_only",
+  "fallow_version": "3.33.1",
+  "fallow_commit": "56e499435c0356dea601ddaa86857c049b4e12fe",
+  "agent_generation": "Multi-SWE-bench (mostly early 2025, 37 runs across 4 frameworks and 12 models); SWE-bench-Live (5 js_ts submissions)",
+  "corpora": [
+    "multi-swe-bench-js-ts",
+    "swe-bench-live-multilang-js-ts"
+  ],
+  "frozen_files": {
+    "PREREGISTRATION.md": "321f7eb6ed654698eceb4693f895fe3fdd7eaee90ab5735f5240feac3984d632",
+    "RESULTS.md": "5be950109f337e27f607f276fa5d816c34ac92218c4f7bece730b2f22e365878",
+    "data/metrics_check.csv": "39b32ecbf6751b9a94f4532fe32f0eca7111c0b8011e0cc4e387366abb43140c",
+    "data/metrics_primary.csv": "2f672ffa63862af02dd6079020ca920ad5ec05e2faeeb6193656a37f39a5f36f",
+    "data/runs_check.csv": "9834cb74c13e973d169584bd7d9fd9b9e37673c69e4910e40a0c861c384e19cf",
+    "data/runs_primary.csv": "21f0b97ba5e9682bad4447fe16f6a59b03d9c92a82e463eda0f94c0c0c4c77cd",
+    "data/tasks_check.csv": "3e13415d0381391b7f0aded6beb32127b286d2712d13636b59e5077aecbbf556",
+    "data/tasks_primary.csv": "abfef8fa86607ba551c187fc450bd8632a4e4274f4bf140be0c71ef491539059",
+    "results/check.json": "13e7ad51578241fc4fb0381171af3cb5262dcbb38b54da1c4fcdb555edd69ddd",
+    "results/check.md": "0c9613c15f3ba874a5620d543d3c3c43f1d8b42d297fa1fc42f13e2135e83895",
+    "results/primary.json": "1337670b557f933e73c5be3b84de94c58bb1eb53c37c6eb8d5db64f477ff4b9a",
+    "results/primary.md": "fed412b418d9f99e7060ba4ac07fd2e9eeaeb0ea5e8d34e350b72e3d2ae053f4",
+    "scripts/analyze.py": "e9a0419602e672625f76d86f992308069b3e901b6927ad2df1caa0f41f3dd105",
+    "scripts/build_fallow.sh": "5391c13c826f44a118f2a8e9747d08b6156bcb7287c1fbc54a2a83742bd803b3",
+    "scripts/clone_check.sh": "11ec9383d34a78bed405e848cf1ad05aaaf8f4e793de063b664870247743cb10",
+    "scripts/measure.py": "60f99cc9fa386ed95ec6baf80138b7c42ceb32ef8398b6d49386877cf7f61e39",
+    "scripts/prepare_tasks.py": "8538abd743000f46e78d3ada2b59fda427066d1e3821a43babb06e916f419ad1"
+  }
+}

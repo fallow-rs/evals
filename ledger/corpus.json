@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "entries": {
+    "multi-swe-bench-js-ts": {
+      "kind": "task_set",
+      "source": "https://huggingface.co/datasets/ByteDance-Seed/Multi-SWE-bench",
+      "commit": null,
+      "role": "tuning",
+      "tuned_by": [
+        {
+          "ref": "studies/01-agent-legibility",
+          "date": "2026-10-13",
+          "reason": "Outcomes read and analyzed in Study 01 (including exploratory per-repo and search-gap variants); cannot confirm new observational predictors."
+        }
+      ],
+      "spent_by": [
+        "01-agent-legibility"
+      ],
+      "notes": "TS (224 tasks) and JS (356 tasks) splits paired with 37 verified runs per split."
+    },
+    "swe-bench-live-multilang-js-ts": {
+      "kind": "task_set",
+      "source": "https://huggingface.co/datasets/SWE-bench-Live/MultiLang",
+      "commit": null,
+      "role": "tuning",
+      "tuned_by": [
+        {
+          "ref": "studies/01-agent-legibility",
+          "date": "2026-10-13",
+          "reason": "Outcomes read and analyzed as the Study 01 check set; only tasks created after a future study's pre-registration cutoff qualify as held_out."
+        }
+      ],
+      "spent_by": [
+        "01-agent-legibility"
+      ],
+      "notes": "JS (108 tasks) and TS (111 tasks) splits from Study 01 snapshot."
+    },
+    "documenso": {
+      "kind": "repository",
+      "source": "https://github.com/documenso/documenso",
+      "commit": "cc491f1ec224bda8d3e09338e291ca11fe47641a",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Pinned precision corpus app monorepo (matches fallow benchmarks/rule-precision.json)."
+    },
+    "plane": {
+      "kind": "repository",
+      "source": "https://github.com/makeplane/plane",
+      "commit": "723bb178f97b87e80a23df9eed134eb1388d7465",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Pinned precision corpus app monorepo."
+    },
+    "immich": {
+      "kind": "repository",
+      "source": "https://github.com/immich-app/immich",
+      "commit": "7b27863b13d7ec52340e87637d71a39aa8d7efc0",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Pinned precision corpus app monorepo."
+    },
+    "react-hook-form": {
+      "kind": "repository",
+      "source": "https://github.com/react-hook-form/react-hook-form",
+      "commit": "f3fd1bf4a3cb1265171adfc778f279a3c7e06fc5",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Pinned precision corpus library."
+    },
+    "dub": {
+      "kind": "repository",
+      "source": "https://github.com/dubinc/dub",
+      "commit": "6b463b4bdd9ed2fd9aa416f67b5b77d317b1471e",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Pinned precision corpus Next.js app monorepo."
+    },
+    "ghostfolio": {
+      "kind": "repository",
+      "source": "https://github.com/ghostfolio/ghostfolio",
+      "commit": "9cad9e102795aca04a6a58232a22a3fadc680383",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Pinned precision corpus Angular and NestJS app."
+    },
+    "hoppscotch": {
+      "kind": "repository",
+      "source": "https://github.com/hoppscotch/hoppscotch",
+      "commit": "6177eae1875ea4cc8fc46604d65bf85478912d85",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Pinned precision corpus Vue app monorepo."
+    },
+    "uptime-kuma": {
+      "kind": "repository",
+      "source": "https://github.com/louislam/uptime-kuma",
+      "commit": "d35c3fafa1da1fe42d86de55e60632255fd9a225",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Pinned precision corpus Vue and Node app."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: studies/01-agent-legibility/requirements.txt
+
+      - name: Install Study 01 analysis dependencies
+        run: python -m pip install --require-hashes=false -r studies/01-agent-legibility/requirements.txt
+
+      - name: Run repository checks and reproduce Study 01
+        run: python scripts/check_repo.py --reproduce
