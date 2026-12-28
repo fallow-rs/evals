@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "02-dead-code-lifecycle",
+  "title": "Dead-code lifecycle, 180-day resurrection rate, and dependency hygiene",
+  "status": "preregistered",
+  "design": "deterministic",
+  "role": "confirmatory",
+  "preregistered_on": "2026-12-28",
+  "completed_on": null,
+  "published_on": null,
+  "preregistration_commit": null,
+  "results_commit": null,
+  "timestamp_authority": "github_release_and_swh",
+  "fallow_version": "4.0.1",
+  "fallow_commit": "e36b983adf074a1382fb1041fa1a40068986a69d",
+  "agent_generation": "none (deterministic zero-LLM study)",
+  "corpora": [
+    "documenso",
+    "plane",
+    "immich",
+    "react-hook-form",
+    "dub",
+    "ghostfolio",
+    "hoppscotch",
+    "uptime-kuma"
+  ],
+  "frozen_files": {}
+}

@@ -125,14 +125,16 @@ def check_studies(corpus_entries, errors):
             errors.append(f"{sid}: invalid timestamp_authority {meta.get('timestamp_authority')!r}")
         if not SHA40_RE.match(str(meta.get("fallow_commit", ""))):
             errors.append(f"{sid}: invalid fallow_commit")
-        prereg_sha = meta.get("preregistration_commit", "")
-        if not SHA40_RE.match(str(prereg_sha)):
+        prereg_sha = meta.get("preregistration_commit")
+        if meta.get("status") != "preregistered" and not SHA40_RE.match(str(prereg_sha or "")):
+            errors.append(f"{sid}: invalid preregistration_commit")
+        elif prereg_sha is not None and not SHA40_RE.match(str(prereg_sha)):
             errors.append(f"{sid}: invalid preregistration_commit")
         res_sha = meta.get("results_commit")
         if res_sha:
             if not SHA40_RE.match(str(res_sha)):
                 errors.append(f"{sid}: invalid results_commit")
-            elif not git_is_ancestor(prereg_sha, res_sha):
+            elif not prereg_sha or not git_is_ancestor(prereg_sha, res_sha):
                 errors.append(f"{sid}: preregistration_commit is not an ancestor of results_commit")
         for corpus_name in meta.get("corpora", []):
             if corpus_name not in corpus_entries:
