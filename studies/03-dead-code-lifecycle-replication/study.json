@@ -2,18 +2,18 @@
   "schema_version": 1,
   "id": "03-dead-code-lifecycle-replication",
   "title": "Independent replication of dead-code lifecycle, 180-day resurrection rate, and dependency hygiene",
-  "status": "preregistered",
+  "status": "frozen",
   "design": "deterministic",
   "role": "confirmatory",
   "preregistered_on": "2026-12-29",
-  "completed_on": null,
-  "published_on": null,
-  "preregistration_commit": null,
-  "results_commit": null,
+  "completed_on": "2026-12-29",
+  "published_on": "2026-12-29",
+  "preregistration_commit": "15886828d4d68bf3e64a3bffe6766fc8d3b5ce94",
+  "results_commit": "06ec0a7d4b8efb1780f1a92556de5dab591fd55c",
   "timestamp_authority": "github_release_and_swh",
   "fallow_version": "4.0.1",
   "fallow_commit": "e36b983adf074a1382fb1041fa1a40068986a69d",
-  "agent_generation": "none (deterministic zero-LLM study)",
+  "agent_generation": "none for measurement (deterministic); manual audit of 117 candidates assisted by coding assistant with independent GPT-6.3 Astra spot-checks (>20 paired cases)",
   "corpora": [
     "dokploy",
     "formbricks",
@@ -24,5 +24,17 @@
     "openpanel",
     "sim"
   ],
-  "frozen_files": {}
+  "frozen_files": {
+    "PREREGISTRATION.md": "53b1e0e2d06eb71c759fe0a3436eced1f0e5c260f29201f7e819a8c9ee84179b",
+    "RESULTS.md": "7e5af4383810d8c8289b348db8d9bbb918da56df2e1575b93eb860d24c7c9964",
+    "data/dependencies_t1.csv": "0600de6155f0a851847196340d3d313c51d865104721070cb7f84087d998c86e",
+    "data/lifecycle.csv": "5cd99aa4c402277da9e89fe53116f6f3cc2fd0ff49435e2794917672aa94d6d4",
+    "data/package_disk_sizes_t1.csv": "7a83acf55e3873f6f89c0571cb3705db4439173c8bde37dacefa0682660d7da9",
+    "data/projects.csv": "e4a6b37b5dbd5b4994e59f32f6005a1493e492ac921ed04834f7a3b244056ac0",
+    "data/resurrection_audit.csv": "68e7e1e0f6ab1df5c14c3e9cc4f23e5bc1c81548de05bcca024eb655f75a3fde",
+    "results/summary.json": "efe5c59c7958df32dad68f1d298c2f833849cfbb78251be95c6ded8f84ec9280",
+    "results/summary.md": "6b7e68f997d41cb8c0d2dec2738d8c4c1c2283176fec5a6756aae37da733b4d5",
+    "scripts/analyze.py": "128d647370cd6399da6cf5ec87a913227b17f28c8651d7a66b7f4b01529236c9",
+    "scripts/measure.py": "5bc26ff8d9bfdd774e8f2527ea401a452ab9f740b8ba084093fe35112fe451fb"
+  }
 }

@@ -41,6 +41,14 @@ Read [`LEDGER.md`](LEDGER.md) for the full table.
 | 2026-12-28 | [02-dead-code-lifecycle](studies/02-dead-code-lifecycle/RESULTS.md) | `unused-type (persistence)` | deterministic | 84.1% (1134/1349) | 36.2% to 96.7% | n/a | **inconclusive** |
 | 2026-12-28 | [02-dead-code-lifecycle](studies/02-dead-code-lifecycle/RESULTS.md) | `unused-file (persistence)` | deterministic | 53.2% (479/900) | 21.4% to 94.4% | n/a | **inconclusive** |
 | 2026-12-28 | [02-dead-code-lifecycle](studies/02-dead-code-lifecycle/RESULTS.md) | `unused-dependency (persistence)` | deterministic | 81.2% (82/101) | 64.2% to 95.5% | n/a | **supported** |
+| 2026-12-29 | [03-dead-code-lifecycle-replication](studies/03-dead-code-lifecycle-replication/RESULTS.md) | `unused-export (resurrection)` | deterministic | 7.7% (N=3899) | 5.8% to 12.3% | n/a | **contradicted** |
+| 2026-12-29 | [03-dead-code-lifecycle-replication](studies/03-dead-code-lifecycle-replication/RESULTS.md) | `unused-type (resurrection)` | deterministic | 7.3% (N=4512) | 5.8% to 11.8% | n/a | **contradicted** |
+| 2026-12-29 | [03-dead-code-lifecycle-replication](studies/03-dead-code-lifecycle-replication/RESULTS.md) | `unused-file (resurrection)` | deterministic | 9.0% (N=485) | 2.5% to 17.4% | n/a | **inconclusive** |
+| 2026-12-29 | [03-dead-code-lifecycle-replication](studies/03-dead-code-lifecycle-replication/RESULTS.md) | `unused-dependency (resurrection)` | deterministic | 6.3% (13/207) | 2.9% to 12.2% | n/a | **inconclusive** |
+| 2026-12-29 | [03-dead-code-lifecycle-replication](studies/03-dead-code-lifecycle-replication/RESULTS.md) | `unused-export (persistence)` | deterministic | 30.3% (1069/3523) | 19.0% to 84.1% | n/a | **inconclusive** |
+| 2026-12-29 | [03-dead-code-lifecycle-replication](studies/03-dead-code-lifecycle-replication/RESULTS.md) | `unused-type (persistence)` | deterministic | 43.2% (1791/4147) | 39.2% to 85.5% | n/a | **inconclusive** |
+| 2026-12-29 | [03-dead-code-lifecycle-replication](studies/03-dead-code-lifecycle-replication/RESULTS.md) | `unused-file (persistence)` | deterministic | 48.3% (197/408) | 17.2% to 80.7% | n/a | **inconclusive** |
+| 2026-12-29 | [03-dead-code-lifecycle-replication](studies/03-dead-code-lifecycle-replication/RESULTS.md) | `unused-dependency (persistence)` | deterministic | 42.2% (76/180) | 14.3% to 70.7% | n/a | **inconclusive** |
 
 ## Studies
 
@@ -54,6 +62,12 @@ Read [`LEDGER.md`](LEDGER.md) for the full table.
   the eight pinned held-out repositories (`prereg/02-dead-code-lifecycle`),
   measuring verified resurrection rates, persistence rates, and deduplicated
   dependency disk and OSV advisory footprints at `T1`.
+- [`studies/03-dead-code-lifecycle-replication/`](studies/03-dead-code-lifecycle-replication/README.md) (frozen, deterministic):
+  independent replication of Study 02 on eight fresh held-out JS/TS
+  repositories (`prereg/03-dead-code-lifecycle-replication`). None of Study
+  02's supported verdicts replicated; H1 (< 5% verified resurrection) was
+  contradicted for `unused-export` and `unused-type` under the pre-registered
+  estimator, and H2 was inconclusive across all four rules.
 
 ## Verify locally
 

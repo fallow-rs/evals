@@ -309,6 +309,65 @@ def reproduce_study02(errors):
                 errors.append(f"study02[q3:{rule}]: {k} mismatch (got {g_q3[k]}, expected {e_q3[k]})")
 
 
+def reproduce_study03(errors):
+    import math
+    import tempfile
+
+    study_dir = os.path.join(ROOT, "studies", "03-dead-code-lifecycle-replication")
+    expected_path = os.path.join(study_dir, "results", "summary.json")
+    if not os.path.isfile(expected_path):
+        return
+    with open(expected_path, encoding="utf-8") as fh:
+        expected = json.load(fh)
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run(
+            [
+                sys.executable,
+                os.path.join(study_dir, "scripts", "analyze.py"),
+                "--data-dir",
+                os.path.join(study_dir, "data"),
+                "--results-dir",
+                tmp,
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        if r.returncode != 0:
+            errors.append(f"study03: analyze.py failed: {r.stderr.strip()}")
+            return
+        with open(os.path.join(tmp, "summary.json"), encoding="utf-8") as fh:
+            got = json.load(fh)
+    for subset in ("all", "installed_only"):
+        for rule, e_row in expected["lifecycle"][subset]["rules"].items():
+            g_row = got["lifecycle"][subset]["rules"][rule]
+            for vk in ("h1_verdict", "h2_verdict", "n_effective", "still_dead", "deleted"):
+                if g_row[vk] != e_row[vk]:
+                    errors.append(f"study03[{subset}:{rule}]: {vk} mismatch")
+            for fk in ("verified_resurrection_rate", "persistence_rate", "h1_p_onesided", "h2_p_onesided"):
+                if not math.isclose(g_row[fk], e_row[fk], rel_tol=1e-6, abs_tol=1e-8):
+                    errors.append(f"study03[{subset}:{rule}]: {fk} mismatch")
+    for rule, e_q3 in expected["q3_dependencies"].items():
+        g_q3 = got["q3_dependencies"][rule]
+        for k in (
+            "unused_count",
+            "direct_exclusive_count",
+            "exclusive_packages",
+            "measured_disk_packages",
+            "unmeasured_disk_packages",
+            "exclusive_disk_bytes",
+            "exclusive_osv_unique_advisories",
+        ):
+            if g_q3[k] != e_q3[k]:
+                errors.append(f"study03[q3:{rule}]: {k} mismatch (got {g_q3[k]}, expected {e_q3[k]})")
+    for rule, e_s in expected["exploratory_sensitivity"]["stratified_resurrection_sensitivity"].items():
+        g_s = got["exploratory_sensitivity"]["stratified_resurrection_sensitivity"][rule]
+        if g_s["stratified_h1_verdict"] != e_s["stratified_h1_verdict"]:
+            errors.append(f"study03[strat:{rule}]: verdict mismatch")
+        if not math.isclose(g_s["ht_verified_resurrection_rate"], e_s["ht_verified_resurrection_rate"], rel_tol=1e-6, abs_tol=1e-8):
+            errors.append(f"study03[strat:{rule}]: ht rate mismatch")
+
+
 def main():
     errors = []
     corpus_entries = check_corpus(errors)
@@ -319,6 +378,7 @@ def main():
     if "--reproduce" in sys.argv[1:]:
         reproduce_study01(errors)
         reproduce_study02(errors)
+        reproduce_study03(errors)
 
     if errors:
         for e in errors:
