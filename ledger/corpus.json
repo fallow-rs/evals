@@ -210,6 +210,330 @@
         "03-dead-code-lifecycle-replication"
       ],
       "notes": "Held-out Next.js and TypeScript monorepo (Bun); disjoint from fallow precision corpus."
+    },
+    "opencli": {
+      "kind": "repository",
+      "source": "https://github.com/jackwener/OpenCLI",
+      "commit": "7b34196cd430bc55b6f11780a312eb24b4fd7446",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "folo": {
+      "kind": "repository",
+      "source": "https://github.com/RSSNext/Folo",
+      "commit": "30624238f515cd71cb47859eac3045a689cf7d9b",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "pdfkit": {
+      "kind": "repository",
+      "source": "https://github.com/foliojs/pdfkit",
+      "commit": "f5ef8f4bda2906eaf38c26e02393c50dbda37397",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "deepchat": {
+      "kind": "repository",
+      "source": "https://github.com/ThinkInAIXYZ/deepchat",
+      "commit": "cdb7663c2fa872bb03e1d536184a32561552df2b",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "torlink": {
+      "kind": "repository",
+      "source": "https://github.com/baairon/torlink",
+      "commit": "81f2245903f00104a7fe73829c9c499260848a4d",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "hooks": {
+      "kind": "repository",
+      "source": "https://github.com/alibaba/hooks",
+      "commit": "23a2d00ebed551ee90c61feb886be288982e7f2f",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "router": {
+      "kind": "repository",
+      "source": "https://github.com/TanStack/router",
+      "commit": "04f39de77f783e1c5194701ecfcc12c6ab7c42d7",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "univer": {
+      "kind": "repository",
+      "source": "https://github.com/dream-num/univer",
+      "commit": "66eaec3bf9dfb1ec168074070ff105a2ccfa9b31",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "wxt": {
+      "kind": "repository",
+      "source": "https://github.com/wxt-dev/wxt",
+      "commit": "6bd548c36c22b9a54cb9e51ecfbeeb06ac13d896",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "cheerio": {
+      "kind": "repository",
+      "source": "https://github.com/cheeriojs/cheerio",
+      "commit": "9243a90863b3d93d1a15727d6eb3087fc8c17d6c",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "bla": {
+      "kind": "repository",
+      "source": "https://github.com/qybaihe/bla",
+      "commit": "e8ad3bc4b23ea44e4050cdaeeba21adaba8f028f",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "i18next": {
+      "kind": "repository",
+      "source": "https://github.com/i18next/i18next",
+      "commit": "979d0bd334acaab6d355d2415ce5cb78e0444367",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "agents": {
+      "kind": "repository",
+      "source": "https://github.com/cloudflare/agents",
+      "commit": "d8aba1ba66eca62f7b86c068eac27653e994fe33",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "nanoclaw": {
+      "kind": "repository",
+      "source": "https://github.com/nanocoai/nanoclaw",
+      "commit": "9346ff88ec7d4f8ba5b386daf49cc9c842bcb3a0",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "autorag": {
+      "kind": "repository",
+      "source": "https://github.com/Marker-Inc-Korea/AutoRAG",
+      "commit": "e0a274a4c07645f7f0aa65d1d2584f008822f687",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "better-auth": {
+      "kind": "repository",
+      "source": "https://github.com/better-auth/better-auth",
+      "commit": "498825473a8b1482ed39ac1a1e897db96a9214c3",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "mission-control": {
+      "kind": "repository",
+      "source": "https://github.com/builderz-labs/mission-control",
+      "commit": "71071f77874d496cd9973daaea9598cb2db1804f",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "codeburn": {
+      "kind": "repository",
+      "source": "https://github.com/getagentseal/codeburn",
+      "commit": "b0e902e7ea2a56aedad1a3db6a504f6de7468668",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "fontsource": {
+      "kind": "repository",
+      "source": "https://github.com/fontsource/fontsource",
+      "commit": "d25e9dfe0a987be29ba370705cba6be9d0636728",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "gitify": {
+      "kind": "repository",
+      "source": "https://github.com/gitify-app/gitify",
+      "commit": "13cbcd2759fe0641b01b10924e7b67342c3abfda",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "shiki": {
+      "kind": "repository",
+      "source": "https://github.com/shikijs/shiki",
+      "commit": "9a780d06596b8ac90755281931b345de1262a685",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "open-seo": {
+      "kind": "repository",
+      "source": "https://github.com/every-app/open-seo",
+      "commit": "cda23ef7332022fffc78dedff583a531aecb6ff3",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "effect": {
+      "kind": "repository",
+      "source": "https://github.com/Effect-TS/effect",
+      "commit": "38468f4939c7ef5fe46650b133e13c4e2aa5fe18",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "graphql-tools": {
+      "kind": "repository",
+      "source": "https://github.com/ardatan/graphql-tools",
+      "commit": "b8f70cf73efeacd4c97872bc7cc1ae66addaaa73",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "typescript-eslint": {
+      "kind": "repository",
+      "source": "https://github.com/typescript-eslint/typescript-eslint",
+      "commit": "7cb28cf177d04ed658f10b6a34c2367eca8ea022",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "tablecn": {
+      "kind": "repository",
+      "source": "https://github.com/sadmann7/tablecn",
+      "commit": "ab9fcdbca4b121d762ab32c7eefcae7b780e2288",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "quicktype": {
+      "kind": "repository",
+      "source": "https://github.com/glideapps/quicktype",
+      "commit": "1c1d4a81c540437af4a3a4a8fc4252938b3ee533",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "openspec": {
+      "kind": "repository",
+      "source": "https://github.com/Fission-AI/OpenSpec",
+      "commit": "7c853de78c51fc31a2728296f38eae754b9798d5",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "renovate": {
+      "kind": "repository",
+      "source": "https://github.com/renovatebot/renovate",
+      "commit": "86254d4bac9c2b708e2f7099aef38286a2d9993b",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "milkdown": {
+      "kind": "repository",
+      "source": "https://github.com/Milkdown/milkdown",
+      "commit": "72f74b669d7052e689b578d9cbde7aa310b5b87c",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "vite-plus": {
+      "kind": "repository",
+      "source": "https://github.com/voidzero-dev/vite-plus",
+      "commit": "9374da4523f1ef25a2de382b3d527f2c1cce4244",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "chart.js": {
+      "kind": "repository",
+      "source": "https://github.com/chartjs/Chart.js",
+      "commit": "4696ba4acb1f490a1de774b05490012261f9e809",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "summarize": {
+      "kind": "repository",
+      "source": "https://github.com/steipete/summarize",
+      "commit": "8e6c3f68dda29b9edccf2aa00d3b44f257f6351e",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "openwiki": {
+      "kind": "repository",
+      "source": "https://github.com/langchain-ai/openwiki",
+      "commit": "a4c3d673659239fa8a77f7022b3bd153d7e712b5",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "homebridge": {
+      "kind": "repository",
+      "source": "https://github.com/homebridge/homebridge",
+      "commit": "0521df36fe12e13f52f5ed2f7e2241e1f9f981b7",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "kysely": {
+      "kind": "repository",
+      "source": "https://github.com/kysely-org/kysely",
+      "commit": "1706527d02b12f5e4e70ec3c6736422801f9019b",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
     }
   }
 }

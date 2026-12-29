@@ -1,0 +1,851 @@
+{
+  "schema_version": 1,
+  "snapshot_date": "2026-12-29",
+  "primary": [
+    "jackwener/OpenCLI",
+    "RSSNext/Folo",
+    "foliojs/pdfkit",
+    "ThinkInAIXYZ/deepchat",
+    "baairon/torlink",
+    "alibaba/hooks",
+    "TanStack/router",
+    "dream-num/univer",
+    "wxt-dev/wxt",
+    "cheeriojs/cheerio",
+    "qybaihe/bla",
+    "i18next/i18next",
+    "cloudflare/agents",
+    "nanocoai/nanoclaw",
+    "Marker-Inc-Korea/AutoRAG",
+    "better-auth/better-auth",
+    "builderz-labs/mission-control",
+    "getagentseal/codeburn",
+    "fontsource/fontsource",
+    "gitify-app/gitify",
+    "shikijs/shiki",
+    "every-app/open-seo",
+    "Effect-TS/effect",
+    "ardatan/graphql-tools"
+  ],
+  "reserve": [
+    "typescript-eslint/typescript-eslint",
+    "sadmann7/tablecn",
+    "glideapps/quicktype",
+    "Fission-AI/OpenSpec",
+    "renovatebot/renovate",
+    "Milkdown/milkdown",
+    "voidzero-dev/vite-plus",
+    "chartjs/Chart.js",
+    "steipete/summarize",
+    "langchain-ai/openwiki",
+    "homebridge/homebridge",
+    "kysely-org/kysely"
+  ],
+  "repositories": [
+    {
+      "name": "jackwener/OpenCLI",
+      "commit": "7b34196cd430bc55b6f11780a312eb24b4fd7446",
+      "license": "Apache-2.0",
+      "stars": 33945,
+      "candidates": 222
+    },
+    {
+      "name": "RSSNext/Folo",
+      "commit": "30624238f515cd71cb47859eac3045a689cf7d9b",
+      "license": "AGPL-3.0",
+      "stars": 39591,
+      "candidates": 187
+    },
+    {
+      "name": "Blazity/next-enterprise",
+      "commit": "f6caefcfde358e5c6dec5c4383158a692f98e8a7",
+      "license": "MIT",
+      "stars": 7474,
+      "candidates": 1
+    },
+    {
+      "name": "radix-ui/primitives",
+      "commit": "c86dc05ec93f24ef1a1475d551124abd7335365a",
+      "license": "MIT",
+      "stars": 19942,
+      "candidates": 13
+    },
+    {
+      "name": "foliojs/pdfkit",
+      "commit": "f5ef8f4bda2906eaf38c26e02393c50dbda37397",
+      "license": "MIT",
+      "stars": 10751,
+      "candidates": 31
+    },
+    {
+      "name": "softprops/action-gh-release",
+      "commit": "68548d16fef1848a358cdd0ebde4a2d4e623b261",
+      "license": "MIT",
+      "stars": 5815,
+      "candidates": 26
+    },
+    {
+      "name": "gridstack/gridstack.js",
+      "commit": "d4ba086fc616124d79d05d50e402e534935dc853",
+      "license": "MIT",
+      "stars": 9309,
+      "candidates": 0
+    },
+    {
+      "name": "ThinkInAIXYZ/deepchat",
+      "commit": "cdb7663c2fa872bb03e1d536184a32561552df2b",
+      "license": "Apache-2.0",
+      "stars": 6469,
+      "candidates": 153
+    },
+    {
+      "name": "changesets/changesets",
+      "commit": "808bb6e477f7c5f0da7022d42d6b1a404d6f998a",
+      "license": "MIT",
+      "stars": 12644,
+      "candidates": 6
+    },
+    {
+      "name": "baairon/torlink",
+      "commit": "81f2245903f00104a7fe73829c9c499260848a4d",
+      "license": "MIT",
+      "stars": 6819,
+      "candidates": 32
+    },
+    {
+      "name": "alibaba/hooks",
+      "commit": "23a2d00ebed551ee90c61feb886be288982e7f2f",
+      "license": "MIT",
+      "stars": 14981,
+      "candidates": 56
+    },
+    {
+      "name": "TanStack/router",
+      "commit": "04f39de77f783e1c5194701ecfcc12c6ab7c42d7",
+      "license": "MIT",
+      "stars": 15511,
+      "candidates": 71
+    },
+    {
+      "name": "wenzhixin/bootstrap-table",
+      "commit": "6d7a2c57191450d9252908880a13899ce8e42aaf",
+      "license": "MIT",
+      "stars": 11808,
+      "candidates": 0
+    },
+    {
+      "name": "TanStack/form",
+      "commit": "2b46221c71ecb8585596d75353ce1d7f63461d8d",
+      "license": "MIT",
+      "stars": 6796,
+      "candidates": 9
+    },
+    {
+      "name": "mswjs/msw",
+      "commit": "e78b1ea0ae9bd9470b8ab859b5d50158fececb7b",
+      "license": "MIT",
+      "stars": 18409,
+      "candidates": 14
+    },
+    {
+      "name": "dream-num/univer",
+      "commit": "66eaec3bf9dfb1ec168074070ff105a2ccfa9b31",
+      "license": "Apache-2.0",
+      "stars": 32803,
+      "candidates": 325
+    },
+    {
+      "name": "chrisleekr/binance-trading-bot",
+      "commit": "3b73ba28cc36ea68d05934160fe05965633561bd",
+      "license": "Apache-2.0",
+      "stars": 5653,
+      "candidates": 1
+    },
+    {
+      "name": "wxt-dev/wxt",
+      "commit": "6bd548c36c22b9a54cb9e51ecfbeeb06ac13d896",
+      "license": "MIT",
+      "stars": 10892,
+      "candidates": 38
+    },
+    {
+      "name": "cheeriojs/cheerio",
+      "commit": "9243a90863b3d93d1a15727d6eb3087fc8c17d6c",
+      "license": "MIT",
+      "stars": 30575,
+      "candidates": 47
+    },
+    {
+      "name": "ilyhalight/voice-over-translation",
+      "commit": "0e708e8b4e6777041f97542516d23a35c5d291fe",
+      "license": "MIT",
+      "stars": 7910,
+      "candidates": 2
+    },
+    {
+      "name": "portainer/portainer",
+      "commit": "8c2f7164747030c85ad0e183810e32e4cea38861",
+      "license": "Zlib",
+      "stars": 39077,
+      "candidates": 25
+    },
+    {
+      "name": "made-in-common/icones",
+      "commit": "9faedb8b6e3fcf08c9f602b60750dfbb77370862",
+      "license": "MIT",
+      "stars": 7692,
+      "candidates": 8
+    },
+    {
+      "name": "Mathieu2301/TickWire",
+      "commit": "2422176696e6a97d4c6951bdd587e2ddcb9edd5a",
+      "license": "ISC",
+      "stars": 6200,
+      "candidates": 1
+    },
+    {
+      "name": "qybaihe/bla",
+      "commit": "e8ad3bc4b23ea44e4050cdaeeba21adaba8f028f",
+      "license": "MIT",
+      "stars": 9415,
+      "candidates": 116
+    },
+    {
+      "name": "Yqnn/svg-path-editor",
+      "commit": "e33257ebfe67620ffb3a546ca7e58ff2ad1e26a0",
+      "license": "AGPL-3.0",
+      "stars": 5364,
+      "candidates": 0
+    },
+    {
+      "name": "refined-github/refined-github",
+      "commit": "2f8da48da159755a8c7484a960dc44fadb62ec7e",
+      "license": "MIT",
+      "stars": 32693,
+      "candidates": 0
+    },
+    {
+      "name": "i18next/i18next",
+      "commit": "979d0bd334acaab6d355d2415ce5cb78e0444367",
+      "license": "MIT",
+      "stars": 8673,
+      "candidates": 60
+    },
+    {
+      "name": "Rich-Harris/degit",
+      "commit": "466807459975e7054138e40ad34b0e50a1547f10",
+      "license": "MIT",
+      "stars": 7971,
+      "candidates": 8
+    },
+    {
+      "name": "umami-software/umami",
+      "commit": "71b7be542490e6b7b342e4cf6873af592fbc1833",
+      "license": "MIT",
+      "stars": 41121,
+      "candidates": 0
+    },
+    {
+      "name": "cloudflare/agents",
+      "commit": "d8aba1ba66eca62f7b86c068eac27653e994fe33",
+      "license": "MIT",
+      "stars": 6348,
+      "candidates": 173
+    },
+    {
+      "name": "hackjutsu/Lepton",
+      "commit": "d1e6738e05684ef32fb6c1517a5ec0d7e09137bd",
+      "license": "MIT",
+      "stars": 10355,
+      "candidates": 4
+    },
+    {
+      "name": "ffmpegwasm/ffmpeg.wasm",
+      "commit": "60210d087f9848852e923d49c18027ff18896da2",
+      "license": "MIT",
+      "stars": 18132,
+      "candidates": 0
+    },
+    {
+      "name": "hotwired/stimulus",
+      "commit": "a8bc26d7d93431361e5fc9b45f6d9907b1091e01",
+      "license": "MIT",
+      "stars": 13103,
+      "candidates": 0
+    },
+    {
+      "name": "useplunk/plunk",
+      "commit": "2dbc348156939d4cfbbd9723eddb22a1d879ef8f",
+      "license": "AGPL-3.0",
+      "stars": 5695,
+      "candidates": 13
+    },
+    {
+      "name": "open-cli-tools/concurrently",
+      "commit": "5b7a92e956e11a7c0340f81f776a0ee25130ff39",
+      "license": "MIT",
+      "stars": 7879,
+      "candidates": 16
+    },
+    {
+      "name": "nanocoai/nanoclaw",
+      "commit": "9346ff88ec7d4f8ba5b386daf49cc9c842bcb3a0",
+      "license": "MIT",
+      "stars": 31370,
+      "candidates": 128
+    },
+    {
+      "name": "plait-board/drawnix",
+      "commit": "b138ff867943ddff6c4c79560e10ab6ee3b5600e",
+      "license": "MIT",
+      "stars": 15209,
+      "candidates": 2
+    },
+    {
+      "name": "wevm/wagmi",
+      "commit": "1f2f114a12ffe1fe670213e1a2c1e27f9af97e09",
+      "license": "MIT",
+      "stars": 6771,
+      "candidates": 15
+    },
+    {
+      "name": "jackocnr/intl-tel-input",
+      "commit": "c6d4494f9e4ad6e64bb4b0a28482032b6206af5d",
+      "license": "MIT",
+      "stars": 8266,
+      "candidates": 15
+    },
+    {
+      "name": "conventional-changelog/conventional-changelog",
+      "commit": "c620c95b9d99f723459357e8c0b765e4c356a91f",
+      "license": "ISC",
+      "stars": 8544,
+      "candidates": 17
+    },
+    {
+      "name": "preactjs/preact",
+      "commit": "c3867676f183b86c6e7f5cf29ba3ca8a3a9d34d5",
+      "license": "MIT",
+      "stars": 39100,
+      "candidates": 0
+    },
+    {
+      "name": "vrtmrz/obsidian-livesync",
+      "commit": "8f64a54791cdba5f3302f48940116f0afc213369",
+      "license": "MIT",
+      "stars": 13327,
+      "candidates": 3
+    },
+    {
+      "name": "Marker-Inc-Korea/AutoRAG",
+      "commit": "e0a274a4c07645f7f0aa65d1d2584f008822f687",
+      "license": "Apache-2.0",
+      "stars": 6336,
+      "candidates": 107
+    },
+    {
+      "name": "heroui-inc/heroui",
+      "commit": "b680ea8e02b68d17b6f84cccf5a8847a72fcbac0",
+      "license": "Apache-2.0",
+      "stars": 31505,
+      "candidates": 6
+    },
+    {
+      "name": "fengshao1227/ccg-workflow",
+      "commit": "3192921a0add1f27869b17bcdb93c03f235cb80d",
+      "license": "MIT",
+      "stars": 6006,
+      "candidates": 6
+    },
+    {
+      "name": "umijs/qiankun",
+      "commit": "946a8f385225d84bd9b9c4aab24d6153cdca077a",
+      "license": "MIT",
+      "stars": 16737,
+      "candidates": 2
+    },
+    {
+      "name": "simplifaisoul/osiris",
+      "commit": "2fbcadf14a95273ad2c5193e7e32b38419dd999d",
+      "license": "MIT",
+      "stars": 12687,
+      "candidates": 15
+    },
+    {
+      "name": "joe-bell/cva",
+      "commit": "3d14ca72c33f7d84546acd302f850d27e193ed37",
+      "license": "Apache-2.0",
+      "stars": 6930,
+      "candidates": 3
+    },
+    {
+      "name": "electron/fiddle",
+      "commit": "f6a0a814b63da2868345ee05769cfbb0b1b16dd3",
+      "license": "MIT",
+      "stars": 7802,
+      "candidates": 2
+    },
+    {
+      "name": "xushengfeng/eSearch",
+      "commit": "b3e425ad8a390bc67d810e27d92bafb91e983fec",
+      "license": "GPL-3.0",
+      "stars": 7661,
+      "candidates": 0
+    },
+    {
+      "name": "raineorshine/npm-check-updates",
+      "commit": "398b46dc07c3ca82a5a3d92f0059f2c64fe02495",
+      "license": "Apache-2.0",
+      "stars": 10334,
+      "candidates": 16
+    },
+    {
+      "name": "iconify/iconify",
+      "commit": "b523adf8118c5ff460b12903475da9c9007c2a48",
+      "license": "MIT",
+      "stars": 6469,
+      "candidates": 1
+    },
+    {
+      "name": "krisk/Fuse",
+      "commit": "298c83769bca10b5785f7f0ac377b2ff2cf72a69",
+      "license": "Apache-2.0",
+      "stars": 20572,
+      "candidates": 3
+    },
+    {
+      "name": "melonjs/melonJS",
+      "commit": "b790859d47c44bcc70ec0d52c8eaa6bc94224384",
+      "license": "MIT",
+      "stars": 6588,
+      "candidates": 12
+    },
+    {
+      "name": "better-auth/better-auth",
+      "commit": "498825473a8b1482ed39ac1a1e897db96a9214c3",
+      "license": "MIT",
+      "stars": 31262,
+      "candidates": 398
+    },
+    {
+      "name": "totec448-spec/chat-on-steroids",
+      "commit": "0e67a4a3b912e039f03926edd4063ab4dc7a4be2",
+      "license": "MIT",
+      "stars": 5982,
+      "candidates": 4
+    },
+    {
+      "name": "camsong/You-Dont-Need-jQuery",
+      "commit": "ebdcec86e906c670ec07dd0260a6d6f0ab8a073c",
+      "license": "MIT",
+      "stars": 20111,
+      "candidates": 0
+    },
+    {
+      "name": "UsefulSoftwareCo/executor",
+      "commit": "7ddbcbc4098f3f80e9e1f2c60c58051111e673c0",
+      "license": "MIT",
+      "stars": 5000,
+      "candidates": 0
+    },
+    {
+      "name": "Vinzent03/obsidian-git",
+      "commit": "71599f0064a66865c00a08bb0e0e46e6bb28e7c1",
+      "license": "MIT",
+      "stars": 12515,
+      "candidates": 20
+    },
+    {
+      "name": "alibaba/page-agent",
+      "commit": "d8dd334487cb2de14206aa8ca939a1613cd612dc",
+      "license": "MIT",
+      "stars": 29832,
+      "candidates": 0
+    },
+    {
+      "name": "scriptscat/scriptcat",
+      "commit": "5b1ba60d535f45d0ad0beef2fdd8157384fcf663",
+      "license": "GPL-3.0",
+      "stars": 6187,
+      "candidates": 0
+    },
+    {
+      "name": "harlan-zw/unlighthouse",
+      "commit": "d9180744beb3ee9738ea95b6e6383cc50457d372",
+      "license": "MIT",
+      "stars": 5020,
+      "candidates": 27
+    },
+    {
+      "name": "LeagueAkari/LeagueAkari",
+      "commit": "4a4ff006869a9ca11f806ba7c48c515f6441fad8",
+      "license": "MIT",
+      "stars": 5077,
+      "candidates": 14
+    },
+    {
+      "name": "builderz-labs/mission-control",
+      "commit": "71071f77874d496cd9973daaea9598cb2db1804f",
+      "license": "MIT",
+      "stars": 6617,
+      "candidates": 49
+    },
+    {
+      "name": "kepano/defuddle",
+      "commit": "aabdc3156a69a45a14fce20b9e4d6c6f571dfb0d",
+      "license": "MIT",
+      "stars": 10615,
+      "candidates": 6
+    },
+    {
+      "name": "getagentseal/codeburn",
+      "commit": "b0e902e7ea2a56aedad1a3db6a504f6de7468668",
+      "license": "MIT",
+      "stars": 12216,
+      "candidates": 113
+    },
+    {
+      "name": "MagicMirrorOrg/MagicMirror",
+      "commit": "f138f5b690ceab6450f55c852ac81d268363f563",
+      "license": "MIT",
+      "stars": 24344,
+      "candidates": 0
+    },
+    {
+      "name": "fontsource/fontsource",
+      "commit": "d25e9dfe0a987be29ba370705cba6be9d0636728",
+      "license": "MIT",
+      "stars": 6386,
+      "candidates": 37
+    },
+    {
+      "name": "tryatlas/atlas",
+      "commit": "b176d1b19ca764c153c2a6f07b2f185d2cdfa016",
+      "license": "Apache-2.0",
+      "stars": 9040,
+      "candidates": 25
+    },
+    {
+      "name": "gitify-app/gitify",
+      "commit": "13cbcd2759fe0641b01b10924e7b67342c3abfda",
+      "license": "MIT",
+      "stars": 5433,
+      "candidates": 30
+    },
+    {
+      "name": "shikijs/shiki",
+      "commit": "9a780d06596b8ac90755281931b345de1262a685",
+      "license": "MIT",
+      "stars": 13999,
+      "candidates": 35
+    },
+    {
+      "name": "every-app/open-seo",
+      "commit": "cda23ef7332022fffc78dedff583a531aecb6ff3",
+      "license": "MIT",
+      "stars": 31743,
+      "candidates": 38
+    },
+    {
+      "name": "Effect-TS/effect",
+      "commit": "38468f4939c7ef5fe46650b133e13c4e2aa5fe18",
+      "license": "MIT",
+      "stars": 18085,
+      "candidates": 1054
+    },
+    {
+      "name": "ardatan/graphql-tools",
+      "commit": "b8f70cf73efeacd4c97872bc7cc1ae66addaaa73",
+      "license": "MIT",
+      "stars": 5442,
+      "candidates": 37
+    },
+    {
+      "name": "typescript-eslint/typescript-eslint",
+      "commit": "7cb28cf177d04ed658f10b6a34c2367eca8ea022",
+      "license": "MIT",
+      "stars": 16525,
+      "candidates": 113
+    },
+    {
+      "name": "toon-format/toon",
+      "commit": "7c9067d07fda1d12269605bd187ffe523662de32",
+      "license": "MIT",
+      "stars": 25785,
+      "candidates": 8
+    },
+    {
+      "name": "Vanilagy/mediabunny",
+      "commit": "3e852200bf3030100f85eab1e81708215ff6410f",
+      "license": "MPL-2.0",
+      "stars": 7718,
+      "candidates": 23
+    },
+    {
+      "name": "react/react-native-web",
+      "commit": "711aeea670d0127554021a6faa2460dd16e76025",
+      "license": "MIT",
+      "stars": 22202,
+      "candidates": 8
+    },
+    {
+      "name": "omdsh-dev/DSH-better-sidebar",
+      "commit": "ede7f7dc2fe9ea822af932f53b7f925e0de3c03d",
+      "license": "MIT",
+      "stars": 5606,
+      "candidates": 17
+    },
+    {
+      "name": "sadmann7/tablecn",
+      "commit": "ab9fcdbca4b121d762ab32c7eefcae7b780e2288",
+      "license": "MIT",
+      "stars": 6412,
+      "candidates": 58
+    },
+    {
+      "name": "thelounge/thelounge",
+      "commit": "70db8bcb6faf98e9c2a09018e26c28ae3eaa0b09",
+      "license": "MIT",
+      "stars": 6392,
+      "candidates": 1
+    },
+    {
+      "name": "exa-labs/exa-mcp-server",
+      "commit": "54f2e2d196b21b4cfc6d6464aed220cdb7b16752",
+      "license": "MIT",
+      "stars": 5384,
+      "candidates": 2
+    },
+    {
+      "name": "FxEmbed/FxEmbed",
+      "commit": "0844fe7ed5844be602d89e5f6b6eb3092b6f4845",
+      "license": "MIT",
+      "stars": 6795,
+      "candidates": 1
+    },
+    {
+      "name": "react-grid-layout/react-draggable",
+      "commit": "fdfce616ca9ce9228f3f95b9d8950e712e736634",
+      "license": "MIT",
+      "stars": 9285,
+      "candidates": 1
+    },
+    {
+      "name": "papra-hq/papra",
+      "commit": "8475d32791d0bc3bb5f45c8da9daf164d6ff3c0c",
+      "license": "AGPL-3.0",
+      "stars": 5882,
+      "candidates": 12
+    },
+    {
+      "name": "KnowifyLab/Understand-Anything",
+      "commit": "c52a8315e7e6df3c56cac6313a3d3dd9cbd7900a",
+      "license": "MIT",
+      "stars": 98251,
+      "candidates": 1
+    },
+    {
+      "name": "satnaing/shadcn-admin",
+      "commit": "1c9e698a17bf9bba8f7f957e046097090b4b4b8c",
+      "license": "MIT",
+      "stars": 17487,
+      "candidates": 10
+    },
+    {
+      "name": "AhmadHassan-BTed/Jantt",
+      "commit": "d5b6aca77c24973bb0a3f330b72738c3237ea5a1",
+      "license": "MIT",
+      "stars": 6232,
+      "candidates": 22
+    },
+    {
+      "name": "endograph/redux-persist",
+      "commit": "0771b457730d8753e50e8d3a20661bd52850461e",
+      "license": "MIT",
+      "stars": 12948,
+      "candidates": 0
+    },
+    {
+      "name": "tailwindlabs/tailwindcss",
+      "commit": "4a74dde2ee972de7f58548ac6f8b626ffc19f002",
+      "license": "MIT",
+      "stars": 99344,
+      "candidates": 13
+    },
+    {
+      "name": "verlok/vanilla-lazyload",
+      "commit": "4e2ac7657ecc1dccd972d68a259b5264e9827104",
+      "license": "MIT",
+      "stars": 7847,
+      "candidates": 0
+    },
+    {
+      "name": "hovancik/stretchly",
+      "commit": "7b93fcdc3cb31ad947cfc61de3a3dda28f77a081",
+      "license": "BSD-2-Clause",
+      "stars": 6723,
+      "candidates": 0
+    },
+    {
+      "name": "eggjs/egg",
+      "commit": "724fbd387c6d0fe4934dcd8ce9c4c92a1284cf07",
+      "license": "MIT",
+      "stars": 18980,
+      "candidates": 19
+    },
+    {
+      "name": "mifi/lossless-cut",
+      "commit": "89a3d70d40ef6deaae8b7e72c283917b2289374e",
+      "license": "GPL-2.0",
+      "stars": 47765,
+      "candidates": 2
+    },
+    {
+      "name": "TanStack/table",
+      "commit": "fd32d8eaf8140fc2c1eba45fa923d50c171a0cf4",
+      "license": "MIT",
+      "stars": 28922,
+      "candidates": 28
+    },
+    {
+      "name": "glideapps/quicktype",
+      "commit": "1c1d4a81c540437af4a3a4a8fc4252938b3ee533",
+      "license": "Apache-2.0",
+      "stars": 13921,
+      "candidates": 45
+    },
+    {
+      "name": "guokaigdg/animal-island-ui",
+      "commit": "fda5ce5dda04416ae7e63873c50610dcc571d898",
+      "license": "MIT",
+      "stars": 5312,
+      "candidates": 8
+    },
+    {
+      "name": "vikejs/vike",
+      "commit": "516b11557d165acaa3cf9de549a4df525fc2b99a",
+      "license": "MIT",
+      "stars": 5844,
+      "candidates": 26
+    },
+    {
+      "name": "Fission-AI/OpenSpec",
+      "commit": "7c853de78c51fc31a2728296f38eae754b9798d5",
+      "license": "MIT",
+      "stars": 78069,
+      "candidates": 178
+    },
+    {
+      "name": "renovatebot/renovate",
+      "commit": "86254d4bac9c2b708e2f7099aef38286a2d9993b",
+      "license": "AGPL-3.0",
+      "stars": 23679,
+      "candidates": 389
+    },
+    {
+      "name": "jacomyal/sigma.js",
+      "commit": "51f8818881cbc2ef3fc9aa393bb3fd16c57949d0",
+      "license": "MIT",
+      "stars": 12288,
+      "candidates": 0
+    },
+    {
+      "name": "Choices-js/Choices",
+      "commit": "40a790f72fb9baf2d1c4d25a13d802483ec55052",
+      "license": "MIT",
+      "stars": 6816,
+      "candidates": 0
+    },
+    {
+      "name": "Milkdown/milkdown",
+      "commit": "72f74b669d7052e689b578d9cbde7aa310b5b87c",
+      "license": "MIT",
+      "stars": 12161,
+      "candidates": 104
+    },
+    {
+      "name": "voidzero-dev/vite-plus",
+      "commit": "9374da4523f1ef25a2de382b3d527f2c1cce4244",
+      "license": "MIT",
+      "stars": 6838,
+      "candidates": 183
+    },
+    {
+      "name": "chartjs/Chart.js",
+      "commit": "4696ba4acb1f490a1de774b05490012261f9e809",
+      "license": "MIT",
+      "stars": 67925,
+      "candidates": 95
+    },
+    {
+      "name": "skeletonlabs/skeleton",
+      "commit": "74aa89538258dfaa5285826695a1eb98e78e43ff",
+      "license": "MIT",
+      "stars": 6105,
+      "candidates": 0
+    },
+    {
+      "name": "steipete/summarize",
+      "commit": "8e6c3f68dda29b9edccf2aa00d3b44f257f6351e",
+      "license": "MIT",
+      "stars": 6927,
+      "candidates": 54
+    },
+    {
+      "name": "antfu/eslint-config",
+      "commit": "47f260f2e54a95577957c953ae13263e7e576f59",
+      "license": "MIT",
+      "stars": 6280,
+      "candidates": 4
+    },
+    {
+      "name": "YILS-LIN/short-video-factory",
+      "commit": "aefe9fcbac7bbf5b1698078300efd197be63cf51",
+      "license": "AGPL-3.0",
+      "stars": 6573,
+      "candidates": 13
+    },
+    {
+      "name": "langchain-ai/openwiki",
+      "commit": "a4c3d673659239fa8a77f7022b3bd153d7e712b5",
+      "license": "MIT",
+      "stars": 18499,
+      "candidates": 151
+    },
+    {
+      "name": "xixu-me/xget",
+      "commit": "667de61bfe01695a840758315df959d7a66c9233",
+      "license": "AGPL-3.0",
+      "stars": 8222,
+      "candidates": 0
+    },
+    {
+      "name": "homebridge/homebridge",
+      "commit": "0521df36fe12e13f52f5ed2f7e2241e1f9f981b7",
+      "license": "Apache-2.0",
+      "stars": 25595,
+      "candidates": 244
+    },
+    {
+      "name": "mermaid-js/mermaid-live-editor",
+      "commit": "62b0086b2498c698fd4f88499d08df190e503222",
+      "license": "MIT",
+      "stars": 6973,
+      "candidates": 0
+    },
+    {
+      "name": "yamadashy/repomix",
+      "commit": "1e6c96f8eb652666e3867bfb2bb6e99769abeb54",
+      "license": "MIT",
+      "stars": 30215,
+      "candidates": 2
+    },
+    {
+      "name": "kysely-org/kysely",
+      "commit": "1706527d02b12f5e4e70ec3c6736422801f9019b",
+      "license": "MIT",
+      "stars": 14456,
+      "candidates": 42
+    }
+  ]
+}
