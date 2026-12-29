@@ -13,7 +13,8 @@
   "design": {
     "tasks_per_repository": 10,
     "replicates": 3,
-    "seed": 20261229
+    "seed": 20261229,
+    "fork_window_minutes": 60
   },
   "mutation": {
     "fallow_version": "4.1.0",

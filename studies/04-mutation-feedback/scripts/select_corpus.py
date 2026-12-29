@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Recount the candidate fix commits of the pinned corpus.
+"""List and check the candidate fix commits of the pinned corpus.
 
 Reads data/corpus_selection.json, which holds the eligible repositories in seeded
-order, and checks each candidate count and the primary and reserve lists.
+order, and checks each candidate list and the primary and reserve lists.
+data/repository_screen.csv holds the screen that gave the eligible repositories.
 Clones have no file contents, so a full check needs little disk space.
 
 Usage: select_corpus.py --work-dir work/study04
@@ -19,11 +20,13 @@ import sys
 
 STUDY = pathlib.Path(__file__).resolve().parent.parent
 SEED = "04-mutation-feedback"
-SINCE = "2026-07-01"
+START = 1782864000  # 2026-07-01T00:00:00Z
+FETCH_SINCE = "2026-06-01T00:00:00Z"  # early enough to include each parent
 MIN_CANDIDATES = 30
 PRIMARY, RESERVE = 24, 12
 CODE = re.compile(r"\.[cm]?[jt]sx?$")
-TEST = re.compile(r"(\.(test|spec)\.[cm]?[jt]sx?$)|(^|/)(__tests__|tests?|e2e|__mocks__|fixtures)/")
+TEST_FILE = re.compile(r"\.(test|spec)\.[cm]?[jt]sx?$")
+TEST_SUPPORT = re.compile(r"(\.(test|spec)\.[cm]?[jt]sx?$)|(^|/)(__tests__|tests?|e2e|__mocks__|fixtures)/")
 NOT_SOURCE = re.compile(r"\.d\.ts$|\.config\.")
 FIX = re.compile(r"fix(e[ds]|ing)?\b", re.IGNORECASE)
 
@@ -33,23 +36,29 @@ def git(*args):
 
 
 def is_candidate(subject, files):
-    tests = [f for f in files if CODE.search(f) and TEST.search(f)]
-    sources = [f for f in files if CODE.search(f) and not TEST.search(f) and not NOT_SOURCE.search(f)]
-    return bool(FIX.match(subject) and len(files) <= 30 and tests and 1 <= len(sources) <= 3)
+    sources = [
+        f for f in files
+        if CODE.search(f) and not TEST_SUPPORT.search(f) and not NOT_SOURCE.search(f)
+    ]
+    has_test = any(TEST_FILE.search(f) for f in files)
+    return bool(FIX.match(subject)) and len(files) <= 30 and has_test and 1 <= len(sources) <= 3
 
 
-def count_candidates(repo, work_dir):
+def list_candidates(repo, work_dir):
     clone = work_dir / repo["name"].replace("/", "__")
     if not clone.is_dir():
-        git("clone", "-q", "--filter=blob:none", "--no-checkout", "--single-branch",
-            f"--shallow-since={SINCE}", f"https://github.com/{repo['name']}", str(clone))
+        git("init", "-q", "--bare", str(clone))
+        git("-C", str(clone), "fetch", "-q", "--filter=blob:none", f"--shallow-since={FETCH_SINCE}",
+            f"https://github.com/{repo['name']}", repo["commit"])
     log = git("-C", str(clone), "-c", "diff.renames=false", "log", "--first-parent", "--no-merges",
-              f"--since={SINCE}", "--name-only", "--format=%x00%s", repo["commit"])
-    count = 0
+              "--name-only", "--format=%x00%H %ct %s", repo["commit"])
+    candidates = []
     for entry in log.split("\0")[1:]:
-        subject, *files = entry.split("\n")
-        count += is_candidate(subject, [f for f in files if f])
-    return count
+        header, *files = entry.split("\n")
+        sha, committed, subject = (header.split(" ", 2) + [""])[:3]
+        if int(committed) >= START and is_candidate(subject, [f for f in files if f]):
+            candidates.append(sha)
+    return candidates
 
 
 def main():
@@ -66,12 +75,13 @@ def main():
         errors.append("repositories are not in seeded order")
 
     with concurrent.futures.ThreadPoolExecutor(12) as pool:
-        counts = list(pool.map(lambda r: count_candidates(r, args.work_dir), repos))
-    for repo, count in zip(repos, counts):
-        if count != repo["candidates"]:
-            errors.append(f"{repo['name']}: {count} candidates, recorded {repo['candidates']}")
+        found = list(pool.map(lambda r: list_candidates(r, args.work_dir), repos))
+    for repo, shas in zip(repos, found):
+        digest = hashlib.sha256("\n".join(sorted(shas)).encode()).hexdigest()
+        if len(shas) != repo["candidates"] or digest != repo["candidates_sha256"]:
+            errors.append(f"{repo['name']}: {len(shas)} candidates differ from the record")
 
-    kept = [r["name"] for r, count in zip(repos, counts) if count >= MIN_CANDIDATES]
+    kept = [r["name"] for r, shas in zip(repos, found) if len(shas) >= MIN_CANDIDATES]
     if kept[:PRIMARY] != data["primary"]:
         errors.append("primary list differs")
     if kept[PRIMARY:PRIMARY + RESERVE] != data["reserve"]:

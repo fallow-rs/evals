@@ -445,15 +445,6 @@
       "spent_by": [],
       "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
     },
-    "quicktype": {
-      "kind": "repository",
-      "source": "https://github.com/glideapps/quicktype",
-      "commit": "1c1d4a81c540437af4a3a4a8fc4252938b3ee533",
-      "role": "held_out",
-      "tuned_by": [],
-      "spent_by": [],
-      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
-    },
     "openspec": {
       "kind": "repository",
       "source": "https://github.com/Fission-AI/OpenSpec",
@@ -530,6 +521,15 @@
       "kind": "repository",
       "source": "https://github.com/kysely-org/kysely",
       "commit": "1706527d02b12f5e4e70ec3c6736422801f9019b",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "h3": {
+      "kind": "repository",
+      "source": "https://github.com/h3js/h3",
+      "commit": "238aa8ae9ec53ed0a70d37df9f0e525daaf62b1e",
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],

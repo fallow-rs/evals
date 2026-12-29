@@ -82,6 +82,11 @@ Entry gate: a rule enters an outcome study only after meeting Fallow's
 precision floor (at least 80% held-out precision with at least 30 judged
 findings). Fix noisy rules before testing outcome value.
 
+Feedback interventions: a study can test feedback that has no precision row, for
+example a list of mutants, when its pre-registration discloses this. Its result
+goes to the ledger only. A default inclusion or a documented outcome claim also
+needs the precision floor and a replication.
+
 Smallest effect of interest on binary solve rates: **5 percentage points**
 (an `informative null` requires the 95% confidence interval to lie within
 `-5` to `+5` percentage points, or the pre-registered equivalence interval for
