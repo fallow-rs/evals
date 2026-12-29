@@ -1,0 +1,2278 @@
+{
+  "projects": [
+    {
+      "project": "dokploy",
+      "repo": "https://github.com/Dokploy/dokploy",
+      "t0_sha": "d87229ccd3bc6f9d14e2b52eeeb6ef57ae6181ec",
+      "t1_sha": "f6c718a79351d85b0060f345374e6a3cecea787b",
+      "t0_epoch": "1782858308",
+      "t1_epoch": "1798467431",
+      "days_between": "180.7",
+      "install_mode": "installed",
+      "install_note": "t0=pnpm-lock.yaml;t1=pnpm-lock.yaml",
+      "t0_findings": "224",
+      "t1_findings": "240"
+    },
+    {
+      "project": "formbricks",
+      "repo": "https://github.com/formbricks/formbricks",
+      "t0_sha": "c6f9af98d2dd938faa29954d1776a99df43751b7",
+      "t1_sha": "55dc188a11c220ae7c99dbba8da8f89db674bbe8",
+      "t0_epoch": "1782910557",
+      "t1_epoch": "1798476151",
+      "days_between": "180.2",
+      "install_mode": "installed",
+      "install_note": "t0=pnpm-lock.yaml;t1=pnpm-lock.yaml",
+      "t0_findings": "602",
+      "t1_findings": "2213"
+    },
+    {
+      "project": "linkwarden",
+      "repo": "https://github.com/linkwarden/linkwarden",
+      "t0_sha": "22723575b04503eb67c9733c63d55179c069903d",
+      "t1_sha": "3bfe4e55aeacdfdc07f1c1a39ec441d7f86c6493",
+      "t0_epoch": "1776911603",
+      "t1_epoch": "1798428542",
+      "days_between": "249.0",
+      "install_mode": "installed",
+      "install_note": "t0=yarn.lock;t1=yarn.lock",
+      "t0_findings": "55",
+      "t1_findings": "125"
+    },
+    {
+      "project": "karakeep",
+      "repo": "https://github.com/karakeep-app/karakeep",
+      "t0_sha": "a787ee4704b5071661d8b6aed1444171bff8010b",
+      "t1_sha": "1ebfb1dc7dd39a05686309a36d3850162000c5b6",
+      "t0_epoch": "1782549657",
+      "t1_epoch": "1798470132",
+      "days_between": "184.3",
+      "install_mode": "installed",
+      "install_note": "t0=pnpm-lock.yaml;t1=pnpm-lock.yaml",
+      "t0_findings": "273",
+      "t1_findings": "291"
+    },
+    {
+      "project": "postiz-app",
+      "repo": "https://github.com/gitroomhq/postiz-app",
+      "t0_sha": "d167233e063bb172b84d0bdf5ad563cff28778e9",
+      "t1_sha": "06fb2b78ab93970614b8538e51b6df92b0e62830",
+      "t0_epoch": "1782916738",
+      "t1_epoch": "1798468748",
+      "days_between": "180.0",
+      "install_mode": "installed",
+      "install_note": "t0=pnpm-lock.yaml;t1=pnpm-lock.yaml",
+      "t0_findings": "244",
+      "t1_findings": "244"
+    },
+    {
+      "project": "kaneo",
+      "repo": "https://github.com/usekaneo/kaneo",
+      "t0_sha": "36683724fecc94969dcc2350ab49a6cc7686bb11",
+      "t1_sha": "16b18d3d2c17da9b8ca71f3229b594dbe0e4e5e4",
+      "t0_epoch": "1782854601",
+      "t1_epoch": "1798421657",
+      "days_between": "180.2",
+      "install_mode": "installed",
+      "install_note": "t0=pnpm-lock.yaml;t1=pnpm-lock.yaml",
+      "t0_findings": "461",
+      "t1_findings": "267"
+    },
+    {
+      "project": "openpanel",
+      "repo": "https://github.com/Openpanel-dev/openpanel",
+      "t0_sha": "8fe898a43bbb581ba4b264b847e8ccb4faf63288",
+      "t1_sha": "a8ac25a95beb2a8deab1e5c083ab0a081329d8df",
+      "t0_epoch": "1782154792",
+      "t1_epoch": "1797978449",
+      "days_between": "183.1",
+      "install_mode": "installed",
+      "install_note": "t0=pnpm-lock.yaml;t1=bun.lock",
+      "t0_findings": "509",
+      "t1_findings": "1427"
+    },
+    {
+      "project": "sim",
+      "repo": "https://github.com/simstudioai/sim",
+      "t0_sha": "6e426f853912178077203e5ad076ac73177a0a29",
+      "t1_sha": "856f949a34188e5dbad4f056e957957859ade084",
+      "t0_epoch": "1782894528",
+      "t1_epoch": "1798456161",
+      "days_between": "180.1",
+      "install_mode": "installed",
+      "install_note": "t0=bun.lock;t1=bun.lock",
+      "t0_findings": "6857",
+      "t1_findings": "7745"
+    }
+  ],
+  "lifecycle": {
+    "all": {
+      "subset": "all",
+      "rules": {
+        "unused-export": {
+          "repos_with_findings": 8,
+          "t0_total": 3971,
+          "renamed_or_moved": 72,
+          "n_effective": 3899,
+          "still_dead": 1069,
+          "deleted": 2454,
+          "resurrected_candidate": 376,
+          "raw_resurrection_rate": 0.09643498332905873,
+          "raw_resurrection_ci95": [
+            0.08206429780033841,
+            0.15077605321507762
+          ],
+          "raw_resurrection_cp95": [
+            0.08734626501710127,
+            0.10613354378163325
+          ],
+          "raw_ci_method": "cluster_bootstrap",
+          "audited_candidates": 30,
+          "audited_true_resurrections": 24,
+          "full_audit": false,
+          "verified_resurrection_rate": 0.07714798666324699,
+          "verified_resurrection_ci95": [
+            0.05825667980727113,
+            0.12342201356285865
+          ],
+          "verified_resurrection_cp95": [
+            null,
+            null
+          ],
+          "verified_ci_method": "cluster_bootstrap_two_stage",
+          "h1_p_onesided": 0.9939,
+          "h1_verdict": "contradicted",
+          "persistence_rate": 0.30343457280726654,
+          "persistence_ci95": [
+            0.1897684064984445,
+            0.8409680207433017
+          ],
+          "persistence_cp95": [
+            0.2882797120728593,
+            0.3189162617880644
+          ],
+          "persistence_ci_method": "cluster_bootstrap",
+          "h2_p_onesided": 0.7101,
+          "h2_verdict": "inconclusive",
+          "repo_avg_raw_resurrection": 0.10687936171062036,
+          "repo_avg_verified_resurrection": 0.08550348936849629,
+          "repo_avg_persistence": 0.6057002525246781,
+          "per_repo": {
+            "dokploy": {
+              "t0_total": 145,
+              "still_dead": 33,
+              "deleted": 41,
+              "renamed_or_moved": 66,
+              "resurrected_candidate": 5,
+              "audited_true_resurrection": 5,
+              "raw_resurrection_rate": 0.06329113924050633,
+              "persistence_rate": 0.44594594594594594
+            },
+            "formbricks": {
+              "t0_total": 324,
+              "still_dead": 251,
+              "deleted": 26,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 47,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.14506172839506173,
+              "persistence_rate": 0.9061371841155235
+            },
+            "kaneo": {
+              "t0_total": 215,
+              "still_dead": 1,
+              "deleted": 173,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 41,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.19069767441860466,
+              "persistence_rate": 0.005747126436781609
+            },
+            "karakeep": {
+              "t0_total": 160,
+              "still_dead": 101,
+              "deleted": 34,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 25,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.15625,
+              "persistence_rate": 0.7481481481481481
+            },
+            "linkwarden": {
+              "t0_total": 16,
+              "still_dead": 12,
+              "deleted": 2,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 2,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.125,
+              "persistence_rate": 0.8571428571428571
+            },
+            "openpanel": {
+              "t0_total": 169,
+              "still_dead": 112,
+              "deleted": 40,
+              "renamed_or_moved": 5,
+              "resurrected_candidate": 12,
+              "audited_true_resurrection": 4,
+              "raw_resurrection_rate": 0.07317073170731707,
+              "persistence_rate": 0.7368421052631579
+            },
+            "postiz-app": {
+              "t0_total": 129,
+              "still_dead": 124,
+              "deleted": 3,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 2,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.015503875968992248,
+              "persistence_rate": 0.9763779527559056
+            },
+            "sim": {
+              "t0_total": 2813,
+              "still_dead": 435,
+              "deleted": 2135,
+              "renamed_or_moved": 1,
+              "resurrected_candidate": 242,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.0860597439544808,
+              "persistence_rate": 0.16926070038910507
+            }
+          }
+        },
+        "unused-type": {
+          "repos_with_findings": 8,
+          "t0_total": 4546,
+          "renamed_or_moved": 34,
+          "n_effective": 4512,
+          "still_dead": 1791,
+          "deleted": 2356,
+          "resurrected_candidate": 365,
+          "raw_resurrection_rate": 0.08089539007092199,
+          "raw_resurrection_ci95": [
+            0.06875,
+            0.1299126637554585
+          ],
+          "raw_resurrection_cp95": [
+            0.07310152242656309,
+            0.08923662781358316
+          ],
+          "raw_ci_method": "cluster_bootstrap",
+          "audited_candidates": 30,
+          "audited_true_resurrections": 27,
+          "full_audit": false,
+          "verified_resurrection_rate": 0.0728058510638298,
+          "verified_resurrection_ci95": [
+            0.05799522673031027,
+            0.1184640522875817
+          ],
+          "verified_resurrection_cp95": [
+            null,
+            null
+          ],
+          "verified_ci_method": "cluster_bootstrap_two_stage",
+          "h1_p_onesided": 0.9917,
+          "h1_verdict": "contradicted",
+          "persistence_rate": 0.43187846636122496,
+          "persistence_ci95": [
+            0.3919907242240457,
+            0.8549747048903878
+          ],
+          "persistence_cp95": [
+            0.41673449265233553,
+            0.44711849945285176
+          ],
+          "persistence_ci_method": "cluster_bootstrap",
+          "h2_p_onesided": 0.6718,
+          "h2_verdict": "inconclusive",
+          "repo_avg_raw_resurrection": 0.09103405505071187,
+          "repo_avg_verified_resurrection": 0.08193064954564068,
+          "repo_avg_persistence": 0.6826811687255796,
+          "per_repo": {
+            "dokploy": {
+              "t0_total": 31,
+              "still_dead": 9,
+              "deleted": 12,
+              "renamed_or_moved": 10,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.42857142857142855
+            },
+            "formbricks": {
+              "t0_total": 189,
+              "still_dead": 135,
+              "deleted": 26,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 28,
+              "audited_true_resurrection": 6,
+              "raw_resurrection_rate": 0.14814814814814814,
+              "persistence_rate": 0.8385093167701864
+            },
+            "kaneo": {
+              "t0_total": 79,
+              "still_dead": 8,
+              "deleted": 59,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 12,
+              "audited_true_resurrection": 5,
+              "raw_resurrection_rate": 0.1518987341772152,
+              "persistence_rate": 0.11940298507462686
+            },
+            "karakeep": {
+              "t0_total": 76,
+              "still_dead": 63,
+              "deleted": 2,
+              "renamed_or_moved": 3,
+              "resurrected_candidate": 8,
+              "audited_true_resurrection": 4,
+              "raw_resurrection_rate": 0.1095890410958904,
+              "persistence_rate": 0.9692307692307692
+            },
+            "linkwarden": {
+              "t0_total": 12,
+              "still_dead": 10,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 2,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.16666666666666666,
+              "persistence_rate": 1.0
+            },
+            "openpanel": {
+              "t0_total": 164,
+              "still_dead": 107,
+              "deleted": 42,
+              "renamed_or_moved": 6,
+              "resurrected_candidate": 9,
+              "audited_true_resurrection": 5,
+              "raw_resurrection_rate": 0.056962025316455694,
+              "persistence_rate": 0.7181208053691275
+            },
+            "postiz-app": {
+              "t0_total": 59,
+              "still_dead": 57,
+              "deleted": 0,
+              "renamed_or_moved": 1,
+              "resurrected_candidate": 1,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.017241379310344827,
+              "persistence_rate": 1.0
+            },
+            "sim": {
+              "t0_total": 3936,
+              "still_dead": 1402,
+              "deleted": 2215,
+              "renamed_or_moved": 14,
+              "resurrected_candidate": 305,
+              "audited_true_resurrection": 5,
+              "raw_resurrection_rate": 0.07776644569097399,
+              "persistence_rate": 0.38761404478849876
+            }
+          }
+        },
+        "unused-file": {
+          "repos_with_findings": 8,
+          "t0_total": 501,
+          "renamed_or_moved": 16,
+          "n_effective": 485,
+          "still_dead": 197,
+          "deleted": 211,
+          "resurrected_candidate": 77,
+          "raw_resurrection_rate": 0.15876288659793814,
+          "raw_resurrection_ci95": [
+            0.04770992366412214,
+            0.2884097035040431
+          ],
+          "raw_resurrection_cp95": [
+            0.12737093348158846,
+            0.19438294275603457
+          ],
+          "raw_ci_method": "cluster_bootstrap",
+          "audited_candidates": 30,
+          "audited_true_resurrections": 17,
+          "full_audit": false,
+          "verified_resurrection_rate": 0.08996563573883161,
+          "verified_resurrection_ci95": [
+            0.02505592841163311,
+            0.17376623376623376
+          ],
+          "verified_resurrection_cp95": [
+            null,
+            null
+          ],
+          "verified_ci_method": "cluster_bootstrap_two_stage",
+          "h1_p_onesided": 0.7205,
+          "h1_verdict": "inconclusive",
+          "persistence_rate": 0.48284313725490197,
+          "persistence_ci95": [
+            0.17151162790697674,
+            0.8070588235294117
+          ],
+          "persistence_cp95": [
+            0.43340730313608566,
+            0.5325295425786463
+          ],
+          "persistence_ci_method": "cluster_bootstrap",
+          "h2_p_onesided": 0.5384,
+          "h2_verdict": "inconclusive",
+          "repo_avg_raw_resurrection": 0.10318119308120217,
+          "repo_avg_verified_resurrection": 0.05846934274601456,
+          "repo_avg_persistence": 0.524785189910489,
+          "per_repo": {
+            "dokploy": {
+              "t0_total": 15,
+              "still_dead": 6,
+              "deleted": 9,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.4
+            },
+            "formbricks": {
+              "t0_total": 82,
+              "still_dead": 74,
+              "deleted": 4,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 4,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.04878048780487805,
+              "persistence_rate": 0.9487179487179487
+            },
+            "kaneo": {
+              "t0_total": 129,
+              "still_dead": 0,
+              "deleted": 78,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 51,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.3953488372093023,
+              "persistence_rate": 0.0
+            },
+            "karakeep": {
+              "t0_total": 23,
+              "still_dead": 1,
+              "deleted": 18,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 4,
+              "audited_true_resurrection": 4,
+              "raw_resurrection_rate": 0.17391304347826086,
+              "persistence_rate": 0.05263157894736842
+            },
+            "linkwarden": {
+              "t0_total": 14,
+              "still_dead": 14,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 1.0
+            },
+            "openpanel": {
+              "t0_total": 115,
+              "still_dead": 60,
+              "deleted": 27,
+              "renamed_or_moved": 16,
+              "resurrected_candidate": 12,
+              "audited_true_resurrection": 7,
+              "raw_resurrection_rate": 0.12121212121212122,
+              "persistence_rate": 0.6896551724137931
+            },
+            "postiz-app": {
+              "t0_total": 32,
+              "still_dead": 30,
+              "deleted": 1,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 1,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.03125,
+              "persistence_rate": 0.967741935483871
+            },
+            "sim": {
+              "t0_total": 91,
+              "still_dead": 12,
+              "deleted": 74,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 5,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.054945054945054944,
+              "persistence_rate": 0.13953488372093023
+            }
+          }
+        },
+        "unused-dependency": {
+          "repos_with_findings": 8,
+          "t0_total": 207,
+          "renamed_or_moved": 0,
+          "n_effective": 207,
+          "still_dead": 76,
+          "deleted": 104,
+          "resurrected_candidate": 27,
+          "raw_resurrection_rate": 0.13043478260869565,
+          "raw_resurrection_ci95": [
+            0.05785123966942149,
+            0.2857142857142857
+          ],
+          "raw_resurrection_cp95": [
+            0.0877475968671883,
+            0.18407587944159048
+          ],
+          "raw_ci_method": "cluster_bootstrap",
+          "audited_candidates": 27,
+          "audited_true_resurrections": 13,
+          "full_audit": true,
+          "verified_resurrection_rate": 0.06280193236714976,
+          "verified_resurrection_ci95": [
+            0.029288702928870293,
+            0.12195121951219512
+          ],
+          "verified_resurrection_cp95": [
+            0.033859969253989056,
+            0.10499901427533159
+          ],
+          "verified_ci_method": "cluster_bootstrap",
+          "h1_p_onesided": 0.742,
+          "h1_verdict": "inconclusive",
+          "persistence_rate": 0.4222222222222222,
+          "persistence_ci95": [
+            0.14285714285714285,
+            0.7071823204419889
+          ],
+          "persistence_cp95": [
+            0.3491134803176139,
+            0.49793584526253254
+          ],
+          "persistence_ci_method": "cluster_bootstrap",
+          "h2_p_onesided": 0.7155,
+          "h2_verdict": "inconclusive",
+          "repo_avg_raw_resurrection": 0.18062815017672781,
+          "repo_avg_verified_resurrection": 0.09121797721725397,
+          "repo_avg_persistence": 0.4774749373433584,
+          "per_repo": {
+            "dokploy": {
+              "t0_total": 33,
+              "still_dead": 27,
+              "deleted": 3,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 3,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.09090909090909091,
+              "persistence_rate": 0.9
+            },
+            "formbricks": {
+              "t0_total": 7,
+              "still_dead": 6,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 1,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.14285714285714285,
+              "persistence_rate": 1.0
+            },
+            "kaneo": {
+              "t0_total": 38,
+              "still_dead": 0,
+              "deleted": 38,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.0
+            },
+            "karakeep": {
+              "t0_total": 14,
+              "still_dead": 2,
+              "deleted": 10,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 2,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.14285714285714285,
+              "persistence_rate": 0.16666666666666666
+            },
+            "linkwarden": {
+              "t0_total": 13,
+              "still_dead": 10,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 3,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.23076923076923078,
+              "persistence_rate": 1.0
+            },
+            "openpanel": {
+              "t0_total": 61,
+              "still_dead": 28,
+              "deleted": 29,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 4,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.06557377049180328,
+              "persistence_rate": 0.49122807017543857
+            },
+            "postiz-app": {
+              "t0_total": 24,
+              "still_dead": 2,
+              "deleted": 19,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 3,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.125,
+              "persistence_rate": 0.09523809523809523
+            },
+            "sim": {
+              "t0_total": 17,
+              "still_dead": 1,
+              "deleted": 5,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 11,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.6470588235294118,
+              "persistence_rate": 0.16666666666666666
+            }
+          }
+        }
+      }
+    },
+    "installed_only": {
+      "subset": "installed_only",
+      "rules": {
+        "unused-export": {
+          "repos_with_findings": 8,
+          "t0_total": 3971,
+          "renamed_or_moved": 72,
+          "n_effective": 3899,
+          "still_dead": 1069,
+          "deleted": 2454,
+          "resurrected_candidate": 376,
+          "raw_resurrection_rate": 0.09643498332905873,
+          "raw_resurrection_ci95": [
+            0.08206429780033841,
+            0.15077605321507762
+          ],
+          "raw_resurrection_cp95": [
+            0.08734626501710127,
+            0.10613354378163325
+          ],
+          "raw_ci_method": "cluster_bootstrap",
+          "audited_candidates": 30,
+          "audited_true_resurrections": 24,
+          "full_audit": false,
+          "verified_resurrection_rate": 0.07714798666324699,
+          "verified_resurrection_ci95": [
+            0.05825667980727113,
+            0.12342201356285865
+          ],
+          "verified_resurrection_cp95": [
+            null,
+            null
+          ],
+          "verified_ci_method": "cluster_bootstrap_two_stage",
+          "h1_p_onesided": 0.9939,
+          "h1_verdict": "contradicted",
+          "persistence_rate": 0.30343457280726654,
+          "persistence_ci95": [
+            0.1897684064984445,
+            0.8409680207433017
+          ],
+          "persistence_cp95": [
+            0.2882797120728593,
+            0.3189162617880644
+          ],
+          "persistence_ci_method": "cluster_bootstrap",
+          "h2_p_onesided": 0.7101,
+          "h2_verdict": "inconclusive",
+          "repo_avg_raw_resurrection": 0.10687936171062036,
+          "repo_avg_verified_resurrection": 0.08550348936849629,
+          "repo_avg_persistence": 0.6057002525246781,
+          "per_repo": {
+            "dokploy": {
+              "t0_total": 145,
+              "still_dead": 33,
+              "deleted": 41,
+              "renamed_or_moved": 66,
+              "resurrected_candidate": 5,
+              "audited_true_resurrection": 5,
+              "raw_resurrection_rate": 0.06329113924050633,
+              "persistence_rate": 0.44594594594594594
+            },
+            "formbricks": {
+              "t0_total": 324,
+              "still_dead": 251,
+              "deleted": 26,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 47,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.14506172839506173,
+              "persistence_rate": 0.9061371841155235
+            },
+            "kaneo": {
+              "t0_total": 215,
+              "still_dead": 1,
+              "deleted": 173,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 41,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.19069767441860466,
+              "persistence_rate": 0.005747126436781609
+            },
+            "karakeep": {
+              "t0_total": 160,
+              "still_dead": 101,
+              "deleted": 34,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 25,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.15625,
+              "persistence_rate": 0.7481481481481481
+            },
+            "linkwarden": {
+              "t0_total": 16,
+              "still_dead": 12,
+              "deleted": 2,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 2,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.125,
+              "persistence_rate": 0.8571428571428571
+            },
+            "openpanel": {
+              "t0_total": 169,
+              "still_dead": 112,
+              "deleted": 40,
+              "renamed_or_moved": 5,
+              "resurrected_candidate": 12,
+              "audited_true_resurrection": 4,
+              "raw_resurrection_rate": 0.07317073170731707,
+              "persistence_rate": 0.7368421052631579
+            },
+            "postiz-app": {
+              "t0_total": 129,
+              "still_dead": 124,
+              "deleted": 3,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 2,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.015503875968992248,
+              "persistence_rate": 0.9763779527559056
+            },
+            "sim": {
+              "t0_total": 2813,
+              "still_dead": 435,
+              "deleted": 2135,
+              "renamed_or_moved": 1,
+              "resurrected_candidate": 242,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.0860597439544808,
+              "persistence_rate": 0.16926070038910507
+            }
+          }
+        },
+        "unused-type": {
+          "repos_with_findings": 8,
+          "t0_total": 4546,
+          "renamed_or_moved": 34,
+          "n_effective": 4512,
+          "still_dead": 1791,
+          "deleted": 2356,
+          "resurrected_candidate": 365,
+          "raw_resurrection_rate": 0.08089539007092199,
+          "raw_resurrection_ci95": [
+            0.06875,
+            0.1299126637554585
+          ],
+          "raw_resurrection_cp95": [
+            0.07310152242656309,
+            0.08923662781358316
+          ],
+          "raw_ci_method": "cluster_bootstrap",
+          "audited_candidates": 30,
+          "audited_true_resurrections": 27,
+          "full_audit": false,
+          "verified_resurrection_rate": 0.0728058510638298,
+          "verified_resurrection_ci95": [
+            0.05799522673031027,
+            0.1184640522875817
+          ],
+          "verified_resurrection_cp95": [
+            null,
+            null
+          ],
+          "verified_ci_method": "cluster_bootstrap_two_stage",
+          "h1_p_onesided": 0.9917,
+          "h1_verdict": "contradicted",
+          "persistence_rate": 0.43187846636122496,
+          "persistence_ci95": [
+            0.3919907242240457,
+            0.8549747048903878
+          ],
+          "persistence_cp95": [
+            0.41673449265233553,
+            0.44711849945285176
+          ],
+          "persistence_ci_method": "cluster_bootstrap",
+          "h2_p_onesided": 0.6718,
+          "h2_verdict": "inconclusive",
+          "repo_avg_raw_resurrection": 0.09103405505071187,
+          "repo_avg_verified_resurrection": 0.08193064954564068,
+          "repo_avg_persistence": 0.6826811687255796,
+          "per_repo": {
+            "dokploy": {
+              "t0_total": 31,
+              "still_dead": 9,
+              "deleted": 12,
+              "renamed_or_moved": 10,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.42857142857142855
+            },
+            "formbricks": {
+              "t0_total": 189,
+              "still_dead": 135,
+              "deleted": 26,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 28,
+              "audited_true_resurrection": 6,
+              "raw_resurrection_rate": 0.14814814814814814,
+              "persistence_rate": 0.8385093167701864
+            },
+            "kaneo": {
+              "t0_total": 79,
+              "still_dead": 8,
+              "deleted": 59,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 12,
+              "audited_true_resurrection": 5,
+              "raw_resurrection_rate": 0.1518987341772152,
+              "persistence_rate": 0.11940298507462686
+            },
+            "karakeep": {
+              "t0_total": 76,
+              "still_dead": 63,
+              "deleted": 2,
+              "renamed_or_moved": 3,
+              "resurrected_candidate": 8,
+              "audited_true_resurrection": 4,
+              "raw_resurrection_rate": 0.1095890410958904,
+              "persistence_rate": 0.9692307692307692
+            },
+            "linkwarden": {
+              "t0_total": 12,
+              "still_dead": 10,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 2,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.16666666666666666,
+              "persistence_rate": 1.0
+            },
+            "openpanel": {
+              "t0_total": 164,
+              "still_dead": 107,
+              "deleted": 42,
+              "renamed_or_moved": 6,
+              "resurrected_candidate": 9,
+              "audited_true_resurrection": 5,
+              "raw_resurrection_rate": 0.056962025316455694,
+              "persistence_rate": 0.7181208053691275
+            },
+            "postiz-app": {
+              "t0_total": 59,
+              "still_dead": 57,
+              "deleted": 0,
+              "renamed_or_moved": 1,
+              "resurrected_candidate": 1,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.017241379310344827,
+              "persistence_rate": 1.0
+            },
+            "sim": {
+              "t0_total": 3936,
+              "still_dead": 1402,
+              "deleted": 2215,
+              "renamed_or_moved": 14,
+              "resurrected_candidate": 305,
+              "audited_true_resurrection": 5,
+              "raw_resurrection_rate": 0.07776644569097399,
+              "persistence_rate": 0.38761404478849876
+            }
+          }
+        },
+        "unused-file": {
+          "repos_with_findings": 8,
+          "t0_total": 501,
+          "renamed_or_moved": 16,
+          "n_effective": 485,
+          "still_dead": 197,
+          "deleted": 211,
+          "resurrected_candidate": 77,
+          "raw_resurrection_rate": 0.15876288659793814,
+          "raw_resurrection_ci95": [
+            0.04770992366412214,
+            0.2884097035040431
+          ],
+          "raw_resurrection_cp95": [
+            0.12737093348158846,
+            0.19438294275603457
+          ],
+          "raw_ci_method": "cluster_bootstrap",
+          "audited_candidates": 30,
+          "audited_true_resurrections": 17,
+          "full_audit": false,
+          "verified_resurrection_rate": 0.08996563573883161,
+          "verified_resurrection_ci95": [
+            0.02505592841163311,
+            0.17376623376623376
+          ],
+          "verified_resurrection_cp95": [
+            null,
+            null
+          ],
+          "verified_ci_method": "cluster_bootstrap_two_stage",
+          "h1_p_onesided": 0.7205,
+          "h1_verdict": "inconclusive",
+          "persistence_rate": 0.48284313725490197,
+          "persistence_ci95": [
+            0.17151162790697674,
+            0.8070588235294117
+          ],
+          "persistence_cp95": [
+            0.43340730313608566,
+            0.5325295425786463
+          ],
+          "persistence_ci_method": "cluster_bootstrap",
+          "h2_p_onesided": 0.5384,
+          "h2_verdict": "inconclusive",
+          "repo_avg_raw_resurrection": 0.10318119308120217,
+          "repo_avg_verified_resurrection": 0.05846934274601456,
+          "repo_avg_persistence": 0.524785189910489,
+          "per_repo": {
+            "dokploy": {
+              "t0_total": 15,
+              "still_dead": 6,
+              "deleted": 9,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.4
+            },
+            "formbricks": {
+              "t0_total": 82,
+              "still_dead": 74,
+              "deleted": 4,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 4,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.04878048780487805,
+              "persistence_rate": 0.9487179487179487
+            },
+            "kaneo": {
+              "t0_total": 129,
+              "still_dead": 0,
+              "deleted": 78,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 51,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.3953488372093023,
+              "persistence_rate": 0.0
+            },
+            "karakeep": {
+              "t0_total": 23,
+              "still_dead": 1,
+              "deleted": 18,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 4,
+              "audited_true_resurrection": 4,
+              "raw_resurrection_rate": 0.17391304347826086,
+              "persistence_rate": 0.05263157894736842
+            },
+            "linkwarden": {
+              "t0_total": 14,
+              "still_dead": 14,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 1.0
+            },
+            "openpanel": {
+              "t0_total": 115,
+              "still_dead": 60,
+              "deleted": 27,
+              "renamed_or_moved": 16,
+              "resurrected_candidate": 12,
+              "audited_true_resurrection": 7,
+              "raw_resurrection_rate": 0.12121212121212122,
+              "persistence_rate": 0.6896551724137931
+            },
+            "postiz-app": {
+              "t0_total": 32,
+              "still_dead": 30,
+              "deleted": 1,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 1,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.03125,
+              "persistence_rate": 0.967741935483871
+            },
+            "sim": {
+              "t0_total": 91,
+              "still_dead": 12,
+              "deleted": 74,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 5,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.054945054945054944,
+              "persistence_rate": 0.13953488372093023
+            }
+          }
+        },
+        "unused-dependency": {
+          "repos_with_findings": 8,
+          "t0_total": 207,
+          "renamed_or_moved": 0,
+          "n_effective": 207,
+          "still_dead": 76,
+          "deleted": 104,
+          "resurrected_candidate": 27,
+          "raw_resurrection_rate": 0.13043478260869565,
+          "raw_resurrection_ci95": [
+            0.05785123966942149,
+            0.2857142857142857
+          ],
+          "raw_resurrection_cp95": [
+            0.0877475968671883,
+            0.18407587944159048
+          ],
+          "raw_ci_method": "cluster_bootstrap",
+          "audited_candidates": 27,
+          "audited_true_resurrections": 13,
+          "full_audit": true,
+          "verified_resurrection_rate": 0.06280193236714976,
+          "verified_resurrection_ci95": [
+            0.029288702928870293,
+            0.12195121951219512
+          ],
+          "verified_resurrection_cp95": [
+            0.033859969253989056,
+            0.10499901427533159
+          ],
+          "verified_ci_method": "cluster_bootstrap",
+          "h1_p_onesided": 0.742,
+          "h1_verdict": "inconclusive",
+          "persistence_rate": 0.4222222222222222,
+          "persistence_ci95": [
+            0.14285714285714285,
+            0.7071823204419889
+          ],
+          "persistence_cp95": [
+            0.3491134803176139,
+            0.49793584526253254
+          ],
+          "persistence_ci_method": "cluster_bootstrap",
+          "h2_p_onesided": 0.7155,
+          "h2_verdict": "inconclusive",
+          "repo_avg_raw_resurrection": 0.18062815017672781,
+          "repo_avg_verified_resurrection": 0.09121797721725397,
+          "repo_avg_persistence": 0.4774749373433584,
+          "per_repo": {
+            "dokploy": {
+              "t0_total": 33,
+              "still_dead": 27,
+              "deleted": 3,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 3,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.09090909090909091,
+              "persistence_rate": 0.9
+            },
+            "formbricks": {
+              "t0_total": 7,
+              "still_dead": 6,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 1,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.14285714285714285,
+              "persistence_rate": 1.0
+            },
+            "kaneo": {
+              "t0_total": 38,
+              "still_dead": 0,
+              "deleted": 38,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.0
+            },
+            "karakeep": {
+              "t0_total": 14,
+              "still_dead": 2,
+              "deleted": 10,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 2,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.14285714285714285,
+              "persistence_rate": 0.16666666666666666
+            },
+            "linkwarden": {
+              "t0_total": 13,
+              "still_dead": 10,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 3,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.23076923076923078,
+              "persistence_rate": 1.0
+            },
+            "openpanel": {
+              "t0_total": 61,
+              "still_dead": 28,
+              "deleted": 29,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 4,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.06557377049180328,
+              "persistence_rate": 0.49122807017543857
+            },
+            "postiz-app": {
+              "t0_total": 24,
+              "still_dead": 2,
+              "deleted": 19,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 3,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.125,
+              "persistence_rate": 0.09523809523809523
+            },
+            "sim": {
+              "t0_total": 17,
+              "still_dead": 1,
+              "deleted": 5,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 11,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.6470588235294118,
+              "persistence_rate": 0.16666666666666666
+            }
+          }
+        }
+      }
+    }
+  },
+  "q3_dependencies": {
+    "unused-dependency": {
+      "unused_count": 100,
+      "direct_exclusive_count": 47,
+      "exclusive_packages": 799,
+      "measured_disk_packages": 195,
+      "unmeasured_disk_packages": 604,
+      "exclusive_disk_bytes": 119003318,
+      "direct_osv_unique_advisories": 3,
+      "direct_osv_ids": [
+        "GHSA-p2fr-6hmx-4528(MODERATE)",
+        "GHSA-qxc2-j82w-r537(HIGH)",
+        "GHSA-rfgr-cjwv-66j6(MODERATE)"
+      ],
+      "exclusive_osv_unique_advisories": 9,
+      "exclusive_osv_details": [
+        "cron-parser@4.9.0:GHSA-r9w7-75q6-r884(MODERATE)",
+        "domutils@2.8.0:GHSA-42h4-gpjh-8xhf(HIGH)",
+        "domutils@2.8.0:GHSA-5pwf-qwq7-cwxj(MODERATE)",
+        "domutils@2.8.0:GHSA-67qx-9g9r-35qr(HIGH)",
+        "domutils@2.8.0:GHSA-f3vc-4w2g-4762(MODERATE)",
+        "domutils@2.8.0:GHSA-pvqx-4ghw-x6gp(MODERATE)",
+        "elliptic@6.6.1:GHSA-848j-6mx2-7j84(LOW)",
+        "postcss-selector-parser@6.0.10:GHSA-67xj-gfww-g738(MODERATE)",
+        "postcss-selector-parser@6.0.10:GHSA-rj75-hqrm-r3gf(MODERATE)"
+      ],
+      "per_repo": {
+        "dokploy": {
+          "unused_count": 33,
+          "direct_exclusive_count": 5,
+          "exclusive_packages": 18,
+          "measured_disk_packages": 18,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 3698661,
+          "direct_osv_count": 1,
+          "direct_osv_ids": [
+            "GHSA-p2fr-6hmx-4528(MODERATE)"
+          ],
+          "exclusive_osv_unique_advisories": 0,
+          "exclusive_osv_details": []
+        },
+        "formbricks": {
+          "unused_count": 14,
+          "direct_exclusive_count": 8,
+          "exclusive_packages": 660,
+          "measured_disk_packages": 56,
+          "unmeasured_disk_packages": 604,
+          "exclusive_disk_bytes": 14493624,
+          "direct_osv_count": 0,
+          "direct_osv_ids": [],
+          "exclusive_osv_unique_advisories": 2,
+          "exclusive_osv_details": [
+            "cron-parser@4.9.0:GHSA-r9w7-75q6-r884(MODERATE)",
+            "elliptic@6.6.1:GHSA-848j-6mx2-7j84(LOW)"
+          ]
+        },
+        "karakeep": {
+          "unused_count": 2,
+          "direct_exclusive_count": 0,
+          "exclusive_packages": 0,
+          "measured_disk_packages": 0,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 0,
+          "direct_osv_count": 0,
+          "direct_osv_ids": [],
+          "exclusive_osv_unique_advisories": 0,
+          "exclusive_osv_details": []
+        },
+        "linkwarden": {
+          "unused_count": 14,
+          "direct_exclusive_count": 9,
+          "exclusive_packages": 42,
+          "measured_disk_packages": 42,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 8845317,
+          "direct_osv_count": 0,
+          "direct_osv_ids": [],
+          "exclusive_osv_unique_advisories": 5,
+          "exclusive_osv_details": [
+            "domutils@2.8.0:GHSA-42h4-gpjh-8xhf(HIGH)",
+            "domutils@2.8.0:GHSA-5pwf-qwq7-cwxj(MODERATE)",
+            "domutils@2.8.0:GHSA-67qx-9g9r-35qr(HIGH)",
+            "domutils@2.8.0:GHSA-f3vc-4w2g-4762(MODERATE)",
+            "domutils@2.8.0:GHSA-pvqx-4ghw-x6gp(MODERATE)"
+          ]
+        },
+        "openpanel": {
+          "unused_count": 33,
+          "direct_exclusive_count": 22,
+          "exclusive_packages": 66,
+          "measured_disk_packages": 66,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 43142034,
+          "direct_osv_count": 2,
+          "direct_osv_ids": [
+            "GHSA-qxc2-j82w-r537(HIGH)",
+            "GHSA-rfgr-cjwv-66j6(MODERATE)"
+          ],
+          "exclusive_osv_unique_advisories": 2,
+          "exclusive_osv_details": [
+            "postcss-selector-parser@6.0.10:GHSA-67xj-gfww-g738(MODERATE)",
+            "postcss-selector-parser@6.0.10:GHSA-rj75-hqrm-r3gf(MODERATE)"
+          ]
+        },
+        "postiz-app": {
+          "unused_count": 3,
+          "direct_exclusive_count": 2,
+          "exclusive_packages": 8,
+          "measured_disk_packages": 8,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 43611628,
+          "direct_osv_count": 0,
+          "direct_osv_ids": [],
+          "exclusive_osv_unique_advisories": 0,
+          "exclusive_osv_details": []
+        },
+        "sim": {
+          "unused_count": 1,
+          "direct_exclusive_count": 1,
+          "exclusive_packages": 5,
+          "measured_disk_packages": 5,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 5212054,
+          "direct_osv_count": 0,
+          "direct_osv_ids": [],
+          "exclusive_osv_unique_advisories": 0,
+          "exclusive_osv_details": []
+        }
+      }
+    },
+    "unused-dev-dependency": {
+      "unused_count": 57,
+      "direct_exclusive_count": 17,
+      "exclusive_packages": 91,
+      "measured_disk_packages": 91,
+      "unmeasured_disk_packages": 0,
+      "exclusive_disk_bytes": 17925342,
+      "direct_osv_unique_advisories": 1,
+      "direct_osv_ids": [
+        "GHSA-j8v8-g9cx-5qf4(HIGH)"
+      ],
+      "exclusive_osv_unique_advisories": 5,
+      "exclusive_osv_details": [
+        "brace-expansion@1.1.18:GHSA-6j4f-fj2g-mc7p(HIGH)",
+        "brace-expansion@1.1.18:GHSA-q2hr-2g5m-vwhr(MODERATE)",
+        "brace-expansion@1.1.18:GHSA-qhr7-859c-m2p7(HIGH)",
+        "minimatch@7.4.9:GHSA-c859-jr93-m5j4(MODERATE)",
+        "minimatch@7.4.9:GHSA-g3hv-75wg-m249(MODERATE)"
+      ],
+      "per_repo": {
+        "dokploy": {
+          "unused_count": 9,
+          "direct_exclusive_count": 3,
+          "exclusive_packages": 27,
+          "measured_disk_packages": 27,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 9499716,
+          "direct_osv_count": 1,
+          "direct_osv_ids": [
+            "GHSA-j8v8-g9cx-5qf4(HIGH)"
+          ],
+          "exclusive_osv_unique_advisories": 0,
+          "exclusive_osv_details": []
+        },
+        "formbricks": {
+          "unused_count": 9,
+          "direct_exclusive_count": 0,
+          "exclusive_packages": 0,
+          "measured_disk_packages": 0,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 0,
+          "direct_osv_count": 0,
+          "direct_osv_ids": [],
+          "exclusive_osv_unique_advisories": 0,
+          "exclusive_osv_details": []
+        },
+        "kaneo": {
+          "unused_count": 10,
+          "direct_exclusive_count": 0,
+          "exclusive_packages": 0,
+          "measured_disk_packages": 0,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 0,
+          "direct_osv_count": 0,
+          "direct_osv_ids": [],
+          "exclusive_osv_unique_advisories": 0,
+          "exclusive_osv_details": []
+        },
+        "karakeep": {
+          "unused_count": 11,
+          "direct_exclusive_count": 5,
+          "exclusive_packages": 1,
+          "measured_disk_packages": 1,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 2476,
+          "direct_osv_count": 0,
+          "direct_osv_ids": [],
+          "exclusive_osv_unique_advisories": 0,
+          "exclusive_osv_details": []
+        },
+        "linkwarden": {
+          "unused_count": 4,
+          "direct_exclusive_count": 4,
+          "exclusive_packages": 14,
+          "measured_disk_packages": 14,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 1519808,
+          "direct_osv_count": 0,
+          "direct_osv_ids": [],
+          "exclusive_osv_unique_advisories": 0,
+          "exclusive_osv_details": []
+        },
+        "openpanel": {
+          "unused_count": 7,
+          "direct_exclusive_count": 4,
+          "exclusive_packages": 47,
+          "measured_disk_packages": 47,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 6580145,
+          "direct_osv_count": 0,
+          "direct_osv_ids": [],
+          "exclusive_osv_unique_advisories": 5,
+          "exclusive_osv_details": [
+            "brace-expansion@1.1.18:GHSA-6j4f-fj2g-mc7p(HIGH)",
+            "brace-expansion@1.1.18:GHSA-q2hr-2g5m-vwhr(MODERATE)",
+            "brace-expansion@1.1.18:GHSA-qhr7-859c-m2p7(HIGH)",
+            "minimatch@7.4.9:GHSA-c859-jr93-m5j4(MODERATE)",
+            "minimatch@7.4.9:GHSA-g3hv-75wg-m249(MODERATE)"
+          ]
+        },
+        "postiz-app": {
+          "unused_count": 2,
+          "direct_exclusive_count": 1,
+          "exclusive_packages": 2,
+          "measured_disk_packages": 2,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 323197,
+          "direct_osv_count": 0,
+          "direct_osv_ids": [],
+          "exclusive_osv_unique_advisories": 0,
+          "exclusive_osv_details": []
+        },
+        "sim": {
+          "unused_count": 5,
+          "direct_exclusive_count": 0,
+          "exclusive_packages": 0,
+          "measured_disk_packages": 0,
+          "unmeasured_disk_packages": 0,
+          "exclusive_disk_bytes": 0,
+          "direct_osv_count": 0,
+          "direct_osv_ids": [],
+          "exclusive_osv_unique_advisories": 0,
+          "exclusive_osv_details": []
+        }
+      }
+    }
+  },
+  "exploratory_sensitivity": {
+    "stratified_resurrection_sensitivity": {
+      "unused-export": {
+        "ht_verified_resurrection_rate": 0.07026160553988202,
+        "stratified_bootstrap_ci95": [
+          0.04277286135693215,
+          0.112565445026178
+        ],
+        "stratified_h1_p_onesided": 0.9285,
+        "stratified_h1_verdict": "inconclusive",
+        "within_repo_avg_verified_resurrection": 0.08121198096670834
+      },
+      "unused-type": {
+        "ht_verified_resurrection_rate": 0.07987588652482269,
+        "stratified_bootstrap_ci95": [
+          0.0574430823117338,
+          0.12237762237762238
+        ],
+        "stratified_h1_p_onesided": 0.9873,
+        "stratified_h1_verdict": "contradicted",
+        "within_repo_avg_verified_resurrection": 0.08297459964749618
+      },
+      "unused-file": {
+        "ht_verified_resurrection_rate": 0.053350515463917524,
+        "stratified_bootstrap_ci95": [
+          0.017897091722595078,
+          0.09453302961275627
+        ],
+        "stratified_h1_p_onesided": 0.5437,
+        "stratified_h1_verdict": "inconclusive",
+        "within_repo_avg_verified_resurrection": 0.051027078879087404
+      },
+      "unused-dependency": {
+        "ht_verified_resurrection_rate": 0.06280193236714976,
+        "stratified_bootstrap_ci95": [
+          0.029288702928870293,
+          0.12195121951219512
+        ],
+        "stratified_h1_p_onesided": 0.742,
+        "stratified_h1_verdict": "inconclusive",
+        "within_repo_avg_verified_resurrection": 0.09121797721725397
+      }
+    },
+    "combined_study02_study03": {
+      "subset": "combined_study02_study03",
+      "rules": {
+        "unused-export": {
+          "repos_with_findings": 15,
+          "t0_total": 5217,
+          "renamed_or_moved": 182,
+          "n_effective": 5035,
+          "still_dead": 1853,
+          "deleted": 2771,
+          "resurrected_candidate": 411,
+          "raw_resurrection_rate": 0.08162859980139027,
+          "raw_resurrection_ci95": [
+            0.048034934497816595,
+            0.10484145925673372
+          ],
+          "raw_resurrection_cp95": [
+            0.07421074861433904,
+            0.08953562159901635
+          ],
+          "raw_ci_method": "cluster_bootstrap",
+          "audited_candidates": 60,
+          "audited_true_resurrections": 51,
+          "full_audit": false,
+          "verified_resurrection_rate": 0.06938430983118173,
+          "verified_resurrection_ci95": [
+            0.0398324802233597,
+            0.08987667009249743
+          ],
+          "verified_resurrection_cp95": [
+            null,
+            null
+          ],
+          "verified_ci_method": "cluster_bootstrap_two_stage",
+          "h1_p_onesided": 0.9235,
+          "h1_verdict": "inconclusive",
+          "persistence_rate": 0.4007352941176471,
+          "persistence_ci95": [
+            0.24454443194600675,
+            0.7981724274930473
+          ],
+          "persistence_cp95": [
+            0.38656894964315036,
+            0.4150271226611323
+          ],
+          "persistence_ci_method": "cluster_bootstrap",
+          "h2_p_onesided": 0.6474,
+          "h2_verdict": "inconclusive",
+          "repo_avg_raw_resurrection": 0.08302798124425785,
+          "repo_avg_verified_resurrection": 0.07057378405761917,
+          "repo_avg_persistence": 0.6363544770046395,
+          "per_repo": {
+            "documenso": {
+              "t0_total": 297,
+              "still_dead": 251,
+              "deleted": 35,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 11,
+              "audited_true_resurrection": 9,
+              "raw_resurrection_rate": 0.037037037037037035,
+              "persistence_rate": 0.8776223776223776
+            },
+            "dokploy": {
+              "t0_total": 145,
+              "still_dead": 33,
+              "deleted": 41,
+              "renamed_or_moved": 66,
+              "resurrected_candidate": 5,
+              "audited_true_resurrection": 5,
+              "raw_resurrection_rate": 0.06329113924050633,
+              "persistence_rate": 0.44594594594594594
+            },
+            "dub": {
+              "t0_total": 234,
+              "still_dead": 108,
+              "deleted": 121,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 5,
+              "audited_true_resurrection": 5,
+              "raw_resurrection_rate": 0.021367521367521368,
+              "persistence_rate": 0.47161572052401746
+            },
+            "formbricks": {
+              "t0_total": 324,
+              "still_dead": 251,
+              "deleted": 26,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 47,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.14506172839506173,
+              "persistence_rate": 0.9061371841155235
+            },
+            "ghostfolio": {
+              "t0_total": 12,
+              "still_dead": 6,
+              "deleted": 3,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 3,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.25,
+              "persistence_rate": 0.6666666666666666
+            },
+            "hoppscotch": {
+              "t0_total": 288,
+              "still_dead": 232,
+              "deleted": 21,
+              "renamed_or_moved": 23,
+              "resurrected_candidate": 12,
+              "audited_true_resurrection": 9,
+              "raw_resurrection_rate": 0.045283018867924525,
+              "persistence_rate": 0.9169960474308301
+            },
+            "immich": {
+              "t0_total": 109,
+              "still_dead": 52,
+              "deleted": 53,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 4,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.03669724770642202,
+              "persistence_rate": 0.49523809523809526
+            },
+            "kaneo": {
+              "t0_total": 215,
+              "still_dead": 1,
+              "deleted": 173,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 41,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.19069767441860466,
+              "persistence_rate": 0.005747126436781609
+            },
+            "karakeep": {
+              "t0_total": 160,
+              "still_dead": 101,
+              "deleted": 34,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 25,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.15625,
+              "persistence_rate": 0.7481481481481481
+            },
+            "linkwarden": {
+              "t0_total": 16,
+              "still_dead": 12,
+              "deleted": 2,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 2,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.125,
+              "persistence_rate": 0.8571428571428571
+            },
+            "openpanel": {
+              "t0_total": 169,
+              "still_dead": 112,
+              "deleted": 40,
+              "renamed_or_moved": 5,
+              "resurrected_candidate": 12,
+              "audited_true_resurrection": 4,
+              "raw_resurrection_rate": 0.07317073170731707,
+              "persistence_rate": 0.7368421052631579
+            },
+            "plane": {
+              "t0_total": 209,
+              "still_dead": 68,
+              "deleted": 61,
+              "renamed_or_moved": 80,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.5271317829457365
+            },
+            "postiz-app": {
+              "t0_total": 129,
+              "still_dead": 124,
+              "deleted": 3,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 2,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.015503875968992248,
+              "persistence_rate": 0.9763779527559056
+            },
+            "sim": {
+              "t0_total": 2813,
+              "still_dead": 435,
+              "deleted": 2135,
+              "renamed_or_moved": 1,
+              "resurrected_candidate": 242,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.0860597439544808,
+              "persistence_rate": 0.16926070038910507
+            },
+            "uptime-kuma": {
+              "t0_total": 97,
+              "still_dead": 67,
+              "deleted": 23,
+              "renamed_or_moved": 7,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.7444444444444445
+            }
+          }
+        },
+        "unused-type": {
+          "repos_with_findings": 14,
+          "t0_total": 6004,
+          "renamed_or_moved": 129,
+          "n_effective": 5875,
+          "still_dead": 2925,
+          "deleted": 2571,
+          "resurrected_candidate": 379,
+          "raw_resurrection_rate": 0.06451063829787235,
+          "raw_resurrection_ci95": [
+            0.019417475728155338,
+            0.08084010303150387
+          ],
+          "raw_resurrection_cp95": [
+            0.05836127585964167,
+            0.07109663509698955
+          ],
+          "raw_ci_method": "cluster_bootstrap",
+          "audited_candidates": 44,
+          "audited_true_resurrections": 41,
+          "full_audit": false,
+          "verified_resurrection_rate": 0.06011218568665377,
+          "verified_resurrection_ci95": [
+            0.018047352879139424,
+            0.07707249358353391
+          ],
+          "verified_resurrection_cp95": [
+            null,
+            null
+          ],
+          "verified_ci_method": "cluster_bootstrap_two_stage",
+          "h1_p_onesided": 0.686,
+          "h1_verdict": "inconclusive",
+          "persistence_rate": 0.5322052401746725,
+          "persistence_ci95": [
+            0.4043727915194346,
+            0.9091624066063704
+          ],
+          "persistence_cp95": [
+            0.5189086678260633,
+            0.5454675922845662
+          ],
+          "persistence_ci_method": "cluster_bootstrap",
+          "h2_p_onesided": 0.3656,
+          "h2_verdict": "inconclusive",
+          "repo_avg_raw_resurrection": 0.054309843906198405,
+          "repo_avg_verified_resurrection": 0.050606900003503055,
+          "repo_avg_persistence": 0.6826118037469274,
+          "per_repo": {
+            "documenso": {
+              "t0_total": 884,
+              "still_dead": 852,
+              "deleted": 20,
+              "renamed_or_moved": 1,
+              "resurrected_candidate": 11,
+              "audited_true_resurrection": 11,
+              "raw_resurrection_rate": 0.01245753114382786,
+              "persistence_rate": 0.9770642201834863
+            },
+            "dokploy": {
+              "t0_total": 31,
+              "still_dead": 9,
+              "deleted": 12,
+              "renamed_or_moved": 10,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.42857142857142855
+            },
+            "dub": {
+              "t0_total": 66,
+              "still_dead": 25,
+              "deleted": 41,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.3787878787878788
+            },
+            "formbricks": {
+              "t0_total": 189,
+              "still_dead": 135,
+              "deleted": 26,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 28,
+              "audited_true_resurrection": 6,
+              "raw_resurrection_rate": 0.14814814814814814,
+              "persistence_rate": 0.8385093167701864
+            },
+            "ghostfolio": {
+              "t0_total": 39,
+              "still_dead": 38,
+              "deleted": 0,
+              "renamed_or_moved": 1,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 1.0
+            },
+            "hoppscotch": {
+              "t0_total": 156,
+              "still_dead": 150,
+              "deleted": 0,
+              "renamed_or_moved": 3,
+              "resurrected_candidate": 3,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.0196078431372549,
+              "persistence_rate": 1.0
+            },
+            "immich": {
+              "t0_total": 60,
+              "still_dead": 30,
+              "deleted": 30,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.5
+            },
+            "kaneo": {
+              "t0_total": 79,
+              "still_dead": 8,
+              "deleted": 59,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 12,
+              "audited_true_resurrection": 5,
+              "raw_resurrection_rate": 0.1518987341772152,
+              "persistence_rate": 0.11940298507462686
+            },
+            "karakeep": {
+              "t0_total": 76,
+              "still_dead": 63,
+              "deleted": 2,
+              "renamed_or_moved": 3,
+              "resurrected_candidate": 8,
+              "audited_true_resurrection": 4,
+              "raw_resurrection_rate": 0.1095890410958904,
+              "persistence_rate": 0.9692307692307692
+            },
+            "linkwarden": {
+              "t0_total": 12,
+              "still_dead": 10,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 2,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.16666666666666666,
+              "persistence_rate": 1.0
+            },
+            "openpanel": {
+              "t0_total": 164,
+              "still_dead": 107,
+              "deleted": 42,
+              "renamed_or_moved": 6,
+              "resurrected_candidate": 9,
+              "audited_true_resurrection": 5,
+              "raw_resurrection_rate": 0.056962025316455694,
+              "persistence_rate": 0.7181208053691275
+            },
+            "plane": {
+              "t0_total": 253,
+              "still_dead": 39,
+              "deleted": 124,
+              "renamed_or_moved": 90,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.2392638036809816
+            },
+            "postiz-app": {
+              "t0_total": 59,
+              "still_dead": 57,
+              "deleted": 0,
+              "renamed_or_moved": 1,
+              "resurrected_candidate": 1,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.017241379310344827,
+              "persistence_rate": 1.0
+            },
+            "sim": {
+              "t0_total": 3936,
+              "still_dead": 1402,
+              "deleted": 2215,
+              "renamed_or_moved": 14,
+              "resurrected_candidate": 305,
+              "audited_true_resurrection": 5,
+              "raw_resurrection_rate": 0.07776644569097399,
+              "persistence_rate": 0.38761404478849876
+            }
+          }
+        },
+        "unused-file": {
+          "repos_with_findings": 16,
+          "t0_total": 1488,
+          "renamed_or_moved": 91,
+          "n_effective": 1397,
+          "still_dead": 676,
+          "deleted": 632,
+          "resurrected_candidate": 89,
+          "raw_resurrection_rate": 0.06370794559770938,
+          "raw_resurrection_ci95": [
+            0.01721664275466284,
+            0.15377855887521968
+          ],
+          "raw_resurrection_cp95": [
+            0.05147168296717129,
+            0.0778159985350107
+          ],
+          "raw_ci_method": "cluster_bootstrap",
+          "audited_candidates": 42,
+          "audited_true_resurrections": 26,
+          "full_audit": false,
+          "verified_resurrection_rate": 0.03943825203667723,
+          "verified_resurrection_ci95": [
+            0.010242085661080076,
+            0.0967714456086549
+          ],
+          "verified_resurrection_cp95": [
+            null,
+            null
+          ],
+          "verified_ci_method": "cluster_bootstrap_two_stage",
+          "h1_p_onesided": 0.3007,
+          "h1_verdict": "inconclusive",
+          "persistence_rate": 0.5168195718654435,
+          "persistence_ci95": [
+            0.2661989269500619,
+            0.8076699593259733
+          ],
+          "persistence_cp95": [
+            0.4893440869802299,
+            0.5442193210448294
+          ],
+          "persistence_ci_method": "cluster_bootstrap",
+          "h2_p_onesided": 0.4482,
+          "h2_verdict": "inconclusive",
+          "repo_avg_raw_resurrection": 0.06160554216027534,
+          "repo_avg_verified_resurrection": 0.03813676419445617,
+          "repo_avg_persistence": 0.5771803172306722,
+          "per_repo": {
+            "documenso": {
+              "t0_total": 68,
+              "still_dead": 23,
+              "deleted": 41,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 4,
+              "audited_true_resurrection": 4,
+              "raw_resurrection_rate": 0.058823529411764705,
+              "persistence_rate": 0.359375
+            },
+            "dokploy": {
+              "t0_total": 15,
+              "still_dead": 6,
+              "deleted": 9,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.4
+            },
+            "dub": {
+              "t0_total": 311,
+              "still_dead": 30,
+              "deleted": 277,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 4,
+              "audited_true_resurrection": 4,
+              "raw_resurrection_rate": 0.012861736334405145,
+              "persistence_rate": 0.09771986970684039
+            },
+            "formbricks": {
+              "t0_total": 82,
+              "still_dead": 74,
+              "deleted": 4,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 4,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.04878048780487805,
+              "persistence_rate": 0.9487179487179487
+            },
+            "ghostfolio": {
+              "t0_total": 13,
+              "still_dead": 12,
+              "deleted": 1,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.9230769230769231
+            },
+            "hoppscotch": {
+              "t0_total": 246,
+              "still_dead": 222,
+              "deleted": 0,
+              "renamed_or_moved": 22,
+              "resurrected_candidate": 2,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.008928571428571428,
+              "persistence_rate": 1.0
+            },
+            "immich": {
+              "t0_total": 14,
+              "still_dead": 6,
+              "deleted": 7,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 1,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.07142857142857142,
+              "persistence_rate": 0.46153846153846156
+            },
+            "kaneo": {
+              "t0_total": 129,
+              "still_dead": 0,
+              "deleted": 78,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 51,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.3953488372093023,
+              "persistence_rate": 0.0
+            },
+            "karakeep": {
+              "t0_total": 23,
+              "still_dead": 1,
+              "deleted": 18,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 4,
+              "audited_true_resurrection": 4,
+              "raw_resurrection_rate": 0.17391304347826086,
+              "persistence_rate": 0.05263157894736842
+            },
+            "linkwarden": {
+              "t0_total": 14,
+              "still_dead": 14,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 1.0
+            },
+            "openpanel": {
+              "t0_total": 115,
+              "still_dead": 60,
+              "deleted": 27,
+              "renamed_or_moved": 16,
+              "resurrected_candidate": 12,
+              "audited_true_resurrection": 7,
+              "raw_resurrection_rate": 0.12121212121212122,
+              "persistence_rate": 0.6896551724137931
+            },
+            "plane": {
+              "t0_total": 175,
+              "still_dead": 29,
+              "deleted": 92,
+              "renamed_or_moved": 53,
+              "resurrected_candidate": 1,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.00819672131147541,
+              "persistence_rate": 0.2396694214876033
+            },
+            "postiz-app": {
+              "t0_total": 32,
+              "still_dead": 30,
+              "deleted": 1,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 1,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.03125,
+              "persistence_rate": 0.967741935483871
+            },
+            "react-hook-form": {
+              "t0_total": 93,
+              "still_dead": 93,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 1.0
+            },
+            "sim": {
+              "t0_total": 91,
+              "still_dead": 12,
+              "deleted": 74,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 5,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.054945054945054944,
+              "persistence_rate": 0.13953488372093023
+            },
+            "uptime-kuma": {
+              "t0_total": 67,
+              "still_dead": 64,
+              "deleted": 3,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.9552238805970149
+            }
+          }
+        },
+        "unused-dependency": {
+          "repos_with_findings": 15,
+          "t0_total": 310,
+          "renamed_or_moved": 0,
+          "n_effective": 310,
+          "still_dead": 158,
+          "deleted": 123,
+          "resurrected_candidate": 29,
+          "raw_resurrection_rate": 0.0935483870967742,
+          "raw_resurrection_ci95": [
+            0.03981264637002342,
+            0.18781725888324874
+          ],
+          "raw_resurrection_cp95": [
+            0.06354824137953571,
+            0.13158498350469344
+          ],
+          "raw_ci_method": "cluster_bootstrap",
+          "audited_candidates": 29,
+          "audited_true_resurrections": 15,
+          "full_audit": true,
+          "verified_resurrection_rate": 0.04838709677419355,
+          "verified_resurrection_ci95": [
+            0.024509803921568627,
+            0.08270676691729323
+          ],
+          "verified_resurrection_cp95": [
+            0.027331390378507923,
+            0.0785522228666487
+          ],
+          "verified_ci_method": "cluster_bootstrap",
+          "h1_p_onesided": 0.4549,
+          "h1_verdict": "inconclusive",
+          "persistence_rate": 0.5622775800711743,
+          "persistence_ci95": [
+            0.3440366972477064,
+            0.7877358490566038
+          ],
+          "persistence_cp95": [
+            0.5020942767927234,
+            0.6211335607029855
+          ],
+          "persistence_ci_method": "cluster_bootstrap",
+          "h2_p_onesided": 0.279,
+          "h2_verdict": "inconclusive",
+          "repo_avg_raw_resurrection": 0.10118510161100969,
+          "repo_avg_verified_resurrection": 0.053499676032623636,
+          "repo_avg_persistence": 0.5938745724710637,
+          "per_repo": {
+            "documenso": {
+              "t0_total": 28,
+              "still_dead": 19,
+              "deleted": 8,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 1,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.03571428571428571,
+              "persistence_rate": 0.7037037037037037
+            },
+            "dokploy": {
+              "t0_total": 33,
+              "still_dead": 27,
+              "deleted": 3,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 3,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.09090909090909091,
+              "persistence_rate": 0.9
+            },
+            "dub": {
+              "t0_total": 27,
+              "still_dead": 23,
+              "deleted": 3,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 1,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.037037037037037035,
+              "persistence_rate": 0.8846153846153846
+            },
+            "formbricks": {
+              "t0_total": 7,
+              "still_dead": 6,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 1,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.14285714285714285,
+              "persistence_rate": 1.0
+            },
+            "hoppscotch": {
+              "t0_total": 26,
+              "still_dead": 26,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 1.0
+            },
+            "immich": {
+              "t0_total": 5,
+              "still_dead": 5,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 1.0
+            },
+            "kaneo": {
+              "t0_total": 38,
+              "still_dead": 0,
+              "deleted": 38,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.0
+            },
+            "karakeep": {
+              "t0_total": 14,
+              "still_dead": 2,
+              "deleted": 10,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 2,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.14285714285714285,
+              "persistence_rate": 0.16666666666666666
+            },
+            "linkwarden": {
+              "t0_total": 13,
+              "still_dead": 10,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 3,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.23076923076923078,
+              "persistence_rate": 1.0
+            },
+            "openpanel": {
+              "t0_total": 61,
+              "still_dead": 28,
+              "deleted": 29,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 4,
+              "audited_true_resurrection": 1,
+              "raw_resurrection_rate": 0.06557377049180328,
+              "persistence_rate": 0.49122807017543857
+            },
+            "plane": {
+              "t0_total": 14,
+              "still_dead": 7,
+              "deleted": 7,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.5
+            },
+            "postiz-app": {
+              "t0_total": 24,
+              "still_dead": 2,
+              "deleted": 19,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 3,
+              "audited_true_resurrection": 2,
+              "raw_resurrection_rate": 0.125,
+              "persistence_rate": 0.09523809523809523
+            },
+            "react-hook-form": {
+              "t0_total": 2,
+              "still_dead": 2,
+              "deleted": 0,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 1.0
+            },
+            "sim": {
+              "t0_total": 17,
+              "still_dead": 1,
+              "deleted": 5,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 11,
+              "audited_true_resurrection": 3,
+              "raw_resurrection_rate": 0.6470588235294118,
+              "persistence_rate": 0.16666666666666666
+            },
+            "uptime-kuma": {
+              "t0_total": 1,
+              "still_dead": 0,
+              "deleted": 1,
+              "renamed_or_moved": 0,
+              "resurrected_candidate": 0,
+              "audited_true_resurrection": 0,
+              "raw_resurrection_rate": 0.0,
+              "persistence_rate": 0.0
+            }
+          }
+        }
+      }
+    }
+  }
+}

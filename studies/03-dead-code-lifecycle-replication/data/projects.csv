@@ -1,0 +1,9 @@
+project,repo,t0_sha,t1_sha,t0_epoch,t1_epoch,days_between,install_mode,install_note,t0_findings,t1_findings
+dokploy,https://github.com/Dokploy/dokploy,d87229ccd3bc6f9d14e2b52eeeb6ef57ae6181ec,f6c718a79351d85b0060f345374e6a3cecea787b,1782858308,1798467431,180.7,installed,t0=pnpm-lock.yaml;t1=pnpm-lock.yaml,224,240
+formbricks,https://github.com/formbricks/formbricks,c6f9af98d2dd938faa29954d1776a99df43751b7,55dc188a11c220ae7c99dbba8da8f89db674bbe8,1782910557,1798476151,180.2,installed,t0=pnpm-lock.yaml;t1=pnpm-lock.yaml,602,2213
+linkwarden,https://github.com/linkwarden/linkwarden,22723575b04503eb67c9733c63d55179c069903d,3bfe4e55aeacdfdc07f1c1a39ec441d7f86c6493,1776911603,1798428542,249.0,installed,t0=yarn.lock;t1=yarn.lock,55,125
+karakeep,https://github.com/karakeep-app/karakeep,a787ee4704b5071661d8b6aed1444171bff8010b,1ebfb1dc7dd39a05686309a36d3850162000c5b6,1782549657,1798470132,184.3,installed,t0=pnpm-lock.yaml;t1=pnpm-lock.yaml,273,291
+postiz-app,https://github.com/gitroomhq/postiz-app,d167233e063bb172b84d0bdf5ad563cff28778e9,06fb2b78ab93970614b8538e51b6df92b0e62830,1782916738,1798468748,180.0,installed,t0=pnpm-lock.yaml;t1=pnpm-lock.yaml,244,244
+kaneo,https://github.com/usekaneo/kaneo,36683724fecc94969dcc2350ab49a6cc7686bb11,16b18d3d2c17da9b8ca71f3229b594dbe0e4e5e4,1782854601,1798421657,180.2,installed,t0=pnpm-lock.yaml;t1=pnpm-lock.yaml,461,267
+openpanel,https://github.com/Openpanel-dev/openpanel,8fe898a43bbb581ba4b264b847e8ccb4faf63288,a8ac25a95beb2a8deab1e5c083ab0a081329d8df,1782154792,1797978449,183.1,installed,t0=pnpm-lock.yaml;t1=bun.lock,509,1427
+sim,https://github.com/simstudioai/sim,6e426f853912178077203e5ad076ac73177a0a29,856f949a34188e5dbad4f056e957957859ade084,1782894528,1798456161,180.1,installed,t0=bun.lock;t1=bun.lock,6857,7745

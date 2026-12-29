@@ -167,8 +167,8 @@ def stable_seed(text):
     return int(hashlib.sha256(text.encode("utf-8")).hexdigest()[:16], 16)
 
 
-def generate_audit_sample(lifecycle_rows, out_path):
-    """Create a deterministic stratified sample of up to 30 resurrected_candidate per rule."""
+def select_audit_sample_rows(lifecycle_rows):
+    """Return the deterministic stratified sample of up to 30 resurrected_candidate per rule."""
     by_rule_repo = defaultdict(lambda: defaultdict(list))
     for r in lifecycle_rows:
         if r["status"] == "resurrected_candidate":
@@ -209,7 +209,12 @@ def generate_audit_sample(lifecycle_rows, out_path):
                     "evidence": "",
                 }
             )
+    return sampled
 
+
+def generate_audit_sample(lifecycle_rows, out_path):
+    """Create a deterministic stratified sample of up to 30 resurrected_candidate per rule."""
+    sampled = select_audit_sample_rows(lifecycle_rows)
     with open(out_path, "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(
             fh,
@@ -223,6 +228,7 @@ def generate_audit_sample(lifecycle_rows, out_path):
                 "verdict",
                 "evidence",
             ],
+            lineterminator="\n",
         )
         w.writeheader()
         for r in sampled:
@@ -231,22 +237,39 @@ def generate_audit_sample(lifecycle_rows, out_path):
 
 
 def validate_audit_rows(lifecycle_rows, audit_rows):
-    cand_keys = {
-        (r["project"], r["rule"], r["path"], r["symbol"])
-        for r in lifecycle_rows
-        if r["status"] == "resurrected_candidate"
+    expected_rows = select_audit_sample_rows(lifecycle_rows)
+    expected_by_key = {
+        (r["project"], r["rule"], r["path"], r["symbol"]): r["finding_id"]
+        for r in expected_rows
     }
+    if expected_by_key and not audit_rows:
+        raise ValueError(
+            f"resurrection_audit.csv is missing or empty ({len(expected_by_key)} candidates require audit)"
+        )
     seen = set()
     for i, a in enumerate(audit_rows, 2):
         key = (a["project"], a["rule"], a["path"], a["symbol"])
         if key in seen:
             raise ValueError(f"resurrection_audit.csv:{i}: duplicate key {key}")
         seen.add(key)
-        if key not in cand_keys:
-            raise ValueError(f"resurrection_audit.csv:{i}: key not in resurrected_candidate set: {key}")
+        if key not in expected_by_key:
+            raise ValueError(f"resurrection_audit.csv:{i}: key not in deterministic audit sample: {key}")
+        if (a.get("finding_id") or "").strip() != expected_by_key[key]:
+            raise ValueError(
+                f"resurrection_audit.csv:{i}: finding_id mismatch for {key}: "
+                f"{a.get('finding_id')!r} != {expected_by_key[key]!r}"
+            )
         v = (a.get("verdict") or "").strip()
         if v not in ("true_resurrection", "analysis_shift"):
             raise ValueError(f"resurrection_audit.csv:{i}: invalid or missing verdict {v!r}")
+        ev = (a.get("evidence") or "").strip()
+        if not ev:
+            raise ValueError(f"resurrection_audit.csv:{i}: missing evidence for {key}")
+    missing = sorted(set(expected_by_key) - seen)
+    if missing:
+        raise ValueError(
+            f"resurrection_audit.csv: missing {len(missing)} deterministic sample keys (first: {missing[0]})"
+        )
 
 
 def verdict_h1(lo, hi):
@@ -468,10 +491,20 @@ def summarize_q3(dep_rows, pkg_size_rows):
             )
 
             repo_bytes = None
+            measured_pkgs = 0
+            unmeasured_pkgs = 0
             if installed:
                 has_any_installed = True
-                repo_bytes = sum(size_lookup.get((repo, pid), 0) for pid in uniq_excl_pids)
+                repo_bytes = 0
+                for pid in uniq_excl_pids:
+                    if (repo, pid) in size_lookup:
+                        repo_bytes += size_lookup[(repo, pid)]
+                        measured_pkgs += 1
+                    else:
+                        unmeasured_pkgs += 1
                 total_disk_bytes += repo_bytes
+            else:
+                unmeasured_pkgs = len(uniq_excl_pids)
 
             total_excl_pkgs += len(uniq_excl_pids)
             all_direct_osv.update(direct_osv)
@@ -482,6 +515,8 @@ def summarize_q3(dep_rows, pkg_size_rows):
                 "unused_count": len(rr),
                 "direct_exclusive_count": direct_excl_count,
                 "exclusive_packages": len(uniq_excl_pids),
+                "measured_disk_packages": measured_pkgs,
+                "unmeasured_disk_packages": unmeasured_pkgs,
                 "exclusive_disk_bytes": repo_bytes,
                 "direct_osv_count": len(direct_osv),
                 "direct_osv_ids": direct_osv,
@@ -493,6 +528,8 @@ def summarize_q3(dep_rows, pkg_size_rows):
             "unused_count": len(sub),
             "direct_exclusive_count": sum(int(x.get("direct_exclusive") or 0) for x in sub),
             "exclusive_packages": total_excl_pkgs,
+            "measured_disk_packages": sum(v["measured_disk_packages"] for v in per_repo.values()),
+            "unmeasured_disk_packages": sum(v["unmeasured_disk_packages"] for v in per_repo.values()),
             "exclusive_disk_bytes": total_disk_bytes if has_any_installed else None,
             "direct_osv_unique_advisories": len(all_direct_osv),
             "direct_osv_ids": sorted(all_direct_osv),
@@ -560,11 +597,93 @@ def render_markdown(summary):
     return "\n".join(L)
 
 
+def compute_stratified_sensitivity(lifecycle_rows, audit_rows, seed=BOOTSTRAP_SEED, B=BOOTSTRAP_B):
+    """Post-hoc exploratory Horvitz-Thompson and repo-stratified two-stage bootstrap sensitivity."""
+    audit_by_rule_repo = defaultdict(lambda: defaultdict(list))
+    for a in audit_rows:
+        audit_by_rule_repo[a["rule"]][a["project"]].append((a.get("verdict") or "").strip())
+
+    out = {}
+    for rule in CONFIRMATORY_RULES:
+        by_repo = defaultdict(lambda: defaultdict(int))
+        for r in lifecycle_rows:
+            if r["rule"] == rule:
+                by_repo[r["project"]][r["status"]] += 1
+
+        repos_info = []
+        tot_eff = 0
+        ht_num = 0.0
+        within_rates = []
+        for repo in sorted(by_repo):
+            c = by_repo[repo]
+            n_eff = c["still_dead"] + c["deleted"] + c["resurrected_candidate"]
+            raw = c["resurrected_candidate"]
+            if n_eff == 0:
+                continue
+            tot_eff += n_eff
+            verdicts = audit_by_rule_repo[rule].get(repo, [])
+            a_n = len(verdicts)
+            a_true = sum(1 for v in verdicts if v == "true_resurrection")
+            census = raw == 0 or a_n >= raw
+            share = 0.0 if raw == 0 else (a_true / a_n if a_n > 0 else 0.0)
+            est_true = a_true if census else raw * share
+            ht_num += est_true
+            within_rates.append(est_true / n_eff)
+            repos_info.append((n_eff, raw, a_n, a_true, census))
+
+        m = len(repos_info)
+        rng = random.Random(seed)
+        draws = []
+        for _ in range(B):
+            s_num = 0.0
+            s_den = 0.0
+            for _ in range(m):
+                n_eff, raw, a_n, a_true, census = repos_info[rng.randrange(m)]
+                s_den += n_eff
+                if raw == 0:
+                    continue
+                if census:
+                    s_num += a_true
+                elif a_n > 0:
+                    p_hat = a_true / a_n
+                    k_draw = sum(1 for _ in range(a_n) if rng.random() < p_hat)
+                    s_num += raw * (k_draw / a_n)
+            if s_den > 0:
+                draws.append(s_num / s_den)
+        draws.sort()
+        lo = draws[int(0.025 * len(draws))] if draws else None
+        hi = draws[min(len(draws) - 1, int(0.975 * len(draws)))] if draws else None
+        p_one = sum(1 for x in draws if x >= 0.05) / len(draws) if draws else None
+        out[rule] = {
+            "ht_verified_resurrection_rate": ht_num / tot_eff if tot_eff else None,
+            "stratified_bootstrap_ci95": [lo, hi],
+            "stratified_h1_p_onesided": p_one,
+            "stratified_h1_verdict": verdict_h1(lo, hi),
+            "within_repo_avg_verified_resurrection": (
+                sum(within_rates) / len(within_rates) if within_rates else None
+            ),
+        }
+    return out
+
+
+def compute_combined_study02_synthesis(lifecycle_rows, audit_rows):
+    """Exploratory 16-repository synthesis pooling Study 02 and Study 03 (assumes common audit share)."""
+    s2_data = os.path.join(os.path.dirname(STUDY_DIR), "02-dead-code-lifecycle", "data")
+    lc2_path = os.path.join(s2_data, "lifecycle.csv")
+    au2_path = os.path.join(s2_data, "resurrection_audit.csv")
+    if not (os.path.isfile(lc2_path) and os.path.isfile(au2_path)):
+        return None
+    lc2 = read_csv(lc2_path)
+    au2 = read_csv(au2_path)
+    return summarize_lifecycle(lc2 + lifecycle_rows, au2 + audit_rows, "combined_study02_study03")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=DATA_DIR)
     ap.add_argument("--results-dir", default=RESULTS_DIR)
     ap.add_argument("--sample-audit", action="store_true", help="Write data/resurrection_audit.csv template")
+    ap.add_argument("--allow-unaudited", action="store_true", help="Allow running without resurrection_audit.csv")
     args = ap.parse_args()
 
     projects = read_csv(os.path.join(args.data_dir, "projects.csv"))
@@ -579,9 +698,16 @@ def main():
         return
 
     audit = read_csv(audit_path)
-    if audit:
+    if not args.allow_unaudited:
         validate_audit_rows(lifecycle, audit)
     installed_rows = [r for r in lifecycle if r["install_mode"] == "installed"]
+    exploratory = {
+        "stratified_resurrection_sensitivity": compute_stratified_sensitivity(lifecycle, audit),
+    }
+    combined = compute_combined_study02_synthesis(lifecycle, audit)
+    if combined is not None:
+        exploratory["combined_study02_study03"] = combined
+
     summary = {
         "projects": projects,
         "lifecycle": {
@@ -589,6 +715,7 @@ def main():
             "installed_only": summarize_lifecycle(installed_rows, audit, "installed_only"),
         },
         "q3_dependencies": summarize_q3(deps, pkg_sizes),
+        "exploratory_sensitivity": exploratory,
     }
 
     os.makedirs(args.results_dir, exist_ok=True)

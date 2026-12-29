@@ -191,13 +191,18 @@ def clean_node_modules(wt):
     sh(["git", "clean", "-q", "-fdx"], cwd=wt)
 
 
-def get_renames(repo_dir, t0, t1):
-    out = sh(
-        ["git", "diff", "--name-status", "--find-renames", "-M", t0, t1],
-        cwd=repo_dir,
-    )
+def get_renames(repo_dir, t0, t1, unlimited=False):
+    cmd = ["git", "diff", "--name-status", "--find-renames", "-M"]
+    if unlimited:
+        cmd.append("-l0")
+    cmd.extend([t0, t1])
+    r = subprocess.run(cmd, cwd=repo_dir, capture_output=True, text=True, timeout=300)
+    if r.returncode != 0:
+        raise RuntimeError(f"{cmd[:5]} exited {r.returncode}: {r.stderr[-400:]}")
+    if r.stderr.strip():
+        sys.stderr.write(f"git diff rename warning ({os.path.basename(repo_dir)}): {r.stderr.strip()}\n")
     renames = {}
-    for line in out.splitlines():
+    for line in r.stdout.splitlines():
         parts = line.split("\t")
         if len(parts) >= 3 and parts[0].startswith("R"):
             renames[parts[1]] = parts[2]
@@ -272,7 +277,7 @@ def find_external_reference(wt, rule, rel_path, symbol):
         )
         for line in r.stdout.splitlines():
             if line.strip():
-                return line[:220]
+                return line.replace("\u2014", "-")[:220]
     except Exception:
         return ""
     return ""
@@ -434,14 +439,17 @@ def parse_bun_lock(path):
         if not isinstance(ws_meta, dict):
             continue
         imp = "." if ws_key in ("", ".") else ws_key.rstrip("/")
+        ws_name = ws_meta.get("name") or ""
         imp_deps = {}
         for sec in ("dependencies", "devDependencies", "optionalDependencies"):
             for dep_name, spec in (ws_meta.get(sec) or {}).items():
                 if isinstance(spec, str) and (spec.startswith("workspace:") or spec.startswith("link:")):
                     continue
                 resolved = (
-                    key_to_id.get(f"{ws_key}/{dep_name}") if ws_key else None
-                ) or key_to_id.get(dep_name)
+                    (key_to_id.get(f"{ws_name}/{dep_name}") if ws_name else None)
+                    or (key_to_id.get(f"{ws_key}/{dep_name}") if ws_key else None)
+                    or key_to_id.get(dep_name)
+                )
                 if resolved:
                     imp_deps[dep_name] = resolved
         importers[imp] = imp_deps
@@ -463,11 +471,31 @@ def parse_yarn_lock(path, lock_root):
         return s
 
     def split_descriptor_header(header):
-        # Split comma-separated descriptors outside quotes
+        # Yarn Berry quotes the entire comma-separated list as one YAML scalar:
+        #   "pkg@npm:^1.0.0, pkg@npm:^2.0.0"
+        # Yarn Classic quotes each descriptor individually:
+        #   "pkg@^1.0.0", "pkg@^2.0.0"
+        h = header.strip()
+        if len(h) >= 2 and h[0] == h[-1] and h[0] in ('"', "'"):
+            # Unwrap outer quote only if it closes at the very end (not two separate quoted items)
+            q = h[0]
+            closed_early = False
+            esc = False
+            for idx in range(1, len(h) - 1):
+                c = h[idx]
+                if esc:
+                    esc = False
+                elif c == "\\":
+                    esc = True
+                elif c == q:
+                    closed_early = True
+                    break
+            if not closed_early:
+                h = h[1:-1]
         items = []
         buf = []
         in_q = None
-        for ch in header:
+        for ch in h:
             if in_q:
                 if ch == in_q:
                     in_q = None
@@ -853,6 +881,58 @@ def reachable_nodes(graph, starts):
     return vis
 
 
+def build_bun_store_index(lock_root):
+    """Map 'name@ver' -> unique real directory paths inside node_modules/.bun."""
+    store = os.path.join(lock_root, "node_modules", ".bun")
+    index = {}
+    if not os.path.isdir(store):
+        return index
+    try:
+        entries = os.listdir(store)
+    except OSError:
+        return index
+    for entry in entries:
+        if entry.startswith(".") or entry == "node_modules":
+            continue
+        # bun store dir format: @scope+pkg@ver[+hash] or pkg@ver[+hash]
+        if "@" not in entry[1:]:
+            continue
+        idx = entry.rfind("@")
+        raw_name = entry[:idx]
+        ver = entry[idx + 1 :].split("+", 1)[0]
+        pkg_name = raw_name.replace("+", "/", 1) if raw_name.startswith("@") else raw_name
+        pkg_dir = os.path.join(store, entry, "node_modules", pkg_name)
+        if os.path.isdir(pkg_dir):
+            pid = f"{pkg_name}@{ver}"
+            index.setdefault(pid, []).append(os.path.realpath(pkg_dir))
+    return index
+
+
+def is_workspace_dep(wt, pkg_rel_path, pkg_name):
+    """Return True if pkg_name is declared as workspace:/link:/file: or symlinks inside wt."""
+    full = os.path.join(wt, pkg_rel_path)
+    try:
+        with open(full, encoding="utf-8") as fh:
+            pkg = json.load(fh)
+        for sec in ("dependencies", "devDependencies", "optionalDependencies"):
+            spec = (pkg.get(sec) or {}).get(pkg_name)
+            if isinstance(spec, str) and spec.startswith(("workspace:", "link:", "file:")):
+                return True
+    except (OSError, json.JSONDecodeError):
+        pass
+    wt_real = os.path.realpath(wt)
+    pkg_dir = os.path.dirname(full)
+    for cand in (
+        os.path.join(pkg_dir, "node_modules", pkg_name),
+        os.path.join(wt, "node_modules", pkg_name),
+    ):
+        if os.path.islink(cand):
+            target = os.path.realpath(cand)
+            if target.startswith(wt_real + os.sep) and (os.sep + "node_modules" + os.sep) not in target:
+                return True
+    return False
+
+
 def build_pnpm_store_index(lock_root):
     """Map 'name@ver' -> unique real directory paths inside node_modules/.pnpm."""
     store = os.path.join(lock_root, "node_modules", ".pnpm")
@@ -993,27 +1073,30 @@ def osv_post(url, payload):
 
 
 def osv_get_vuln_severity(vuln_id):
-    req = urllib.request.Request(
-        f"https://api.osv.dev/v1/vulns/{vuln_id}",
-        headers={"User-Agent": "fallow-rs-evals/03"},
-        method="GET",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        db_sev = (data.get("database_specific") or {}).get("severity")
-        if db_sev:
-            return str(db_sev).upper()
-        for s in data.get("severity") or []:
-            if s.get("score"):
-                return f"{s.get('type', 'CVSS')}:{s['score']}"
-        return "UNKNOWN"
-    except Exception:
-        return "UNKNOWN"
+    last_err = None
+    for _attempt in range(2):
+        req = urllib.request.Request(
+            f"https://api.osv.dev/v1/vulns/{vuln_id}",
+            headers={"User-Agent": "fallow-rs-evals/03"},
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            db_sev = (data.get("database_specific") or {}).get("severity")
+            if db_sev:
+                return str(db_sev).upper()
+            for s in data.get("severity") or []:
+                if s.get("score"):
+                    return f"{s.get('type', 'CVSS')}:{s['score']}"
+            return "UNSPECIFIED"
+        except Exception as e:
+            last_err = e
+    raise RuntimeError(f"OSV severity fetch failed for {vuln_id} after 2 attempts: {last_err}")
 
 
 def query_osv_batch(pkg_versions):
-    """Query OSV.dev batch API for unique (name, version) pairs. Fails loudly on network error."""
+    """Query OSV.dev batch API for unique (name, version) pairs. Fails loudly on error or truncation."""
     unique = sorted({(n, v) for n, v in pkg_versions if n and v})
     results = {}
     if not unique:
@@ -1022,17 +1105,30 @@ def query_osv_batch(pkg_versions):
     all_vuln_ids = set()
     for i in range(0, len(unique), chunk_size):
         chunk = unique[i : i + chunk_size]
-        payload = {
-            "queries": [
-                {"package": {"name": n, "ecosystem": "npm"}, "version": v}
-                for n, v in chunk
-            ]
-        }
-        body = osv_post("https://api.osv.dev/v1/querybatch", payload)
-        for (n, v), res in zip(chunk, body.get("results", [])):
-            vulns = sorted({x.get("id", "") for x in res.get("vulns", []) if x.get("id")})
-            results[(n, v)] = vulns
-            all_vuln_ids.update(vulns)
+        pending = [
+            (n, v, {"package": {"name": n, "ecosystem": "npm"}, "version": v})
+            for n, v in chunk
+        ]
+        while pending:
+            payload = {"queries": [q for _, _, q in pending]}
+            body = osv_post("https://api.osv.dev/v1/querybatch", payload)
+            res_list = body.get("results")
+            if not isinstance(res_list, list) or len(res_list) != len(pending):
+                raise RuntimeError(
+                    f"OSV batch response length mismatch: expected {len(pending)}, got {len(res_list) if isinstance(res_list, list) else type(res_list).__name__}"
+                )
+            next_pending = []
+            for (n, v, q), res in zip(pending, res_list):
+                vulns = {x.get("id", "") for x in res.get("vulns", []) if x.get("id")}
+                existing = set(results.get((n, v), []))
+                merged = sorted(existing | vulns)
+                results[(n, v)] = merged
+                all_vuln_ids.update(vulns)
+                if res.get("next_page_token"):
+                    next_q = dict(q)
+                    next_q["page_token"] = res["next_page_token"]
+                    next_pending.append((n, v, next_q))
+            pending = next_pending
     severities = {vid: osv_get_vuln_severity(vid) for vid in sorted(all_vuln_ids)}
     return results, severities
 
@@ -1053,20 +1149,26 @@ def measure_q3_deps(wt, project_name, install_mode, q3_findings, skip_osv=False)
 
     for (lock_root, lock_kind, lock_path), findings in by_lock.items():
         pnpm_store = {}
+        bun_store = {}
         flat_index = {}
+        lock_installed = install_mode == "installed" and os.path.isdir(
+            os.path.join(lock_root, "node_modules")
+        )
         if lock_kind == "pnpm":
             importers, graph = parse_pnpm_lock(lock_path)
-            if install_mode == "installed":
+            if lock_installed:
                 pnpm_store = build_pnpm_store_index(lock_root)
+                flat_index = build_flat_node_modules_index(lock_root, importers)
         elif lock_kind == "npm":
             importers, graph = parse_package_lock_v2(lock_path)
         elif lock_kind == "yarn":
             importers, graph = parse_yarn_lock(lock_path, lock_root)
-            if install_mode == "installed":
+            if lock_installed:
                 flat_index = build_flat_node_modules_index(lock_root, importers)
         elif lock_kind == "bun":
             importers, graph = parse_bun_lock(lock_path)
-            if install_mode == "installed":
+            if lock_installed:
+                bun_store = build_bun_store_index(lock_root)
                 flat_index = build_flat_node_modules_index(lock_root, importers)
         else:
             importers, graph = {}, {}
@@ -1089,12 +1191,13 @@ def measure_q3_deps(wt, project_name, install_mode, q3_findings, skip_osv=False)
         def measure_pid_disk(pid):
             if pid in pkg_disk_sizes:
                 return pkg_disk_sizes[pid]
-            if install_mode != "installed":
+            if not lock_installed:
                 return None
             total_b = 0
             seen_dirs = set()
             if lock_kind == "pnpm":
-                for d in pnpm_store.get(pid, [])[:1]:
+                dirs = pnpm_store.get(pid, [])[:1] or flat_index.get(pid, [])[:1]
+                for d in dirs:
                     if d not in seen_dirs:
                         seen_dirs.add(d)
                         total_b += dir_size_bytes(d)
@@ -1106,7 +1209,13 @@ def measure_q3_deps(wt, project_name, install_mode, q3_findings, skip_osv=False)
                         if real not in seen_dirs:
                             seen_dirs.add(real)
                             total_b += dir_size_bytes(real)
-            elif lock_kind in ("yarn", "bun"):
+            elif lock_kind == "bun":
+                dirs = bun_store.get(pid, [])[:1] or flat_index.get(pid, [])[:1]
+                for d in dirs:
+                    if d not in seen_dirs:
+                        seen_dirs.add(d)
+                        total_b += dir_size_bytes(d)
+            elif lock_kind == "yarn":
                 for d in flat_index.get(pid, [])[:1]:
                     if d not in seen_dirs:
                         seen_dirs.add(d)
@@ -1118,6 +1227,24 @@ def measure_q3_deps(wt, project_name, install_mode, q3_findings, skip_osv=False)
             pkg = f["symbol"]
             rel_to_lock = os.path.relpath(os.path.join(wt, f["path"]), lock_root)
             imp = normalize_pkg_dir(rel_to_lock)
+            if is_workspace_dep(wt, f["path"], pkg):
+                rows.append(
+                    {
+                        "project": project_name,
+                        "rule": f["rule"],
+                        "path": f["path"],
+                        "package_name": pkg,
+                        "resolved_version": "workspace",
+                        "lock_kind": lock_kind,
+                        "install_mode": install_mode,
+                        "direct_exclusive": 0,
+                        "exclusive_packages_count": 0,
+                        "exclusive_disk_bytes": 0 if lock_installed else "",
+                        "exclusive_pkg_ids": "",
+                        "_excl_pairs": [],
+                    }
+                )
+                continue
             pid = (importers.get(imp) or {}).get(pkg)
             if pid and "@" in pid[1:]:
                 ver = pid.rsplit("@", 1)[1]
@@ -1147,7 +1274,7 @@ def measure_q3_deps(wt, project_name, install_mode, q3_findings, skip_osv=False)
             all_osv_pairs.extend(excl_pairs)
 
             disk_bytes = ""
-            if install_mode == "installed":
+            if lock_installed:
                 disk_bytes = sum(measure_pid_disk(eid) or 0 for eid in excl_ids)
 
             rows.append(
@@ -1366,7 +1493,7 @@ def measure_project(
 def write_csv(path, fieldnames, rows):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=fieldnames)
+        w = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
         w.writeheader()
         for r in rows:
             w.writerow(r)
