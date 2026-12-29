@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "03-dead-code-lifecycle-replication",
+  "title": "Independent replication of dead-code lifecycle, 180-day resurrection rate, and dependency hygiene",
+  "status": "preregistered",
+  "design": "deterministic",
+  "role": "confirmatory",
+  "preregistered_on": "2026-12-29",
+  "completed_on": null,
+  "published_on": null,
+  "preregistration_commit": null,
+  "results_commit": null,
+  "timestamp_authority": "github_release_and_swh",
+  "fallow_version": "4.0.1",
+  "fallow_commit": "e36b983adf074a1382fb1041fa1a40068986a69d",
+  "agent_generation": "none (deterministic zero-LLM study)",
+  "corpora": [
+    "dokploy",
+    "formbricks",
+    "linkwarden",
+    "karakeep",
+    "postiz-app",
+    "kaneo",
+    "openpanel",
+    "sim"
+  ],
+  "frozen_files": {}
+}

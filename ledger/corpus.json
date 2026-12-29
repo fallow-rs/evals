@@ -122,6 +122,78 @@
         "02-dead-code-lifecycle"
       ],
       "notes": "Pinned precision corpus Vue and Node app."
+    },
+    "dokploy": {
+      "kind": "repository",
+      "source": "https://github.com/Dokploy/dokploy",
+      "commit": "f6c718a79351d85b0060f345374e6a3cecea787b",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Held-out Next.js and Node TypeScript monorepo (pnpm); disjoint from fallow precision corpus."
+    },
+    "formbricks": {
+      "kind": "repository",
+      "source": "https://github.com/formbricks/formbricks",
+      "commit": "55dc188a11c220ae7c99dbba8da8f89db674bbe8",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Held-out Next.js TypeScript monorepo (pnpm); disjoint from fallow precision corpus."
+    },
+    "linkwarden": {
+      "kind": "repository",
+      "source": "https://github.com/linkwarden/linkwarden",
+      "commit": "3bfe4e55aeacdfdc07f1c1a39ec441d7f86c6493",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Held-out Next.js and TypeScript monorepo (Yarn Berry); disjoint from fallow precision corpus."
+    },
+    "karakeep": {
+      "kind": "repository",
+      "source": "https://github.com/karakeep-app/karakeep",
+      "commit": "1ebfb1dc7dd39a05686309a36d3850162000c5b6",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Held-out Next.js, Node, and React Native TypeScript monorepo (pnpm); disjoint from fallow precision corpus."
+    },
+    "postiz-app": {
+      "kind": "repository",
+      "source": "https://github.com/gitroomhq/postiz-app",
+      "commit": "06fb2b78ab93970614b8538e51b6df92b0e62830",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Held-out Next.js and NestJS TypeScript monorepo (pnpm); disjoint from fallow precision corpus."
+    },
+    "kaneo": {
+      "kind": "repository",
+      "source": "https://github.com/usekaneo/kaneo",
+      "commit": "16b18d3d2c17da9b8ca71f3229b594dbe0e4e5e4",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Held-out React and Hono TypeScript monorepo (pnpm); disjoint from fallow precision corpus."
+    },
+    "openpanel": {
+      "kind": "repository",
+      "source": "https://github.com/Openpanel-dev/openpanel",
+      "commit": "a8ac25a95beb2a8deab1e5c083ab0a081329d8df",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Held-out Next.js and Node TypeScript monorepo (Bun); disjoint from fallow precision corpus."
+    },
+    "sim": {
+      "kind": "repository",
+      "source": "https://github.com/simstudioai/sim",
+      "commit": "856f949a34188e5dbad4f056e957957859ade084",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Held-out Next.js and TypeScript monorepo (Bun); disjoint from fallow precision corpus."
     }
   }
 }
