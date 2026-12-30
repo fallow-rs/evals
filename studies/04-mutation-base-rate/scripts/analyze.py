@@ -388,23 +388,59 @@ def classify_verdict(stats, p_holm):
     return "inconclusive"
 
 
+def classify_line_statuses(statuses):
+    if not statuses:
+        return "undecided"
+    if any(s in ("survived", "no_coverage") for s in statuses):
+        return "flagged"
+    if all(s in ("killed", "timeout") for s in statuses):
+        return "killed"
+    return "undecided"
+
+
 def validate_consistency(commit_rows, file_rows, mutant_rows):
     """Cross-check data/commits.csv, data/files.csv, and data/mutants.csv invariants."""
     files_by_commit = defaultdict(list)
     for fr in file_rows:
         files_by_commit[(fr["project"], fr["sha"])].append(fr)
 
+    eligible_commits = [cr for cr in commit_rows if cr["status"] == "eligible"]
+    if eligible_commits and not mutant_rows:
+        raise ValueError("mutants.csv is empty while eligible commits are present")
+
     muts_by_file_arm = defaultdict(list)
+    seen_mutant_ids = set()
+    lines_by_file_arm = defaultdict(set)
     for mr in mutant_rows:
+        if mr["status"] == "pending":
+            raise ValueError(f"pending mutant found in eligible dataset: {mr}")
+        if mr["arm"] not in ("fixed", "control"):
+            raise ValueError(f"invalid arm {mr['arm']!r} in mutants.csv")
+        mid_key = (mr["project"], mr["sha"], mr["mutant_id"])
+        if mid_key in seen_mutant_ids:
+            raise ValueError(f"duplicate mutant_id within commit: {mid_key}")
+        seen_mutant_ids.add(mid_key)
+        fl_key = (mr["project"], mr["sha"], mr["file"])
+        lines_by_file_arm[(fl_key, mr["arm"])].add(int(mr["line"]))
         muts_by_file_arm[(mr["project"], mr["sha"], mr["file"], mr["arm"])].append(mr)
 
-    for cr in commit_rows:
-        if cr["status"] != "eligible":
-            continue
+    for (fl_key, arm), line_set in list(lines_by_file_arm.items()):
+        if arm == "fixed":
+            overlap = line_set & lines_by_file_arm.get((fl_key, "control"), set())
+            if overlap:
+                raise ValueError(f"overlapping fixed/control lines for {fl_key}: {sorted(overlap)[:5]}")
+
+    expected_file_keys = set()
+    for cr in eligible_commits:
         key = (cr["project"], cr["sha"])
         frows = files_by_commit.get(key, [])
         if len(frows) != int(cr["paired_files"]):
             raise ValueError(f"paired_files mismatch for {key}: {len(frows)} vs {cr['paired_files']}")
+        exp_h2 = int(all(int(r["ctrl_decided_lines"]) >= int(r["fixed_decided_lines"]) for r in frows))
+        if exp_h2 != int(cr["h2_eligible"]):
+            raise ValueError(f"h2_eligible mismatch for {key}: {exp_h2} vs {cr['h2_eligible']}")
+        for fr in frows:
+            expected_file_keys.add((fr["project"], fr["sha"], fr["file"]))
         for col in (
             "fixed_decided_lines",
             "fixed_flagged_lines",
@@ -412,24 +448,117 @@ def validate_consistency(commit_rows, file_rows, mutant_rows):
             "ctrl_flagged_lines",
             "fixed_decided_mutants",
             "fixed_flagged_mutants",
+            "fixed_survived_mutants",
+            "fixed_no_coverage_mutants",
+            "fixed_killed_mutants",
             "ctrl_decided_mutants",
             "ctrl_flagged_mutants",
+            "ctrl_survived_mutants",
+            "ctrl_no_coverage_mutants",
+            "ctrl_killed_mutants",
         ):
             s = sum(int(r[col]) for r in frows)
             if s != int(cr[col]):
                 raise ValueError(f"{col} sum mismatch for {key}: {s} vs {cr[col]}")
 
-    if mutant_rows:
-        for fr in file_rows:
-            for arm, prefix in (("fixed", "fixed"), ("control", "ctrl")):
-                ms = muts_by_file_arm.get((fr["project"], fr["sha"], fr["file"], arm), [])
-                dec = sum(1 for m in ms if m["status"] in ("survived", "no_coverage", "killed", "timeout"))
-                flg = sum(1 for m in ms if m["status"] in ("survived", "no_coverage"))
-                if dec != int(fr[f"{prefix}_decided_mutants"]) or flg != int(fr[f"{prefix}_flagged_mutants"]):
-                    raise ValueError(
-                        f"mutants.csv mismatch for {(fr['project'], fr['sha'], fr['file'], arm)}: "
-                        f"dec={dec} vs {fr[f'{prefix}_decided_mutants']}, flg={flg} vs {fr[f'{prefix}_flagged_mutants']}"
-                    )
+    for fr in file_rows:
+        fl_key = (fr["project"], fr["sha"], fr["file"])
+        if fl_key not in expected_file_keys:
+            raise ValueError(f"file row does not belong to an eligible commit: {fl_key}")
+        for arm, prefix in (("fixed", "fixed"), ("control", "ctrl")):
+            ms = muts_by_file_arm.get((fr["project"], fr["sha"], fr["file"], arm), [])
+            surv = sum(1 for m in ms if m["status"] == "survived")
+            nocov = sum(1 for m in ms if m["status"] == "no_coverage")
+            kill = sum(1 for m in ms if m["status"] in ("killed", "timeout"))
+            dec = surv + nocov + kill
+            flg = surv + nocov
+            by_line = defaultdict(list)
+            for m in ms:
+                by_line[int(m["line"])].append(m["status"])
+            dec_lines = 0
+            flg_lines = 0
+            for statuses in by_line.values():
+                lv = classify_line_statuses(statuses)
+                if lv in ("flagged", "killed"):
+                    dec_lines += 1
+                    if lv == "flagged":
+                        flg_lines += 1
+            checks = (
+                (dec, int(fr[f"{prefix}_decided_mutants"]), "decided_mutants"),
+                (flg, int(fr[f"{prefix}_flagged_mutants"]), "flagged_mutants"),
+                (surv, int(fr[f"{prefix}_survived_mutants"]), "survived_mutants"),
+                (nocov, int(fr[f"{prefix}_no_coverage_mutants"]), "no_coverage_mutants"),
+                (kill, int(fr[f"{prefix}_killed_mutants"]), "killed_mutants"),
+                (dec_lines, int(fr[f"{prefix}_decided_lines"]), "decided_lines"),
+                (flg_lines, int(fr[f"{prefix}_flagged_lines"]), "flagged_lines"),
+            )
+            for got, exp, label in checks:
+                if got != exp:
+                    raise ValueError(f"mutants.csv {label} mismatch for {(fl_key, arm)}: got {got} vs {exp}")
+
+
+def compute_historical_v355_comparison(commit_rows, ref_rows):
+    if not ref_rows:
+        return None
+    ref_map = {(r["project"], r["sha"]): r for r in ref_rows}
+    c04_map = {(r["project"], r["sha"]): r for r in commit_rows}
+
+    ret_hit = ret_miss = exc_hit = exc_miss = 0
+    agreements = 0
+    transitions = Counter()
+    for key, rr in sorted(ref_map.items()):
+        if rr["v355_status"] != "measured" or rr["v355_a_verdict"] not in ("hit", "miss"):
+            continue
+        hist_v = rr["v355_a_verdict"]
+        c04 = c04_map.get(key)
+        if c04 and c04["status"] == "eligible":
+            if hist_v == "hit":
+                ret_hit += 1
+            else:
+                ret_miss += 1
+            v04 = "hit" if int(c04["fixed_flagged_lines"]) >= 1 else "miss"
+            transitions[f"{hist_v}->{v04}"] += 1
+            if v04 == hist_v:
+                agreements += 1
+        else:
+            if hist_v == "hit":
+                exc_hit += 1
+            else:
+                exc_miss += 1
+
+    newly_eligible = []
+    for key, c04 in sorted(c04_map.items()):
+        if c04["status"] != "eligible":
+            continue
+        rr = ref_map.get(key)
+        if not rr or rr["v355_status"] != "measured" or rr["v355_a_verdict"] not in ("hit", "miss"):
+            newly_eligible.append(
+                {
+                    "project": key[0],
+                    "sha": key[1],
+                    "v355_status": rr["v355_status"] if rr else "",
+                    "v355_a_verdict": rr["v355_a_verdict"] if rr else "",
+                    "v410_fact_c": c04["fact_c"],
+                }
+            )
+
+    ret_total = ret_hit + ret_miss
+    exc_total = exc_hit + exc_miss
+    return {
+        "v355_decided_total": ret_total + exc_total,
+        "retained_in_study04": ret_total,
+        "retained_v355_hits": ret_hit,
+        "retained_v355_misses": ret_miss,
+        "retained_v355_hit_rate": (ret_hit / ret_total) if ret_total else None,
+        "excluded_in_study04": exc_total,
+        "excluded_v355_hits": exc_hit,
+        "excluded_v355_misses": exc_miss,
+        "excluded_v355_hit_rate": (exc_hit / exc_total) if exc_total else None,
+        "jointly_decided_agreements": agreements,
+        "jointly_decided_agreement_rate": (agreements / ret_total) if ret_total else None,
+        "verdict_transitions": dict(sorted(transitions.items())),
+        "newly_eligible_in_study04": newly_eligible,
+    }
 
 
 def fmt_pct(val):
@@ -492,6 +621,9 @@ def render_markdown(summary):
         ("Covered-only survivor rate (`survived / (survived+killed)`)", diag["covered_survivor_diff"]),
         ("Uncovered rate (`no_coverage / decided`)", diag["uncovered_rate_diff"]),
         ("H2 with-replacement sensitivity (all H1 commits)", diag["h2_with_replacement"]),
+        ("Strict `complete`-only H1 (excluding `partial:runtime-error`)", diag["strict_complete_only"]["H1_line_survivor_diff"]),
+        ("Strict `complete`-only H2 (excluding `partial:runtime-error`)", diag["strict_complete_only"]["H2_commit_hit_diff"]),
+        ("Strict `complete`-only H3 (excluding `partial:runtime-error`)", diag["strict_complete_only"]["H3_mutant_survivor_diff"]),
     ):
         ci_str = f"{fmt_pp(obj['diff_ci_low'])} to {fmt_pp(obj['diff_ci_high'])}"
         lines.append(
@@ -501,10 +633,21 @@ def render_markdown(summary):
         )
     md = diag["mutant_density"]
     lines.append(
-        f"- **Mutant density (decided mutants / decided line)**: "
+        f"- **Mutant density (all decided mutants / decided line)**: "
         f"fixed mean {md['fixed_mean']:.2f} vs control mean {md['control_mean']:.2f} "
-        f"(paired diff {md['diff']:+.2f})"
+        f"(paired diff {md['diff']:+.2f}; restricted to decided lines only: "
+        f"{md['fixed_mean_decided_lines_only']:.2f} vs {md['control_mean_decided_lines_only']:.2f})"
     )
+    hist = diag.get("historical_v355_comparison")
+    if hist:
+        lines.append(
+            f"- **Historical `v3.55.0` comparison**: {hist['jointly_decided_agreements']}/{hist['retained_in_study04']} "
+            f"({fmt_pct(hist['jointly_decided_agreement_rate'])}) Fact (a) agreement; "
+            f"selective attrition: {fmt_pct(hist['retained_v355_hit_rate'])} historical hit rate on retained "
+            f"({hist['retained_v355_hits']}/{hist['retained_in_study04']}) vs "
+            f"{fmt_pct(hist['excluded_v355_hit_rate'])} on excluded "
+            f"({hist['excluded_v355_hits']}/{hist['excluded_in_study04']})"
+        )
     lines.append("")
     return "\n".join(lines)
 
@@ -519,11 +662,13 @@ def main():
     commits_path = os.path.join(args.data_dir, "commits.csv")
     files_path = os.path.join(args.data_dir, "files.csv")
     mutants_path = os.path.join(args.data_dir, "mutants.csv")
+    ref_path = os.path.join(args.data_dir, "mutation_signal_v355_ref.csv")
 
     project_rows = read_csv(projects_path) if os.path.isfile(projects_path) else []
     commit_rows = read_csv(commits_path)
     file_rows = read_csv(files_path)
     mutant_rows = read_csv(mutants_path) if os.path.isfile(mutants_path) else []
+    ref_rows = read_csv(ref_path) if os.path.isfile(ref_path) else []
 
     validate_consistency(commit_rows, file_rows, mutant_rows)
     records = compute_commit_metrics(commit_rows, file_rows)
@@ -554,6 +699,12 @@ def main():
 
     # Diagnostics
     f2p = [r for r in records if r["fact_c"] == "fail-to-pass"]
+    strict_keys = {
+        (c["project"], c["sha"])
+        for c in commit_rows
+        if c["status"] == "eligible" and c["completion_status"] == "complete"
+    }
+    strict_complete = [r for r in records if (r["project"], r["sha"]) in strict_keys]
     by_runner = {}
     for runner in sorted({r["runner"] for r in records}):
         sub = [r for r in records if r["runner"] == runner]
@@ -567,8 +718,32 @@ def main():
         fix_dens = sum(r["fixed_mut_per_line"] for r in records) / len(records)
         ctrl_dens = sum(r["ctrl_mut_per_line"] for r in records) / len(records)
         dens_diff = fix_dens - ctrl_dens
+        # Decided-lines-only numerator from mutants.csv (excludes decided mutants sitting on undecided lines)
+        muts_by_commit_line = defaultdict(list)
+        for m in mutant_rows:
+            muts_by_commit_line[(m["project"], m["sha"], m["file"], int(m["line"]), m["arm"])].append(
+                m["status"]
+            )
+        fix_dec_only = defaultdict(int)
+        ctrl_dec_only = defaultdict(int)
+        for (proj, sha, _file, _line, arm), sts in muts_by_commit_line.items():
+            lv = classify_line_statuses(sts)
+            if lv in ("flagged", "killed"):
+                n_dec = sum(1 for s in sts if s in ("survived", "no_coverage", "killed", "timeout"))
+                if arm == "fixed":
+                    fix_dec_only[(proj, sha)] += n_dec
+                else:
+                    ctrl_dec_only[(proj, sha)] += n_dec
+        fix_dens_dec_only = (
+            sum(fix_dec_only[(r["project"], r["sha"])] / r["fixed_decided_lines"] for r in records)
+            / len(records)
+        )
+        ctrl_dens_dec_only = (
+            sum(ctrl_dec_only[(r["project"], r["sha"])] / r["ctrl_decided_lines"] for r in records)
+            / len(records)
+        )
     else:
-        fix_dens = ctrl_dens = dens_diff = 0.0
+        fix_dens = ctrl_dens = dens_diff = fix_dens_dec_only = ctrl_dens_dec_only = 0.0
 
     # Operator breakdown on decided mutants
     op_counts = defaultdict(lambda: {"fixed_dec": 0, "fixed_flg": 0, "ctrl_dec": 0, "ctrl_flg": 0})
@@ -625,6 +800,8 @@ def main():
             "bootstrap_b": BOOTSTRAP_B,
             "perm_b": PERM_B,
             "seed": SEED,
+            "bootstrap_seed": SEED,
+            "perm_seed": SEED + 1,
             "equivalence_bound": EQUIV_BOUND,
             "alpha": ALPHA,
         },
@@ -650,6 +827,17 @@ def main():
                 "H2_commit_hit_diff": paired_cluster_inference(f2p, "y_fix", "y_ctrl", "delta_hit", seed=SEED),
                 "H3_mutant_survivor_diff": paired_cluster_inference(f2p, "q_fix", "q_ctrl", "delta_mut", seed=SEED),
             },
+            "strict_complete_only": {
+                "H1_line_survivor_diff": paired_cluster_inference(
+                    strict_complete, "p_fix", "p_ctrl", "delta_line", seed=SEED
+                ),
+                "H2_commit_hit_diff": paired_cluster_inference(
+                    strict_complete, "y_fix", "y_ctrl", "delta_hit", seed=SEED
+                ),
+                "H3_mutant_survivor_diff": paired_cluster_inference(
+                    strict_complete, "q_fix", "q_ctrl", "delta_mut", seed=SEED
+                ),
+            },
             "covered_survivor_diff": paired_cluster_inference(
                 records, "cov_fix_rate", "cov_ctrl_rate", "delta_cov", seed=SEED
             ),
@@ -664,7 +852,11 @@ def main():
                 "fixed_mean": fix_dens,
                 "control_mean": ctrl_dens,
                 "diff": dens_diff,
+                "fixed_mean_decided_lines_only": fix_dens_dec_only,
+                "control_mean_decided_lines_only": ctrl_dens_dec_only,
+                "diff_decided_lines_only": fix_dens_dec_only - ctrl_dens_dec_only,
             },
+            "historical_v355_comparison": compute_historical_v355_comparison(commit_rows, ref_rows),
             "operators": operator_summary,
         },
         "per_project": per_project,
