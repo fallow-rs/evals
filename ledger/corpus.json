@@ -210,6 +210,15 @@
         "03-dead-code-lifecycle-replication"
       ],
       "notes": "Held-out Next.js and TypeScript monorepo (Bun); disjoint from fallow precision corpus."
+    },
+    "tanstack-oracles-fix-commits-2026-12-09": {
+      "kind": "task_set",
+      "source": "https://github.com/TanStack/oracles",
+      "commit": "b4f7db038f0fd2d20aefe817ed3318c6184d74ec",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Fix commits with tests selected from TanStack/oracles manifests (packages/bug-search/bench) through 2026-12-09T00:00:00Z (max 5 per project). Fixed-line Fact (a) was previously measured in fallow benchmarks/mutation-signal.json (v3.55.0); no control base rate or prompt was tuned on these commits."
     }
   }
 }
