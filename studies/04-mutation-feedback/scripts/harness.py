@@ -180,9 +180,10 @@ def test_command(box, package):
 def run_vitest(box, where, *, files=None, seconds=SUITE_SECONDS):
     """Run the suite, or only the given files, and return the report.
 
-    A path filter of Vitest matches prefixes. The container is disposable, so the
-    test files with a longer name are removed before the run.
+    The reporter limits the run to exactly these files.
     """
+    if files is not None and not files:
+        raise ValueError("no test file to run")
     cwd, command, scope = where
     report = f"/tmp/{uuid.uuid4().hex}.json"
     reporter = box.add_tool("vitest-reporter.mjs")
@@ -195,14 +196,11 @@ def run_vitest(box, where, *, files=None, seconds=SUITE_SECONDS):
     box.must(f"mkdir -p {home}/node_modules/.study")
     box.write({"vitest-runner.mjs": (STUDY / "container" / "vitest-runner.mjs").read_bytes()},
               root=f"{home}/node_modules/.study")
-    if files is not None:
-        longer = box.must("for f in " + " ".join(map(shlex.quote, files)) + '; do ls -d "$f"?* 2>/dev/null; done; true')
-        extra = [path for path in longer.splitlines() if is_test(path) and path not in files]
-        box.write(dict.fromkeys(extra))
     targets = [f"{WORK}/{path}" for path in files] if files is not None else [scope] if scope else []
     code, out, err = box.exec(
         f"{command} --coverage.enabled=false --reporter={reporter} " + " ".join(map(shlex.quote, targets)),
-        cwd=cwd, env={"STUDY_REPORT": report, "STUDY_RUNNER": runner}, seconds=seconds)
+        cwd=cwd, env={"STUDY_REPORT": report, "STUDY_RUNNER": runner,
+                      "STUDY_FILES": json.dumps(targets) if files is not None else ""}, seconds=seconds)
     exists, text, _ = box.exec(f"cat {report}")
     if exists:
         return {"code": code, "reason": "no report", "files": [], "cases": [], "unhandled_errors": [],

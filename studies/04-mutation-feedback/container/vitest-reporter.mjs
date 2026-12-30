@@ -4,14 +4,23 @@ import { writeFileSync } from "node:fs";
 import { relative } from "node:path";
 
 // The variables are gone before a worker starts, so a test cannot read them.
-const { STUDY_REPORT: reportPath, STUDY_RUNNER: runnerPath } = process.env;
+const { STUDY_REPORT: reportPath, STUDY_RUNNER: runnerPath, STUDY_FILES: fileList } = process.env;
 delete process.env.STUDY_REPORT;
 delete process.env.STUDY_RUNNER;
+delete process.env.STUDY_FILES;
+
+/** A path filter of Vitest also matches longer names. Keep only the exact files. */
+function selectFiles(project, files) {
+  const glob = project.globTestFiles.bind(project);
+  project.globTestFiles = async (filters) =>
+    Object.fromEntries(Object.entries(await glob(filters)).map(([kind, found]) => [kind, found.filter((f) => files.has(f))]));
+}
 
 const describeError = ({ name, message }) => ({ name, message: String(message ?? "").slice(0, 2000) });
 
 export default class StudyReporter {
   onInit(vitest) {
+    if (fileList) for (const project of vitest.projects) selectFiles(project, new Set(JSON.parse(fileList)));
     for (const { config, name } of vitest.projects) {
       if (config.runner) throw new Error(`project ${name} has its own test runner`);
       config.runner = runnerPath;

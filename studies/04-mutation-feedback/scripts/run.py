@@ -237,33 +237,52 @@ def store(args, collected, task):
 
 
 def mutate(task, files):
-    """Run fallow mutation on the task tree with the test files of a submission."""
+    """Run fallow mutation on the task tree with the test files of a submission.
+
+    Each fault gives a `failed` record, so that it cannot cause a second round of
+    the agent.
+    """
+    started = time.monotonic()
+    record = {"exit_code": None, "cpu_seconds": None}
+    try:
+        with mutation_slot:
+            started = time.monotonic()
+            record.update(run_mutation(task, files, record))
+    except (RuntimeError, ValueError, KeyError, TypeError, AttributeError) as error:
+        record.update(completion="failed", error=repr(error)[-800:], tasks=[], report=None)
+    return {"seconds": round(time.monotonic() - started, 1), **record}
+
+
+def run_mutation(task, files, record):
     resources = CONFIG["resources"]["mutation_container"]
     report = "/tmp/report.json"
     targets = " ".join(map(shlex.quote, task["sources"]))
-    with mutation_slot, harness.container(task["fixed_image"], cpus=resources["cpus"], memory_gb=resources["memory_gb"],
-                                          options=("-v", f"{FALLOW_VOLUME}:/opt/fallow:ro")) as box:
+    with harness.container(task["fixed_image"], cpus=resources["cpus"], memory_gb=resources["memory_gb"],
+                           options=("-v", f"{FALLOW_VOLUME}:/opt/fallow:ro")) as box:
         box.write(files)
         started = time.monotonic()
-        code, out, err = box.exec(
+        record["exit_code"], out, err = box.exec(
             f"{FALLOW} mutation {targets} --allow-dirty --format json --quiet --no-cache"
             f" --max-mutants {MUTATION['max_mutants']} --time-budget {MUTATION['time_budget']}"
             f" --concurrency {MUTATION['concurrency']} -o {report}", seconds=1800)
-        seconds = round(time.monotonic() - started, 1)
+        record["seconds"] = round(time.monotonic() - started, 1)
         cpu = re.search(r"usage_usec (\d+)", box.exec("cat /sys/fs/cgroup/cpu.stat")[1])
-        record = {"exit_code": code, "seconds": seconds, "cpu_seconds": round(int(cpu[1]) / 1e6, 1) if cpu else None}
+        record["cpu_seconds"] = round(int(cpu[1]) / 1e6, 1) if cpu else None
         missing, text, _ = box.exec(f"cat {report}")
         if missing:
-            return {**record, "completion": "failed", "error": (err or out)[-800:], "tasks": [], "report": None}
-        try:
-            data = json.loads(text)
-            completion = data["completion"]["status"]
-            listing = json.loads(box.must(f"{FALLOW} mutation tasks --report {report} --format json --quiet"))["tasks"]
-        except (ValueError, KeyError, RuntimeError) as error:
-            return {**record, "completion": "failed", "error": repr(error)[-800:], "tasks": [], "report": None}
+            raise RuntimeError((err or out)[-700:])
+        data = json.loads(text)
+        listing = json.loads(box.must(f"{FALLOW} mutation tasks --report {report} --format json --quiet"))["tasks"]
         # A stale entry has no source lines.
         tasks = [t for t in listing if t.get("original_lines") is not None and t.get("mutated_lines") is not None]
-        return {**record, "completion": completion, "error": None, "tasks": tasks, "report": data}
+        return {"completion": data["completion"]["status"], "error": None, "tasks": tasks, "report": data}
+
+
+def write_json(path, data):
+    """Write a record in one step, so that a stop cannot leave a part of it."""
+    partial = path.with_name(path.name + ".partial")
+    partial.write_text(json.dumps(data, indent=2) + "\n")
+    partial.replace(path)
 
 
 def format_mutants(tasks):
@@ -320,7 +339,7 @@ def final_mutations(args, task, folder, pair):
         if not target.exists():
             root = args.out / "submissions" / pair[arm]["run_id"] / "files"
             files = {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
-            target.write_text(json.dumps(mutate(task, files)))
+            write_json(target, mutate(task, files))
 
 
 def run_pair(args, task, replicate):
@@ -340,9 +359,7 @@ def run_pair(args, task, replicate):
 
     def finish(status):
         pair["status"] = status
-        partial = folder / "pair.json.partial"
-        partial.write_text(json.dumps(pair, indent=2) + "\n")
-        partial.replace(folder / "pair.json")
+        write_json(folder / "pair.json", pair)
         final_mutations(args, task, folder, pair)
         return status
 
@@ -360,7 +377,7 @@ def run_pair(args, task, replicate):
         pair["round_1"].update(dropped=first["dropped"], snapshot=first["image"])
 
         mutation = mutate(task, first["files"])
-        (folder / "mutation.json").write_text(json.dumps(mutation))
+        write_json(folder / "mutation.json", mutation)
         pair["mutation"] = {k: mutation[k] for k in ("exit_code", "seconds", "cpu_seconds", "completion", "error")}
         pair["mutation"]["listed"] = min(len(mutation["tasks"]), MUTATION["max_listed_mutants"])
         pair["fallback"] = not mutation["tasks"]
@@ -396,7 +413,7 @@ def main():
     if not args.stub and not any(os.environ.get(name) for name in CREDENTIALS):
         parser.error(f"set {' or '.join(CREDENTIALS)}")
     tasks = [t for t in read_tasks(args.tasks, pilot=args.pilot) if not args.task or t["task"] in args.task]
-    for name in ("patches", "transcripts"):
+    for name in ("pairs", "patches", "submissions", "transcripts"):
         (args.out / name).mkdir(parents=True, exist_ok=True)
     versions = prepare_infrastructure(args.stub)
     with (args.out / "versions.jsonl").open("a") as stream:

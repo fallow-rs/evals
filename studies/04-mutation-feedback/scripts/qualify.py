@@ -129,6 +129,8 @@ def check_suites(change, image):
         reason = harness.failure(repeat(f"{image}:{tree}", where)[-1])
         if reason:
             raise Rejected(4, f"{tree} tree: {reason}")
+    if not change["tests"]:
+        raise Rejected(5, "the fix only removes test files")
     fixed = repeat(f"{image}:fixed", where, files=change["tests"], overlay=change["regression"])
     buggy = repeat(f"{image}:buggy", where, files=change["tests"], overlay=change["regression"])
     regressions = harness.detections(fixed, buggy)

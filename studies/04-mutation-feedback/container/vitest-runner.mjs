@@ -6,21 +6,14 @@ import * as vitest from "vitest";
 const Base = vitest.TestRunner ?? (await import("vitest/runners")).VitestTestRunner;
 const getTestFn = Base.getTestFn ?? (await import("vitest/suite")).getFn;
 
-// A fake timer of a test cannot replace this reference.
-const now = performance.now.bind(performance);
-
 /**
- * True when a hook or the config already asks for a number of assertions.
- * `_local` tells which `expect` Vitest checks. A read of `context.expect`
- * without it makes Vitest check the wrong one.
+ * The state of the `expect` that Vitest checks after the body. A read of
+ * `context.expect` without `_local` makes Vitest check the wrong one.
  */
-const expectsAssertions = (test) => {
-  const state = (test.context._local ? test.context.expect : vitest.expect).getState();
-  return state.isExpectingAssertions || (state.expectedAssertionsNumber ?? null) !== null;
-};
+const expectState = (test) => (test.context._local ? test.context.expect : vitest.expect).getState();
 
 export default class StudyRunner extends Base {
-  #outsideCount = new WeakSet();
+  #requirements = new WeakMap();
 
   async onBeforeRunTask(test) {
     test.retry = 0;
@@ -29,28 +22,37 @@ export default class StudyRunner extends Base {
   }
 
   async runTask(test) {
-    const started = now();
     const earlierErrors = test.result?.errors?.length ?? 0;
-    if (expectsAssertions(test)) this.#outsideCount.add(test);
+    const before = { ...expectState(test) };
     test.meta.studyBody = "running";
     try {
       await getTestFn(test)();
       // A soft assertion adds an error without a throw.
       test.meta.studyBody = (test.result?.errors?.length ?? 0) > earlierErrors ? "failed" : "passed";
     } catch (error) {
-      const expired = test.timeout > 0 && now() - started >= test.timeout;
-      const isTimeout = expired && String(error?.message).startsWith("Test timed out in ");
+      // The elapsed time is not reliable, because a timer can fire early.
+      const isTimeout = String(error?.message).startsWith(`Test timed out in ${test.timeout}ms`);
       test.meta.studyBody = isTimeout ? "timeout" : "failed";
       throw error;
     }
+    // `expect.assertions` and `expect.hasAssertions` make a new value for each call.
+    const after = expectState(test);
+    this.#requirements.set(test, {
+      count: after.expectedAssertionsNumberErrorGen !== before.expectedAssertionsNumberErrorGen,
+      any: after.isExpectingAssertionsError !== before.isExpectingAssertionsError,
+    });
   }
 
-  // Vitest checks `expect.assertions` and `expect.hasAssertions` here.
+  // Vitest checks the number of assertions here. Only a number that the body
+  // asks for is a failure of the body.
   async onAfterTryTask(test, options) {
     try {
       await super.onAfterTryTask?.(test, options);
     } catch (error) {
-      if (!this.#outsideCount.has(test)) test.meta.studyBody = "failed";
+      const fromBody = this.#requirements.get(test);
+      const { assertionCalls, expectedAssertionsNumber: expected } = expectState(test);
+      const isCount = (expected ?? null) !== null && assertionCalls !== expected;
+      if (isCount ? fromBody?.count : fromBody?.any) test.meta.studyBody = "failed";
       throw error;
     }
   }

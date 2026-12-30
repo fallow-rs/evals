@@ -26,7 +26,7 @@ def read_rows(folder, repository):
     return [json.loads(line) for line in path.read_text().splitlines()]
 
 
-def select(folder, primary, reserve):
+def select(folder, primary, reserve, candidates):
     """Return the used repositories with their tasks, and the counts of all."""
     waiting, used, counts = list(reserve), {}, {}
     for name in primary:
@@ -35,6 +35,8 @@ def select(folder, primary, reserve):
             if rows is None:
                 raise SystemExit(f"{name} has no qualification result")
             tasks = [row for row in rows if row["qualified"]][: DESIGN["tasks_per_repository"]]
+            if len(tasks) < DESIGN["tasks_per_repository"] and len({row["fix"] for row in rows}) != candidates[name]:
+                raise SystemExit(f"the qualification of {name} is not complete")
             counts[name] = {"candidates_visited": len(rows), "tasks": len(tasks)}
             if len(tasks) >= DESIGN["min_tasks_per_repository"]:
                 used[name] = tasks
@@ -49,7 +51,8 @@ def build(qualification, pilot):
         tasks, counts, status = [row for row in rows if row["qualified"]], {}, "pilot"
     else:
         data = json.loads((harness.STUDY / "data" / "corpus_selection.json").read_text())
-        used, counts = select(qualification, data["primary"], data["reserve"])
+        candidates = {repo["name"]: repo["candidates"] for repo in data["repositories"]}
+        used, counts = select(qualification, data["primary"], data["reserve"], candidates)
         tasks = [task for rows in used.values() for task in rows]
         enough = len(tasks) >= DESIGN["min_tasks"] and len(used) >= DESIGN["min_repositories"]
         status = "ready" if enough else "abandoned"
