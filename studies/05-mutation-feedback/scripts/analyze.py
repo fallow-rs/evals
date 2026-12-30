@@ -162,8 +162,8 @@ def load_pairs(tasks, runs, judged):
         if pair["status"] == "complete":
             for stage, part in (("round-1", "round_1"), ("control", "control"), ("treatment", "treatment")):
                 run_id = pair[part]["run_id"]
-                submission = json.loads((runs / "submissions" / run_id / "submission.json").read_text())
-                if run_id in used or submission != {"task": task["task"]}:
+                submission = json.loads((runs / "submissions" / f"{run_id}.json").read_text())
+                if run_id in used or submission["task"] != task["task"]:
                     raise SystemExit(f"{name}: {stage} has the submission of another pair")
                 used.add(run_id)
                 if (run_id,) not in results:
@@ -184,7 +184,10 @@ def kill_counts(runs, pair, arm):
     final = folder / f"mutation-{arm}.json"
     if not final.exists():
         return None
-    report = json.loads(final.read_text())["report"] or {"mutants": []}
+    final = json.loads(final.read_text())
+    if final["completion"] == "missing":
+        return None
+    report = final["report"] or {"mutants": []}
     status = {mutant["mutant_id"]: mutant["status"] for mutant in report["mutants"]}
     states = [status.get(mutant["mutant_id"]) for mutant in json.loads((folder / "mutation.json").read_text())["tasks"]]
     return {"killed": sum(s in KILLED for s in states), "open": sum(s is not None and s not in KILLED | NOT_TESTED for s in states),
@@ -200,7 +203,7 @@ ADDED = {"lines": "", "ts_expect_error": "@ts-expect-error", "as_any": "as any",
 
 
 def added_lines(runs, row, pattern):
-    text = (runs / "patches" / f"{row['run_id']}.patch").read_text()
+    text = json.loads((runs / "submissions" / f"{row['run_id']}.json").read_text())["patch"]
     return sum(line.startswith("+") and not line.startswith("+++") and pattern in line for line in text.splitlines())
 
 
@@ -260,10 +263,18 @@ def operations(runs, pairs):
                     repeats[key] = repeats.get(key, 0) + 1
     mutations = [pair["record"]["mutation"] for pair in pairs if "mutation" in pair["record"]]
     counts = {arm: [c for pair in pairs if (c := kill_counts(runs, pair, arm))] for arm in ARMS}
-    # A stop of the harness before the record of a pair leaves such submissions.
-    recorded = {pair[part]["run_id"] for pair in pairs if pair["difference"] is not None for part in ("round_1", *ARMS)}
+    # An interruption of the harness leaves a session that no record has.
+    recorded = {attempt["session"] for pair in pairs for attempt in pair["record"].get("round_1", {}).get("attempts", [])}
+    recorded |= {attempt["session"] for pair in pairs for entry in pair["record"].get("fork_history", [])
+                 for attempts in entry.values() for attempt in attempts}
+    sessions = {row["session"] for row in read_lines(runs / "sessions.jsonl")} if (runs / "sessions.jsonl").exists() else set()
+    faults = {"round_1": [fault for m in mutations for fault in m["faults"]]}
+    for arm in ARMS:
+        finals = [runs / "pairs" / f"{pair['task']}__{pair['replicate']}" / f"mutation-{arm}.json" for pair in pairs]
+        faults[arm] = [fault for path in finals if path.exists() for fault in json.loads(path.read_text())["faults"]]
     return {
-        "unrecorded_submissions": len({path.name for path in (runs / "submissions").iterdir()} - recorded),
+        "interrupted_sessions": len(sessions - recorded), "mutation_faults": faults,
+        "missing_reasons": [pair["record"].get("reason", "no record") for pair in pairs if pair["difference"] is None],
         "scheduled_pairs": len(pairs), "missing_pairs": sum(pair["difference"] is None for pair in pairs),
         "round_outcomes": repeats, "fallback_pairs": sum(bool(pair["record"].get("fallback")) for pair in pairs),
         "mutation_seconds": sum(m["seconds"] or 0 for m in mutations), "mutation_cpu_seconds": sum(m["cpu_seconds"] or 0 for m in mutations),

@@ -2,6 +2,11 @@
 // also turns off the retries and repeats that a test sets for itself.
 import * as vitest from "vitest";
 
+const EARLY_MS = 5;
+
+// A fake timer of a test cannot replace this reference.
+const now = performance.now.bind(performance);
+
 // Vitest 4.1 and later export `TestRunner`. Earlier versions have two subpaths.
 const Base = vitest.TestRunner ?? (await import("vitest/runners")).VitestTestRunner;
 const getTestFn = Base.getTestFn ?? (await import("vitest/suite")).getFn;
@@ -22,6 +27,7 @@ export default class StudyRunner extends Base {
   }
 
   async runTask(test) {
+    const started = now();
     const earlierErrors = test.result?.errors?.length ?? 0;
     const before = { ...expectState(test) };
     test.meta.studyBody = "running";
@@ -30,8 +36,9 @@ export default class StudyRunner extends Base {
       // A soft assertion adds an error without a throw.
       test.meta.studyBody = (test.result?.errors?.length ?? 0) > earlierErrors ? "failed" : "passed";
     } catch (error) {
-      // The elapsed time is not reliable, because a timer can fire early.
-      const isTimeout = String(error?.message).startsWith(`Test timed out in ${test.timeout}ms`);
+      // A timer can fire a little early. A body can also throw this message itself.
+      const isTimeout =
+        String(error?.message).startsWith(`Test timed out in ${test.timeout}ms`) && now() - started >= test.timeout - EARLY_MS;
       test.meta.studyBody = isTimeout ? "timeout" : "failed";
       throw error;
     }
@@ -50,9 +57,10 @@ export default class StudyRunner extends Base {
       await super.onAfterTryTask?.(test, options);
     } catch (error) {
       const fromBody = this.#requirements.get(test);
-      const { assertionCalls, expectedAssertionsNumber: expected } = expectState(test);
-      const isCount = (expected ?? null) !== null && assertionCalls !== expected;
-      if (isCount ? fromBody?.count : fromBody?.any) test.meta.studyBody = "failed";
+      const { assertionCalls, expectedAssertionsNumber: expected, isExpectingAssertions } = expectState(test);
+      const missesCount = (expected ?? null) !== null && assertionCalls !== expected;
+      const missesAny = isExpectingAssertions && assertionCalls === 0;
+      if ((missesCount && fromBody?.count) || (missesAny && fromBody?.any)) test.meta.studyBody = "failed";
       throw error;
     }
   }

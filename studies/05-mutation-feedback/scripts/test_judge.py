@@ -17,6 +17,7 @@ it("throws", () => { throw new TypeError("x"); });
 it("soft", () => { expect.soft(1).toBe(2); });
 it("assertion count", () => { expect.assertions(1); });
 it("early timer", () => new Promise(() => {}), 10.99);
+it("fake timeout text with the real limit", () => { throw new Error("Test timed out in 50ms."); }, 50);
 it("fake timeout text", () => { throw new Error("Test timed out in 5ms."); });
 it("timeout", () => new Promise(() => {}), 50);
 let runs = 0;
@@ -31,6 +32,7 @@ describe("d", () => { beforeEach(() => { expect.soft(1).toBe(2); }); it("soft in
 describe("e", () => { beforeEach(() => { expect.assertions(1); }); it("count in hook", () => {}); });
 describe("f", () => { beforeEach(({ expect }) => { expect.assertions(1); }); it("local count in hook", () => {}); });
 describe("g", () => { beforeEach(() => { expect.hasAssertions(); }); it("own count", () => { expect.assertions(2); expect(1).toBe(1); }); });
+describe("h", () => { beforeEach(() => { expect.assertions(1); }); it("own any", () => { expect.hasAssertions(); }); });
 it("local count", ({ expect }) => { expect.assertions(1); });
 it("repeats", { repeats: 2 }, () => { expect(1).toBe(1); });
 it.concurrent("concurrent", async ({ expect }) => { expect(1).toBe(2); });
@@ -46,7 +48,7 @@ import { aroundEach, it } from "vitest";
 aroundEach(async (run) => { await run(); throw new Error("x"); });
 it("around", () => {});
 """
-VALID = {("assertion", 0), ("throws", 0), ("soft", 0), ("assertion count", 0), ("local count", 0), ("own count", 0), ("fake timeout text", 0),
+VALID = {("assertion", 0), ("throws", 0), ("soft", 0), ("assertion count", 0), ("local count", 0), ("own count", 0), ("own any", 0), ("fake timeout text with the real limit", 0), ("fake timeout text", 0),
          ("own retry", 0), ("concurrent", 0), ("each 2", 0), ("fixture", 0), ("missing snapshot", 0), ("same", 1)}
 PASS = {("pass", 0), ("same", 0), ("repeats", 0), ("each 1", 0), ("fails", 0)}
 CONFIG = 'export default { test: { update: true, projects: [{ extends: true, test: { name: "unit" } }] } };\n'

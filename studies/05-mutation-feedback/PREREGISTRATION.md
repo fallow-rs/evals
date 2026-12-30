@@ -307,8 +307,13 @@ An `informative null` with an interval that excludes 0 is published with the not
   left. A run without test changes scores 0.
 - **Infrastructure failure:** an API error, a rate limit, or a host failure
   repeats that round from its snapshot, up to 3 times, after 1, 10, and 60
-  minutes. A mutation run repeats in the same way. After the last repeat, the pair is
-  missing. The study reports each repeat by arm and reason.
+  minutes. A mutation run repeats in the same way, and the study reports its
+  repeats. When the mutation run after round 1 has no result after the last
+  repeat, the pair is missing. When a final mutation run has none, only the
+  secondary outcome 3 is missing for that arm.
+- **Interruption:** the harness stores each finished round at once. After an
+  interruption it repeats only the round that did not finish. It never repeats a
+  stored round. The study reports the number of interrupted sessions. The study reports each repeat by arm and reason.
 - **Stop rule:** run all tasks one time and publish the result for each verdict.
   There is no interim analysis. The judge starts after the last agent run.
 - **Pilot:** a harness test can use at most 2 repositories outside this corpus.

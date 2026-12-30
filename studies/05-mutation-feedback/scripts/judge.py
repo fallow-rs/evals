@@ -37,18 +37,17 @@ def unstable(reports):
     return sum(len(set(seen)) > 1 or len(seen) < len(reports) for seen in states.values()), len(states)
 
 
-def judge(folder, tasks, evidence):
-    task = tasks[json.loads((folder / "submission.json").read_text())["task"]]
-    files = folder / "files"
-    overlay = {str(p.relative_to(files)): p.read_bytes() for p in sorted(files.rglob("*")) if p.is_file()}
+def judge(submission, tasks, evidence):
+    task = tasks[json.loads(submission.read_text())["task"]]
+    overlay = harness.read_files(submission)
     tests = [path for path in overlay if harness.is_test(path)]
-    row = {"run_id": folder.name, "test_files": len(tests)}
+    row = {"run_id": submission.stem, "test_files": len(tests)}
     if not tests:
         return {**row, "passes_fixed": False, "detected": 0, "detected_any": 0, "unstable": 0, "cases": 0,
                 "detections": [], "problems": ["no test files"]}
     fixed = run_tree(task["fixed_image"], task, overlay, tests)
     buggy = run_tree(task["buggy_image"], task, overlay, tests)
-    (evidence / f"{folder.name}.json").write_text(json.dumps({"fixed": fixed, "buggy": buggy}))
+    (evidence / submission.name).write_text(json.dumps({"fixed": fixed, "buggy": buggy}))
     detections = harness.detections(fixed, buggy)
     failures = [harness.failure(report, tests) for report in fixed]
     flaky, cases = unstable(fixed)
@@ -69,12 +68,12 @@ def main():
     args = parser.parse_args()
     tasks = {task["task"]: task for task in read_tasks(args.tasks, pilot=args.pilot)}
     done = {json.loads(line)["run_id"] for line in args.out.read_text().splitlines()} if args.out.exists() else set()
-    folders = [f for f in sorted((args.runs / "submissions").iterdir()) if f.name not in done]
+    submissions = [f for f in sorted((args.runs / "submissions").glob("*.json")) if f.stem not in done]
     evidence = args.out.parent / "evidence"
     evidence.mkdir(exist_ok=True)
     failures = 0
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool, args.out.open("a") as stream:
-        jobs = {pool.submit(judge, folder, tasks, evidence): folder.name for folder in folders}
+        jobs = {pool.submit(judge, submission, tasks, evidence): submission.stem for submission in submissions}
         for job in concurrent.futures.as_completed(jobs):
             try:
                 stream.write(json.dumps(job.result()) + "\n")
@@ -82,7 +81,7 @@ def main():
             except Exception as error:  # report each broken submission, then continue
                 failures += 1
                 print(f"{jobs[job]} ERROR {error}", flush=True)
-    print(f"{len(folders) - failures} judged, {failures} failed")
+    print(f"{len(submissions) - failures} judged, {failures} failed")
     return 1 if failures else 0
 
 

@@ -4,6 +4,7 @@ Project code runs only in containers. A container gets no host directory and no
 credential, and it has no network, except where a script says so.
 """
 
+import base64
 import contextlib
 import io
 import json
@@ -154,6 +155,12 @@ def reset_git(box):
         " -c gc.auto=0 -c maintenance.auto=false -c commit.gpgsign=false commit -q --no-verify -m 'Initial commit'"
     )
     return box.must("git rev-parse 'HEAD^{tree}'").strip()
+
+
+def read_files(submission):
+    """The test files of a stored submission."""
+    files = json.loads(submission.read_text())["files"]
+    return {path: base64.b64decode(content) for path, content in files.items()}
 
 
 def is_source(path):
