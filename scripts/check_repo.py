@@ -369,6 +369,55 @@ def reproduce_study03(errors):
             errors.append(f"study03[strat:{rule}]: ht rate mismatch")
 
 
+def reproduce_study04(errors):
+    import math
+    import tempfile
+
+    study_dir = os.path.join(ROOT, "studies", "04-mutation-base-rate")
+    expected_path = os.path.join(study_dir, "results", "summary.json")
+    if not os.path.isfile(expected_path):
+        return
+    with open(expected_path, encoding="utf-8") as fh:
+        expected = json.load(fh)
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run(
+            [
+                sys.executable,
+                os.path.join(study_dir, "scripts", "analyze.py"),
+                "--data-dir",
+                os.path.join(study_dir, "data"),
+                "--results-dir",
+                tmp,
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        if r.returncode != 0:
+            errors.append(f"study04: analyze.py failed: {r.stderr.strip()}")
+            return
+        with open(os.path.join(tmp, "summary.json"), encoding="utf-8") as fh:
+            got = json.load(fh)
+    for hid, e_h in expected["hypotheses"].items():
+        g_h = got["hypotheses"][hid]
+        for k in ("n_commits", "n_projects", "verdict"):
+            if g_h[k] != e_h[k]:
+                errors.append(f"study04[{hid}]: {k} mismatch (got {g_h[k]}, expected {e_h[k]})")
+        for fk in ("fixed_mean", "control_mean", "diff", "diff_ci_low", "diff_ci_high", "p_twosided", "p_holm"):
+            if not math.isclose(g_h[fk], e_h[fk], rel_tol=1e-6, abs_tol=1e-8):
+                errors.append(f"study04[{hid}]: {fk} mismatch (got {g_h[fk]}, expected {e_h[fk]})")
+    for hid, e_s in expected["diagnostics"]["strict_complete_only"].items():
+        g_s = got["diagnostics"]["strict_complete_only"][hid]
+        if g_s["n_commits"] != e_s["n_commits"]:
+            errors.append(f"study04[strict:{hid}]: n_commits mismatch")
+        if not math.isclose(g_s["diff"], e_s["diff"], rel_tol=1e-6, abs_tol=1e-8):
+            errors.append(f"study04[strict:{hid}]: diff mismatch")
+    e_hist = expected["diagnostics"].get("historical_v355_comparison")
+    g_hist = got["diagnostics"].get("historical_v355_comparison")
+    if e_hist != g_hist:
+        errors.append("study04[historical_v355_comparison]: mismatch")
+
+
 def main():
     errors = []
     corpus_entries = check_corpus(errors)
@@ -380,6 +429,7 @@ def main():
         reproduce_study01(errors)
         reproduce_study02(errors)
         reproduce_study03(errors)
+        reproduce_study04(errors)
 
     if errors:
         for e in errors:

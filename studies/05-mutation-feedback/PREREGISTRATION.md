@@ -31,6 +31,11 @@ Fallow with other mutation tools. It does not measure all bugs in a file.
 - The precision ledger has no row for open mutants. Some of them are equivalent
   mutants that no test can kill. This study runs under the rule for feedback
   interventions in `GOVERNANCE.md`, which limits its consequences.
+- The result of [Study 04](../04-mutation-base-rate/RESULTS.md) was known before
+  the tag of this study, but after this design was written. On other repositories,
+  lines that a fix changed did not have more open mutants than other lines of the
+  same file (-4.7 percentage points, 95% interval -13.6 to 4.8). An open mutant
+  thus does not show where a bug is. The design did not change after that result.
 
 ## Design
 

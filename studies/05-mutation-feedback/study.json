@@ -53,7 +53,7 @@
     "h3"
   ],
   "frozen_files": {
-    "PREREGISTRATION.md": "763ddcd18dbf3cc6b729900b719a8982135e3a2f6ad4bff2ea32c55c7e4e1427",
+    "PREREGISTRATION.md": "3a77f99a339f313d2dd605690b71874178a8639d7ceb3b8560dbac99d0a8ce86",
     "container/Dockerfile": "deb38a8a487a376c3675f7c7854c37678d4a5c718c3b4a4594982b5034160971",
     "container/export-names.mjs": "3cc1c8261a585084048d789d2ab6b731aee58795ae59bd6d5e20b0bdf50a0906",
     "container/gateway.mjs": "b85e13a1acdbdd12210a9b0db0f1922b5a79c57ea50cf61bbaa1cbaf56b71a1a",

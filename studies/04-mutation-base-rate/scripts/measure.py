@@ -4,12 +4,13 @@
 See studies/04-mutation-base-rate/PREREGISTRATION.md for the frozen protocol.
 
 Usage:
-  python3 studies/04-mutation-base-rate/scripts/measure.py --work-dir /tmp/fallow-study04
-  python3 studies/04-mutation-base-rate/scripts/measure.py --work-dir /tmp/fallow-study04 --projects await-for-it,filesize
+  python3 studies/04-mutation-base-rate/scripts/measure.py
+  python3 studies/04-mutation-base-rate/scripts/measure.py --projects await-for-it,filesize
   python3 studies/04-mutation-base-rate/scripts/measure.py --synthetic-test
 """
 
 import argparse
+import concurrent.futures
 import csv
 import hashlib
 import json
@@ -88,6 +89,7 @@ ERROR_CLASS_RES = (
 FLAGGED_STATUSES = {"survived", "no_coverage"}
 KILLED_STATUSES = {"killed", "timeout"}
 ELIGIBLE_PLAN_DISPOSITIONS = {"planned", "no_coverage"}
+ALLOWED_PARTIAL_REASONS = {"runtime-error"}
 
 
 def is_test_file(path):
@@ -339,8 +341,27 @@ def resolve_bin(name):
     return shutil.which(name) or name
 
 
-def build_clean_env(tool_bins, extra=None):
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+ENV_ALLOWLIST = ("LANG", "LC_ALL", "LC_CTYPE", "TERM", "TZ")
+
+
+def ensure_private_dir(path):
+    """Create or validate a non-symlink directory owned by the current user with 0700 mode."""
+    if os.path.islink(path):
+        raise RuntimeError(f"Refusing symlink directory: {path}")
+    os.makedirs(path, mode=0o700, exist_ok=True)
+    st = os.lstat(path)
+    if st.st_uid != os.getuid():
+        raise RuntimeError(f"Refusing directory not owned by current user: {path}")
+    os.chmod(path, 0o700)
+    return path
+
+
+def build_clean_env(tool_bins, sandbox_home, extra=None):
+    """Build a minimal allowlisted environment with an isolated empty HOME (no host secrets)."""
+    ensure_private_dir(sandbox_home)
+    tmp_dir = ensure_private_dir(os.path.join(sandbox_home, "tmp"))
+    cache_dir = ensure_private_dir(os.path.join(sandbox_home, "cache"))
+    env = {k: os.environ[k] for k in ENV_ALLOWLIST if k in os.environ}
     path_parts = []
     seen = set()
     for path in tool_bins.values():
@@ -349,11 +370,20 @@ def build_clean_env(tool_bins, extra=None):
             if d not in seen and "/mise/shims" not in d:
                 path_parts.append(d)
                 seen.add(d)
-    for d in env.get("PATH", "").split(os.pathsep):
+    for d in os.environ.get("PATH", "").split(os.pathsep):
         if d and "/mise/shims" not in d and d not in seen:
             path_parts.append(d)
             seen.add(d)
     env["PATH"] = os.pathsep.join(path_parts)
+    env["HOME"] = sandbox_home
+    env["TMPDIR"] = tmp_dir
+    env["XDG_CONFIG_HOME"] = ensure_private_dir(os.path.join(sandbox_home, "config"))
+    env["XDG_CACHE_HOME"] = cache_dir
+    env["XDG_DATA_HOME"] = ensure_private_dir(os.path.join(sandbox_home, "data"))
+    env["npm_config_cache"] = os.path.join(cache_dir, "npm")
+    env["COREPACK_HOME"] = os.path.join(cache_dir, "corepack")
+    env["YARN_CACHE_FOLDER"] = os.path.join(cache_dir, "yarn")
+    env["BUN_INSTALL_CACHE_DIR"] = os.path.join(cache_dir, "bun")
     env["CI"] = "1"
     env["HUSKY"] = "0"
     env["FORCE_COLOR"] = "0"
@@ -361,6 +391,12 @@ def build_clean_env(tool_bins, extra=None):
     env["FALLOW_TELEMETRY"] = "off"
     env["FALLOW_TELEMETRY_DISABLED"] = "1"
     env["DO_NOT_TRACK"] = "1"
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
+    env["YARN_IGNORE_PATH"] = "1"
+    env["YARN_ENABLE_SCRIPTS"] = "0"
+    env["YARN_ENABLE_TELEMETRY"] = "0"
+    env["COREPACK_ENABLE_DOWNLOAD_PROMPT"] = "0"
     if extra:
         env.update(extra)
     return env
@@ -494,13 +530,11 @@ def select_project(work_dir, manifest, env):
 def install_commands(files, pkg, tool_bins):
     pm = (pkg.get("packageManager") or "") if isinstance(pkg, dict) else ""
     manager = pm.split("@")[0] if pm else None
-    yarn_release = next((p for p in files if re.match(r"^\.yarn/releases/[^/]+\.c?js$", p)), None)
-    yarn_env = {"YARN_ENABLE_SCRIPTS": "0", "YARN_ENABLE_TELEMETRY": "0"}
-    if yarn_release is not None:
-        return [
-            (tool_bins["node"], [yarn_release, "install", "--immutable", "--mode=skip-build"], yarn_env),
-            (tool_bins["node"], [yarn_release, "install", "--mode=skip-build"], yarn_env),
-        ]
+    yarn_env = {
+        "YARN_IGNORE_PATH": "1",
+        "YARN_ENABLE_SCRIPTS": "0",
+        "YARN_ENABLE_TELEMETRY": "0",
+    }
 
     def maybe_corepack(tool, args):
         if manager == tool and os.path.isfile(tool_bins["corepack"]):
@@ -513,12 +547,12 @@ def install_commands(files, pkg, tool_bins):
 
     if "pnpm-lock.yaml" in files or manager == "pnpm":
         return [
-            maybe_corepack("pnpm", ["install", "--frozen-lockfile", "--ignore-scripts"]),
-            maybe_corepack("pnpm", ["install", "--no-frozen-lockfile", "--ignore-scripts"]),
+            maybe_corepack("pnpm", ["install", "--frozen-lockfile", "--ignore-scripts", "--ignore-pnpmfile"]),
+            maybe_corepack("pnpm", ["install", "--no-frozen-lockfile", "--ignore-scripts", "--ignore-pnpmfile"]),
         ]
     m_yarn = re.match(r"^yarn@(\d+)", pm)
     yarn_major = int(m_yarn.group(1)) if m_yarn else 1
-    if manager == "yarn" and yarn_major >= 2:
+    if (manager == "yarn" and yarn_major >= 2) or ".yarnrc.yml" in files:
         return [
             maybe_corepack("yarn", ["install", "--immutable", "--mode=skip-build"]),
             maybe_corepack("yarn", ["install", "--mode=skip-build"]),
@@ -976,7 +1010,12 @@ def measure_one_commit(ctx, project, commit, work_dir, skip_fact_c=False):
         row["unpaired_fixed_files"] = unpaired_fixed_files
         return row, [], []
 
-    comp_status = (report.get("completion") or {}).get("status") or ""
+    comp_obj = report.get("completion") or {}
+    comp_status = comp_obj.get("status") or ""
+    comp_reasons = [str(x) for x in (comp_obj.get("reasons") or [])]
+    comp_label = (
+        f"{comp_status}:{','.join(comp_reasons)}" if comp_status != "complete" and comp_reasons else comp_status
+    )
     fixed_sets = {f: set(ls) for f, ls in fixed_mut_by_file.items()}
     ctrl_sets = {f: set(ls) for f, ls in ctrl_sample_by_file.items()}
 
@@ -1016,16 +1055,20 @@ def measure_one_commit(ctx, project, commit, work_dir, skip_fact_c=False):
             }
         )
 
-    if comp_status != "complete" or any_pending:
+    truncated = any_pending or (
+        comp_status != "complete"
+        and not (comp_reasons and all(r in ALLOWED_PARTIAL_REASONS for r in comp_reasons))
+    )
+    if truncated:
         row = empty_commit_row(
             project,
             commit,
             "excluded",
             "incomplete-run",
             work_dir,
-            note=f"completion={comp_status} any_pending={any_pending}",
+            note=f"completion={comp_label} any_pending={any_pending}",
         )
-        row["completion_status"] = comp_status
+        row["completion_status"] = comp_label
         row["elapsed_ms"] = elapsed_ms
         row["unpaired_fixed_files"] = unpaired_fixed_files
         return row, [], []
@@ -1103,7 +1146,7 @@ def measure_one_commit(ctx, project, commit, work_dir, skip_fact_c=False):
         row = empty_commit_row(
             project, commit, "excluded", "no-decided-paired-files", work_dir
         )
-        row["completion_status"] = comp_status
+        row["completion_status"] = comp_label
         row["elapsed_ms"] = elapsed_ms
         row["unpaired_fixed_files"] = unpaired_fixed_files
         return row, [], []
@@ -1119,7 +1162,7 @@ def measure_one_commit(ctx, project, commit, work_dir, skip_fact_c=False):
 
     h2_eligible = int(all(r["ctrl_decided_lines"] >= r["fixed_decided_lines"] for r in file_rows))
     row = empty_commit_row(project, commit, "eligible", "", work_dir)
-    row["completion_status"] = comp_status
+    row["completion_status"] = comp_label
     row["fact_c"] = fc["fact_c"]
     row["test_fix"] = fc["test_fix"]
     row["test_revert"] = fc["test_revert"]
@@ -1163,11 +1206,13 @@ def measure_project(project_info, fallow_bin, tool_bins, env, work_dir, skip_fac
         "time_budget": TIME_BUDGET,
         "skip_fact_c": skip_fact_c,
     }
-    if os.path.isfile(cache_path):
-        with open(cache_path, encoding="utf-8") as fh:
-            saved = json.load(fh)
-        if saved.get("key") == cache_key:
-            return saved
+    if os.path.isfile(cache_path) and not os.path.islink(cache_path):
+        st = os.lstat(cache_path)
+        if st.st_uid == os.getuid():
+            with open(cache_path, encoding="utf-8") as fh:
+                saved = json.load(fh)
+            if saved.get("key") == cache_key:
+                return saved
 
     has_supported = any(c["runner"] for c in project_info["selected"])
     if not has_supported:
@@ -1512,10 +1557,15 @@ def run_synthetic_smoke_test(fallow_bin, tool_bins, env):
 
 def main():
     parser = argparse.ArgumentParser(description="Measure Study 04 mutation base rate.")
-    parser.add_argument("--work-dir", default="/tmp/fallow-study04")
+    parser.add_argument(
+        "--work-dir",
+        default=None,
+        help="Private 0700 work directory (defaults to a fresh mkdtemp directory)",
+    )
     parser.add_argument("--data-dir", default=DATA_DIR)
     parser.add_argument("--fallow-bin", default=None)
     parser.add_argument("--projects", default=None, help="Comma-separated subset of projects")
+    parser.add_argument("--workers", type=int, default=1, help="Parallel project workers")
     parser.add_argument("--skip-fact-c", action="store_true")
     parser.add_argument("--synthetic-test", action="store_true")
     args = parser.parse_args()
@@ -1525,7 +1575,26 @@ def main():
         name: resolve_bin(name)
         for name in ("node", "npm", "pnpm", "yarn", "bun", "corepack")
     }
-    env = build_clean_env({**tool_bins, "fallow": fallow_bin})
+
+    if args.synthetic_test:
+        with tempfile.TemporaryDirectory(prefix="study04-synth-home-") as synth_home:
+            env = build_clean_env({**tool_bins, "fallow": fallow_bin}, synth_home)
+            ver_out = subprocess.check_output([fallow_bin, "--version"], env=env, text=True).splitlines()[0]
+            got_ver = ver_out.split()[1] if ver_out.startswith("fallow ") else ver_out
+            if got_ver != PINNED_FALLOW_VERSION:
+                raise RuntimeError(
+                    f"Resolved fallow binary {fallow_bin} is version {got_ver}, expected {PINNED_FALLOW_VERSION}"
+                )
+            run_synthetic_smoke_test(fallow_bin, tool_bins, env)
+        return 0
+
+    if args.work_dir:
+        work_dir = ensure_private_dir(os.path.abspath(args.work_dir))
+    else:
+        work_dir = tempfile.mkdtemp(prefix="fallow-study04-")
+        os.chmod(work_dir, 0o700)
+    sandbox_home = ensure_private_dir(os.path.join(work_dir, "sandbox-home"))
+    env = build_clean_env({**tool_bins, "fallow": fallow_bin}, sandbox_home)
 
     ver_out = subprocess.check_output([fallow_bin, "--version"], env=env, text=True).splitlines()[0]
     got_ver = ver_out.split()[1] if ver_out.startswith("fallow ") else ver_out
@@ -1533,13 +1602,6 @@ def main():
         raise RuntimeError(
             f"Resolved fallow binary {fallow_bin} is version {got_ver}, expected {PINNED_FALLOW_VERSION}"
         )
-
-    if args.synthetic_test:
-        run_synthetic_smoke_test(fallow_bin, tool_bins, env)
-        return 0
-
-    work_dir = os.path.abspath(args.work_dir)
-    os.makedirs(work_dir, exist_ok=True)
     filter_set = set(args.projects.split(",")) if args.projects else None
     manifests = read_manifests(work_dir, env)
     if filter_set is not None:
@@ -1550,14 +1612,15 @@ def main():
     file_rows = []
     mutant_rows = []
 
-    for idx, manifest in enumerate(manifests, start=1):
+    def process_manifest(item):
+        idx, manifest = item
         name = manifest["name"]
         sys.stderr.write(f"=== [{idx}/{len(manifests)}] {name} ===\n")
         try:
             proj_info = select_project(work_dir, manifest, env)
         except Exception as exc:
-            project_rows.append(
-                {
+            return {
+                "project_row": {
                     "project": name,
                     "repo_url": manifest["url"],
                     "cutoff_sha": manifest["cutoff"],
@@ -1567,13 +1630,23 @@ def main():
                     "supported_runner_commits": 0,
                     "eligible_commits": 0,
                     "error": sanitize_text(str(exc), work_dir, 240),
-                }
-            )
-            continue
-
-        payload = measure_project(
+                },
+                "commit_rows": [],
+                "file_rows": [],
+                "mutant_rows": [],
+            }
+        return measure_project(
             proj_info, fallow_bin, tool_bins, env, work_dir, skip_fact_c=args.skip_fact_c
         )
+
+    items = list(enumerate(manifests, start=1))
+    if args.workers > 1:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
+            payloads = list(pool.map(process_manifest, items))
+    else:
+        payloads = [process_manifest(item) for item in items]
+
+    for payload in payloads:
         project_rows.append(payload["project_row"])
         commit_rows.extend(payload["commit_rows"])
         file_rows.extend(payload["file_rows"])
