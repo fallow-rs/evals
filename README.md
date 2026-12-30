@@ -49,6 +49,9 @@ Read [`LEDGER.md`](LEDGER.md) for the full table.
 | 2026-12-29 | [03-dead-code-lifecycle-replication](studies/03-dead-code-lifecycle-replication/RESULTS.md) | `unused-type (persistence)` | deterministic | 43.2% (1791/4147) | 39.2% to 85.5% | n/a | **inconclusive** |
 | 2026-12-29 | [03-dead-code-lifecycle-replication](studies/03-dead-code-lifecycle-replication/RESULTS.md) | `unused-file (persistence)` | deterministic | 48.3% (197/408) | 17.2% to 80.7% | n/a | **inconclusive** |
 | 2026-12-29 | [03-dead-code-lifecycle-replication](studies/03-dead-code-lifecycle-replication/RESULTS.md) | `unused-dependency (persistence)` | deterministic | 42.2% (76/180) | 14.3% to 70.7% | n/a | **inconclusive** |
+| 2026-12-30 | [04-mutation-base-rate](studies/04-mutation-base-rate/RESULTS.md) | `mutation-survivor (line base rate)` | deterministic | -4.7 pp (40.2% vs 44.8%, 0.90x; N=53) | -13.6 pp to +4.8 pp | 0.674 | **inconclusive** |
+| 2026-12-30 | [04-mutation-base-rate](studies/04-mutation-base-rate/RESULTS.md) | `mutation-survivor (commit hit base rate)` | deterministic | -6.9 pp (64.6% vs 71.5%, 0.90x; N=48) | -17.5 pp to +3.5 pp | 0.672 | **inconclusive** |
+| 2026-12-30 | [04-mutation-base-rate](studies/04-mutation-base-rate/RESULTS.md) | `mutation-survivor (mutant base rate)` | deterministic | -4.0 pp (29.8% vs 33.8%, 0.88x; N=53) | -11.6 pp to +3.9 pp | 0.674 | **inconclusive** |
 
 ## Studies
 
@@ -68,6 +71,14 @@ Read [`LEDGER.md`](LEDGER.md) for the full table.
   02's supported verdicts replicated; H1 (< 5% verified resurrection) was
   contradicted for `unused-export` and `unused-type` under the pre-registered
   estimator, and H2 was inconclusive across all four rules.
+- [`studies/04-mutation-base-rate/`](studies/04-mutation-base-rate/README.md) (frozen, deterministic):
+  supplies a paired same-file base rate for `fallow`'s public
+  `benchmarks/mutation-signal.json` ledger on held-out `TanStack/oracles` fix
+  commits (`prereg/04-mutation-base-rate`, `fallow 4.1.0`). Across 53 eligible
+  commits in 19 repositories, fixed lines had a lower point-estimate survivor
+  rate than same-file random mutable lines on all three estimands (-4.7 pp
+  line, -6.9 pp commit hit, -4.0 pp mutant); all three hypotheses classify as
+  `inconclusive` with no demonstrated positive lift.
 
 ## Verify locally
 

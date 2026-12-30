@@ -217,7 +217,9 @@
       "commit": "b4f7db038f0fd2d20aefe817ed3318c6184d74ec",
       "role": "held_out",
       "tuned_by": [],
-      "spent_by": [],
+      "spent_by": [
+        "04-mutation-base-rate"
+      ],
       "notes": "Fix commits with tests selected from TanStack/oracles manifests (packages/bug-search/bench) through 2026-12-09T00:00:00Z (max 5 per project). Fixed-line Fact (a) was previously measured in fallow benchmarks/mutation-signal.json (v3.55.0); no control base rate or prompt was tuned on these commits."
     }
   }

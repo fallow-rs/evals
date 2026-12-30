@@ -108,7 +108,7 @@ confidential, this table lists internal experiments by topic and public status:
 | Topic | Public status |
 |---|---|
 | Mutation feedback loop on test gaps | Planned for fresh public replication on held-out corpus |
-| Historical fix-line lift against random baseline | Planned for fresh public run to supply the missing base rate |
+| Historical fix-line lift against random baseline | Published as [Study 04](studies/04-mutation-base-rate/RESULTS.md) (`04-mutation-base-rate`, `inconclusive`: -4.7 pp line diff, -6.9 pp commit hit diff) |
 | Blame-based fix-origin detection | Not scheduled (low priority) |
 | Combined multi-check automatic fix loop | Not public: internal product design |
 | Application-code loop validation | Not public: internal product design (corpus marked `tuning`) |

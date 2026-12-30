@@ -2,20 +2,32 @@
   "schema_version": 1,
   "id": "04-mutation-base-rate",
   "title": "Base rate of fallow mutation survivors on fixed lines versus random same-file lines at fix^",
-  "status": "preregistered",
+  "status": "frozen",
   "design": "deterministic",
   "role": "confirmatory",
   "preregistered_on": "2026-12-30",
-  "completed_on": null,
-  "published_on": null,
-  "preregistration_commit": null,
-  "results_commit": null,
+  "completed_on": "2026-12-30",
+  "published_on": "2026-12-30",
+  "preregistration_commit": "0bdc05adb604814bc785f7f2584f737b9e6c0747",
+  "results_commit": "cfec02c88f28958ff4824d7b8123377e7705069e",
   "timestamp_authority": "github_release_and_swh",
   "fallow_version": "4.1.0",
-  "fallow_commit": "0e1d2d52a6a229640e14caa664e6d72b25510006",
+  "fallow_commit": "79cb25b6b597cb95599d61d7afc10c332c29ffbb",
   "agent_generation": "none (deterministic zero-LLM measurement)",
   "corpora": [
     "tanstack-oracles-fix-commits-2026-12-09"
   ],
-  "frozen_files": {}
+  "frozen_files": {
+    "PREREGISTRATION.md": "cd697046620a16bdc12264cb726d9152ed166c4b92e31b1ce7a0f329cda931f2",
+    "RESULTS.md": "ed65ae7c57b59aafc06592bd3798b61f2ed002f79c8b021f436712d5e11289c8",
+    "data/commits.csv": "eddae57e6170353376cb898f3ecbc14db036c8d23b61c30d5d5a0301810a0fd3",
+    "data/files.csv": "eec9cdd60abbb1a66a9a700e73ea5934c26a894b130ab6c37a23fcb9ee54346f",
+    "data/mutants.csv": "bb07a5c059ff44da974d0d966196b9d01f3cc46018958e36aacb9d69f7ae487b",
+    "data/mutation_signal_v355_ref.csv": "dc2e7740f4dff208cba740645ca6c69c8f78376f0af4705f6a2379711499cf8b",
+    "data/projects.csv": "a4bb118f093d08108eaccb28293b2811abc989265ca4d80ed490f6374bb071bc",
+    "results/summary.json": "d1bae0bde450a9ab55685e733297d0401ce2b045e9bdbc11fe8193370c17ba86",
+    "results/summary.md": "11ffa094c3e5ab24cf732dbc6d944b52b7e3838283925b470bfb69a5c76f6d7d",
+    "scripts/analyze.py": "cc1edb746d98878cba337ee5b46dd2df8c837891660eb616cd860b094b45a006",
+    "scripts/measure.py": "bb6f8b718086724f147304f1a8eca50e5313cf7efeccc84ff044c8b2eea3a9ed"
+  }
 }
