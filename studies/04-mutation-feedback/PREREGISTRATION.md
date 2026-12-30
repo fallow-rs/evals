@@ -71,7 +71,8 @@ compute time of the mutation run. Both are reported as costs of the treatment.
   user settings, hooks, skills, plugins, MCP servers, or session memory. Agent
   instruction files and agent settings of the repository are removed in both arms.
 - Web tools are off. The container reaches only a gateway that forwards requests
-  to the model API. Only the gateway holds the credential. The fix, its tests, and
+  to the model API. Only the gateway holds the credential. It refuses other models and the
+  server features of the API that read the internet, such as web search. The fix, its tests, and
   the study files are never in the container.
 - The workspace is a new Git repository with one commit and no upstream history.
 - The agent has no Fallow binary. No prompt names Fallow, a bug, or a study.

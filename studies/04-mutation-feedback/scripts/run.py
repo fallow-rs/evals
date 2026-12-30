@@ -74,6 +74,7 @@ def prepare_infrastructure(stub):
         harness.docker("rm", "-f", GATEWAY, check=False)
         # Docker reads the value of the variable itself, so it is in no argument list.
         harness.docker("run", "-d", "--init", "--name", GATEWAY, "--cap-drop", "ALL", "-e", credential(),
+                       "-e", f"STUDY_MODEL={WRITER['model']}", "--restart", "on-failure",
                        harness.BASE_IMAGE, "node", "--input-type=module", "-e",
                        (STUDY / "container" / "gateway.mjs").read_text())
         check_isolation()
@@ -100,10 +101,20 @@ def check_isolation():
         for address in ("https://example.com", "https://1.1.1.1", "http://host.docker.internal"):
             if box.exec(f"curl -s -m 5 -o /dev/null {address}")[0] == 0:
                 raise RuntimeError(f"an agent container can reach {address}")
-        for method, path, allowed in (("GET", "/v1/files", False), ("POST", "/v1/messages", True)):
-            status = box.exec(f"curl -s -m 20 -o /dev/null -w '%{{http_code}}' -X {method} {gateway}{path} -d '{{}}'")[1]
-            if (status != "403") != allowed or status == "000":
-                raise RuntimeError(f"the gateway answers {method} {path} with {status}")
+        message = {"model": WRITER["model"], "max_tokens": 1, "messages": [{"role": "user", "content": "hi"}]}
+        page = {"type": "document", "source": {"type": "url", "url": "https://example.com/a.pdf"}}
+        probes = {
+            "a message": ("/v1/messages", message, True),
+            "another path": ("/v1/files", message, False),
+            "another model": ("/v1/messages", {**message, "model": "other"}, False),
+            "web search": ("/v1/messages", {**message, "tools": [{"type": "web_search_20250305", "name": "web_search"}]}, False),
+            "a remote page": ("/v1/messages", {**message, "messages": [{"role": "user", "content": [page]}]}, False),
+            "an MCP server": ("/v1/messages", {**message, "mcp_servers": []}, False),
+        }
+        for name, (path, body, allowed) in probes.items():
+            answer = box.exec(f"curl -s -m 30 {gateway}{path} -d @-", data=json.dumps(body).encode())[1]
+            if not answer or ("gateway: " in answer) == allowed:
+                raise RuntimeError(f"the gateway answers {name} with {answer[:200]!r}")
         secret = os.environ[credential()]
         if secret in box.must("env; cat /proc/*/environ 2>/dev/null | tr '\\0' '\\n'; true"):
             raise RuntimeError("an agent container holds the credential")

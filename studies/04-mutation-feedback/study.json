@@ -53,10 +53,10 @@
     "h3"
   ],
   "frozen_files": {
-    "PREREGISTRATION.md": "f9d26a7e1ffc5a32277d2fb7acc56691625718cd7a191e224fb7a317087e5ca3",
+    "PREREGISTRATION.md": "1a0bbbbf1b5332dfd2c2df80ced29f65982c9c356056b03fb814047484324f70",
     "container/Dockerfile": "deb38a8a487a376c3675f7c7854c37678d4a5c718c3b4a4594982b5034160971",
     "container/export-names.mjs": "3cc1c8261a585084048d789d2ab6b731aee58795ae59bd6d5e20b0bdf50a0906",
-    "container/gateway.mjs": "22f4de8a8def65ba6b6e38c6a9f07864623dac888bb4b0313c93069d620a2855",
+    "container/gateway.mjs": "b85e13a1acdbdd12210a9b0db0f1922b5a79c57ea50cf61bbaa1cbaf56b71a1a",
     "container/vitest-reporter.mjs": "145a39d04f6d7d08d9ce6f598cf13a4c7ef7403cf6a601824d2114aeff222dc0",
     "container/vitest-runner.mjs": "5dd846fb6583ec19224f7163dd8386c49493871c86d9bab4f2c5ce35ecb7ff94",
     "data/corpus_selection.json": "e4d74ca72dddf4d1a893cff820a902c03b4db23454614919340ea180fa201783",
@@ -75,7 +75,7 @@
     "scripts/manifest.py": "a3054ff353a6fbea3505ae575030fa4dee501b1e0f4f88181db71f08ff318d2a",
     "scripts/power.py": "3a4534a72c580febef92a2a01e9cab914b743e336c3c5a1ac29a6b425cd7f668",
     "scripts/qualify.py": "602a8b915da531b694ec2a6b2736e23f52721dbd5ac87a0ac83174adcaba3cbd",
-    "scripts/run.py": "f9fccf79408084a6873c0453dc51368c0457abbe8e04e971f8d5a4a8fd3f27f0",
+    "scripts/run.py": "fdc39ccc6a7af249128688ce027f12a50d8f1f1adb79ede2d88602c2d12878ae",
     "scripts/select_corpus.py": "d26ae7307f44d27ee8ba39ce7ef4c3f17c59cfbae83e0b8a7f5129e69a670068",
     "scripts/test_judge.py": "8f63956cc435aeebc3a543abf5324c5697764ea5bee0e7222599c841cb779db5"
   }
