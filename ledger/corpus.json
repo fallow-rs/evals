@@ -211,6 +211,15 @@
       ],
       "notes": "Held-out Next.js and TypeScript monorepo (Bun); disjoint from fallow precision corpus."
     },
+    "tanstack-oracles-fix-commits-2026-12-09": {
+      "kind": "task_set",
+      "source": "https://github.com/TanStack/oracles",
+      "commit": "b4f7db038f0fd2d20aefe817ed3318c6184d74ec",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Fix commits with tests selected from TanStack/oracles manifests (packages/bug-search/bench) through 2026-12-09T00:00:00Z (max 5 per project). Fixed-line Fact (a) was previously measured in fallow benchmarks/mutation-signal.json (v3.55.0); no control base rate or prompt was tuned on these commits."
+    },
     "opencli": {
       "kind": "repository",
       "source": "https://github.com/jackwener/OpenCLI",
@@ -218,7 +227,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "folo": {
       "kind": "repository",
@@ -227,7 +236,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "pdfkit": {
       "kind": "repository",
@@ -236,7 +245,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "deepchat": {
       "kind": "repository",
@@ -245,7 +254,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "torlink": {
       "kind": "repository",
@@ -254,7 +263,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "hooks": {
       "kind": "repository",
@@ -263,7 +272,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "router": {
       "kind": "repository",
@@ -272,7 +281,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "univer": {
       "kind": "repository",
@@ -281,7 +290,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "wxt": {
       "kind": "repository",
@@ -290,7 +299,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "cheerio": {
       "kind": "repository",
@@ -299,7 +308,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "bla": {
       "kind": "repository",
@@ -308,7 +317,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "i18next": {
       "kind": "repository",
@@ -317,7 +326,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "agents": {
       "kind": "repository",
@@ -326,7 +335,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "nanoclaw": {
       "kind": "repository",
@@ -335,7 +344,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "autorag": {
       "kind": "repository",
@@ -344,7 +353,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "better-auth": {
       "kind": "repository",
@@ -353,7 +362,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "mission-control": {
       "kind": "repository",
@@ -362,7 +371,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "codeburn": {
       "kind": "repository",
@@ -371,7 +380,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "fontsource": {
       "kind": "repository",
@@ -380,7 +389,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "gitify": {
       "kind": "repository",
@@ -389,7 +398,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "shiki": {
       "kind": "repository",
@@ -398,7 +407,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "open-seo": {
       "kind": "repository",
@@ -407,7 +416,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "effect": {
       "kind": "repository",
@@ -416,7 +425,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "graphql-tools": {
       "kind": "repository",
@@ -425,7 +434,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Primary repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Primary repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "typescript-eslint": {
       "kind": "repository",
@@ -434,7 +443,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Reserve repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "tablecn": {
       "kind": "repository",
@@ -443,7 +452,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Reserve repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "openspec": {
       "kind": "repository",
@@ -452,7 +461,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Reserve repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "renovate": {
       "kind": "repository",
@@ -461,7 +470,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Reserve repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "milkdown": {
       "kind": "repository",
@@ -470,7 +479,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Reserve repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "vite-plus": {
       "kind": "repository",
@@ -479,7 +488,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Reserve repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "chart.js": {
       "kind": "repository",
@@ -488,7 +497,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Reserve repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "summarize": {
       "kind": "repository",
@@ -497,7 +506,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Reserve repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "openwiki": {
       "kind": "repository",
@@ -506,7 +515,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Reserve repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "homebridge": {
       "kind": "repository",
@@ -515,7 +524,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Reserve repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "kysely": {
       "kind": "repository",
@@ -524,7 +533,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Reserve repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "h3": {
       "kind": "repository",
@@ -533,7 +542,7 @@
       "role": "held_out",
       "tuned_by": [],
       "spent_by": [],
-      "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+      "notes": "Reserve repository of Study 05 (historical bug fixes in a Vitest project)."
     },
     "concurrently": {
       "kind": "repository",
@@ -542,13 +551,13 @@
       "role": "tuning",
       "tuned_by": [
         {
-          "ref": "studies/04-mutation-feedback",
+          "ref": "studies/05-mutation-feedback",
           "date": "2026-12-30",
-          "reason": "Harness test of the qualification, run, and judge scripts before the pre-registration; cannot confirm results of Study 04."
+          "reason": "Harness test of the qualification, run, and judge scripts before the pre-registration; cannot confirm results of Study 05."
         }
       ],
       "spent_by": [],
-      "notes": "Pilot repository of Study 04, outside its corpus."
+      "notes": "Pilot repository of Study 05, outside its corpus."
     },
     "tanstack-table": {
       "kind": "repository",
@@ -557,13 +566,13 @@
       "role": "tuning",
       "tuned_by": [
         {
-          "ref": "studies/04-mutation-feedback",
+          "ref": "studies/05-mutation-feedback",
           "date": "2026-12-30",
-          "reason": "Harness test of the qualification, run, and judge scripts before the pre-registration; cannot confirm results of Study 04."
+          "reason": "Harness test of the qualification, run, and judge scripts before the pre-registration; cannot confirm results of Study 05."
         }
       ],
       "spent_by": [],
-      "notes": "Pilot repository of Study 04, outside its corpus."
+      "notes": "Pilot repository of Study 05, outside its corpus."
     }
   }
 }

@@ -32,7 +32,7 @@ import harness
 from harness import CONFIG, STUDY, WORK
 from manifest import read_tasks
 
-GATEWAY, FALLOW_VOLUME = "model-gateway", "study04-fallow"
+GATEWAY, FALLOW_VOLUME = "model-gateway", "study05-fallow"
 CREDENTIALS = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")
 RETRY_WAITS = (60, 600, 3600)  # seconds before each repeat, long enough for a rate limit
 FORK_ATTEMPTS = 3
@@ -348,14 +348,14 @@ def run_pair(args, task, replicate):
         final_mutations(args, task, folder, json.loads((folder / "pair.json").read_text()))
         return "skipped"
     folder.mkdir(parents=True, exist_ok=True)
-    image = f"study04/{task['task']}:fixed"
+    image = f"study05/{task['task']}:fixed"
     if harness.image_id(image) != task["fixed_image"]:
         raise RuntimeError(f"{image} is not the qualified image")
     package = task["test_directory"][len(WORK):].strip("/")
     command = " ".join(filter(None, [f"cd {package} &&" if package else "", "npx vitest run", task["test_scope"]]))
     order = fork_order(task["task"], replicate)
     pair = {"task": task["task"], "repository": task["repository"], "replicate": replicate, "order": order}
-    snapshot = f"study04/{task['task']}:round1-{replicate}"
+    snapshot = f"study05/{task['task']}:round1-{replicate}"
 
     def finish(status):
         pair["status"] = status

@@ -1,4 +1,4 @@
-# Study 04: Mutation feedback for agent-written tests
+# Study 05: Mutation feedback for agent-written tests
 
 This randomized, paired study tests whether the open mutants of
 `fallow mutation` help a coding agent to write better tests than a round of
@@ -33,10 +33,10 @@ The host needs Docker, Python 3.10 or later, and a Claude credential in
 need numpy and scipy.
 
 ```sh
-cd studies/04-mutation-feedback
-docker build -t study04:base container
+cd studies/05-mutation-feedback
+docker build -t study05:base container
 python3 scripts/test_judge.py
-python3 scripts/qualify.py --work-dir ../../work/study04 --out data/qualification
+python3 scripts/qualify.py --work-dir ../../work/study05 --out data/qualification
 python3 scripts/manifest.py --qualification data/qualification --out data/tasks.json
 python3 scripts/run.py --tasks data/tasks.json --out ../../work/runs
 python3 scripts/judge.py --tasks data/tasks.json --runs ../../work/runs --out ../../work/runs/judged.jsonl

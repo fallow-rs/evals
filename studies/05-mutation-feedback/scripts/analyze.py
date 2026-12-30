@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compute the verdict of Study 04 (requires numpy and scipy).
+"""Compute the verdict of Study 05 (requires numpy and scipy).
 
 The task list gives the scheduled pairs. A pair without a result in both arms is
 missing. The script stops when a stored submission has no judgement, or when the

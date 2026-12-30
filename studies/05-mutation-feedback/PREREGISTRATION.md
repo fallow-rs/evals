@@ -1,7 +1,7 @@
-# Pre-registration: mutation feedback for agent-written tests (Study 04)
+# Pre-registration: mutation feedback for agent-written tests (Study 05)
 
 Date: 2026-12-29. Status: draft. This document takes effect when it is tagged as
-a GitHub release (`prereg/04-mutation-feedback`). No agent run on the corpus
+a GitHub release (`prereg/05-mutation-feedback`). No agent run on the corpus
 starts before that tag. Changes after the tag go to an append-only `Deviations`
 section in `RESULTS.md`, with a number, a date, the reason, and whether outcomes
 were known.
@@ -98,6 +98,8 @@ reserve repositories, each at its default-branch commit of 2026-12-29.
 3. 9 eligible repositories of earlier Fallow work were removed. They are not in
    the file.
 4. The others are sorted by the SHA-256 of `04-mutation-feedback:<owner>/<name>`.
+   The study had number 04 when it selected the corpus. The string stays, so that
+   the selection stays.
 5. A repository with at least 30 candidate commits is kept. The first 24 are
    primary. The next 12 are reserves, in order.
 

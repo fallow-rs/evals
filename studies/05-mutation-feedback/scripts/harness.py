@@ -19,7 +19,7 @@ from select_corpus import CODE, NOT_SOURCE, TEST_FILE, TEST_SUPPORT
 
 STUDY = pathlib.Path(__file__).resolve().parent.parent
 CONFIG = json.loads((STUDY / "harness.json").read_text())
-BASE_IMAGE = "study04:base"
+BASE_IMAGE = "study05:base"
 WORK = "/work"
 TOOLS = "/tmp/study"  # only in containers that no agent gets
 REPEATS = 3

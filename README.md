@@ -68,7 +68,7 @@ Read [`LEDGER.md`](LEDGER.md) for the full table.
   02's supported verdicts replicated; H1 (< 5% verified resurrection) was
   contradicted for `unused-export` and `unused-type` under the pre-registered
   estimator, and H2 was inconclusive across all four rules.
-- [`studies/04-mutation-feedback/`](studies/04-mutation-feedback/README.md) (draft
+- [`studies/05-mutation-feedback/`](studies/05-mutation-feedback/README.md) (draft
   pre-registration, randomized): tests whether surviving mutants help a coding
   agent to write tests that detect more real, historical bugs than an equal
   round of self-review. No agent run has started.

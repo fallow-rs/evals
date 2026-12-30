@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the SHA-256 of the inputs of a study to its study.json.
 
-Usage: freeze_study.py studies/04-mutation-feedback
+Usage: freeze_study.py studies/05-mutation-feedback
 """
 
 import hashlib

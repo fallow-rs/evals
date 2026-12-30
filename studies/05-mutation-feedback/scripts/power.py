@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Simulate the full Study 04 verdict (requires numpy and scipy).
+"""Simulate the full Study 05 verdict (requires numpy and scipy).
 
 Each simulated study meets the minimums of the design: at least 180 tasks, from
 repositories with 5 to 10 tasks. It has detections that round 2 loses, treatment

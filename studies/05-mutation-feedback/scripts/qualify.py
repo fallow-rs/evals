@@ -3,11 +3,11 @@
 
 Visits the candidate commits of a repository in seeded order, and keeps the first
 ones that meet the five conditions of the pre-registration. Each task gets two
-images, `study04/<task>:buggy` and `study04/<task>:fixed`. Runs no agent and no
+images, `study05/<task>:buggy` and `study05/<task>:fixed`. Runs no agent and no
 Fallow command.
 
-Usage: qualify.py --work-dir work/study04 --out data/qualification [--only owner/name]
-       qualify.py --work-dir work/study04 --out work/pilot --pilot owner/name@<sha>
+Usage: qualify.py --work-dir work/study05 --out data/qualification [--only owner/name]
+       qualify.py --work-dir work/study05 --out work/pilot --pilot owner/name@<sha>
 """
 
 import argparse
@@ -143,7 +143,7 @@ def check_suites(change, image):
 def qualify(repository, clone, sha):
     git(clone, "fetch", "-q", "--depth=2", f"https://github.com/{repository}", sha)
     task = f"{repository.replace('/', '__').lower()}__{sha[:12]}"
-    image = f"study04/{task}"
+    image = f"study05/{task}"
     row = {"task": task, "repository": repository, "fix": sha, "qualified": False}
     try:
         change = read_change(clone, sha)

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "04-mutation-base-rate",
+  "title": "Base rate of fallow mutation survivors on fixed lines versus random same-file lines at fix^",
+  "status": "preregistered",
+  "design": "deterministic",
+  "role": "confirmatory",
+  "preregistered_on": "2026-12-30",
+  "completed_on": null,
+  "published_on": null,
+  "preregistration_commit": null,
+  "results_commit": null,
+  "timestamp_authority": "github_release_and_swh",
+  "fallow_version": "4.1.0",
+  "fallow_commit": "0e1d2d52a6a229640e14caa664e6d72b25510006",
+  "agent_generation": "none (deterministic zero-LLM measurement)",
+  "corpora": [
+    "tanstack-oracles-fix-commits-2026-12-09"
+  ],
+  "frozen_files": {}
+}

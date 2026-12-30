@@ -6,7 +6,7 @@ order, and checks each candidate list and the primary and reserve lists.
 data/repository_screen.csv holds the screen that gave the eligible repositories.
 Clones have no file contents, so a full check needs little disk space.
 
-Usage: select_corpus.py --work-dir work/study04
+Usage: select_corpus.py --work-dir work/study05
 """
 
 import argparse
@@ -19,6 +19,8 @@ import subprocess
 import sys
 
 STUDY = pathlib.Path(__file__).resolve().parent.parent
+# The study had number 04 when it selected the corpus. The string stays, so that
+# the selection stays.
 SEED = "04-mutation-feedback"
 START = 1782864000  # 2026-07-01T00:00:00Z
 FETCH_SINCE = "2026-06-01T00:00:00Z"  # early enough to include each parent
