@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Judge each submission against the historical fix.
 
-Reads only the submissions and the tasks. It does not read key.jsonl, so it does
-not know the arm. A submission without test files gets 0. The folder `evidence` next
+Reads only the submissions and the tasks. It does not read the pair records, so it
+does not know the arm. A submission without test files gets 0. The folder `evidence` next
 to the result file gets the report of each run.
 
 Usage: judge.py --tasks data/tasks.json --runs work/runs --out work/runs/judged.jsonl [--jobs 2]
@@ -64,9 +64,10 @@ def main():
     parser.add_argument("--tasks", type=pathlib.Path, required=True)
     parser.add_argument("--runs", type=pathlib.Path, required=True)
     parser.add_argument("--out", type=pathlib.Path, required=True)
+    parser.add_argument("--pilot", action="store_true", help="accept a pilot task list")
     parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args()
-    tasks = {task["task"]: task for task in read_tasks(args.tasks)}
+    tasks = {task["task"]: task for task in read_tasks(args.tasks, pilot=args.pilot)}
     done = {json.loads(line)["run_id"] for line in args.out.read_text().splitlines()} if args.out.exists() else set()
     folders = [f for f in sorted((args.runs / "submissions").iterdir()) if f.name not in done]
     evidence = args.out.parent / "evidence"

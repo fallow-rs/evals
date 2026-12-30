@@ -10,7 +10,7 @@ import sys
 import harness
 
 CASES = """
-import { afterEach, beforeEach, describe, expect, it, onTestFinished } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 it("pass", () => expect(1).toBe(1));
 it("assertion", () => expect(1).toBe(2));
 it("throws", () => { throw new TypeError("x"); });
@@ -19,12 +19,22 @@ it("assertion count", () => { expect.assertions(1); });
 it("fake timeout text", () => { throw new Error("Test timed out in 5ms."); });
 it("timeout", () => new Promise(() => {}), 50);
 let runs = 0;
+it("real timeout with fake timers", async () => { vi.useFakeTimers(); await new Promise(() => {}); }, 50);
 it("own retry", { retry: 2 }, () => { expect(++runs).toBe(2); });
 it("missing snapshot", () => { expect(1).toMatchSnapshot(); });
 it("finished hook", () => { onTestFinished(() => { throw new Error("x"); }); });
 describe("a", () => { beforeEach(() => { throw new Error("x"); }); it("before", () => {}); });
 describe("b", () => { afterEach(() => { throw new Error("x"); }); it("after", () => {}); });
 describe("c", () => { beforeEach(() => () => { throw new Error("x"); }); it("cleanup", () => {}); });
+describe("d", () => { beforeEach(() => { expect.soft(1).toBe(2); }); it("soft in hook", () => {}); });
+describe("e", () => { beforeEach(() => { expect.assertions(1); }); it("count in hook", () => {}); });
+describe("f", () => { beforeEach(({ expect }) => { expect.assertions(1); }); it("local count in hook", () => {}); });
+it("local count", ({ expect }) => { expect.assertions(1); });
+it("repeats", { repeats: 2 }, () => { expect(1).toBe(1); });
+it.concurrent("concurrent", async ({ expect }) => { expect(1).toBe(2); });
+it.each([1, 2])("each %i", (n) => expect(n).toBe(1));
+it.fails("fails", () => expect(1).toBe(2));
+it.extend({ value: async ({}, use) => { await use(1); } })("fixture", ({ value }) => expect(value).toBe(2));
 it("same", () => {});
 it("same", () => expect(1).toBe(2));
 it.skip("skipped", () => {});
@@ -34,9 +44,9 @@ import { aroundEach, it } from "vitest";
 aroundEach(async (run) => { await run(); throw new Error("x"); });
 it("around", () => {});
 """
-VALID = {("assertion", 0), ("throws", 0), ("soft", 0), ("assertion count", 0), ("fake timeout text", 0),
-         ("own retry", 0), ("missing snapshot", 0), ("same", 1)}
-PASS = {("pass", 0), ("same", 0)}
+VALID = {("assertion", 0), ("throws", 0), ("soft", 0), ("assertion count", 0), ("local count", 0), ("fake timeout text", 0),
+         ("own retry", 0), ("concurrent", 0), ("each 2", 0), ("fixture", 0), ("missing snapshot", 0), ("same", 1)}
+PASS = {("pass", 0), ("same", 0), ("repeats", 0), ("each 1", 0), ("fails", 0)}
 CONFIG = 'export default { test: { update: true, projects: [{ extends: true, test: { name: "unit" } }] } };\n'
 
 
@@ -44,7 +54,7 @@ def check(version):
     around = version.split(".")[:2] != ["4", "0"]
     with harness.container(harness.BASE_IMAGE, network="bridge") as box:
         box.write({"package.json": b'{"type":"module"}', "vitest.config.js": CONFIG.encode(),
-                   "a.test.js": CASES.encode(), "a.test.jsx": b'throw new Error("other file");\n',
+                   "a.test.js": CASES.encode(), "a.test.jsx": b'Promise.reject(new Error("other file"));\n',
                    "load.test.js": b'throw new Error("x");\n', "skip.test.js": b'import { it } from "vitest"; it.skip("s", () => {});\n',
                    "late.test.js": b'import { it } from "vitest"; it("late", () => { Promise.reject(new Error("x")); });\n',
                    **({"around.test.js": AROUND.encode()} if around else {})})

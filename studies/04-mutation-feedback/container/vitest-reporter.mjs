@@ -45,7 +45,7 @@ export default class StudyReporter {
           index,
           state,
           body: testCase.meta().studyBody ?? "not run",
-          retries: testCase.diagnostic()?.retryCount ?? 0,
+          reruns: (testCase.diagnostic()?.retryCount ?? 0) + (testCase.diagnostic()?.repeatCount ?? 0),
           errors: caseErrors.map(describeError),
         });
       }

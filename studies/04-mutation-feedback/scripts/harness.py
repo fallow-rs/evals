@@ -147,9 +147,9 @@ def reset_git(box):
     """
     box.must(
         "rm -rf .git && git init -q -b main && echo node_modules >> .git/info/exclude"
+        " && git ls-files -o -z --exclude-standard | xargs -0 touch -h -r .git/HEAD"
         " && git add -A && git -c user.name=dev -c user.email=dev@example.invalid"
         " -c commit.gpgsign=false commit -q --no-verify -m 'Initial commit'"
-        " && git ls-files -z | xargs -0 touch -h -r .git/HEAD"
     )
     return box.must("git rev-parse 'HEAD^{tree}'").strip()
 
@@ -180,8 +180,8 @@ def test_command(box, package):
 def run_vitest(box, where, *, files=None, seconds=SUITE_SECONDS):
     """Run the suite, or only the given files, and return the report.
 
-    A path filter of Vitest matches prefixes, so it can start more files. The
-    report keeps only the given files.
+    A path filter of Vitest matches prefixes. The container is disposable, so the
+    test files with a longer name are removed before the run.
     """
     cwd, command, scope = where
     report = f"/tmp/{uuid.uuid4().hex}.json"
@@ -189,10 +189,16 @@ def run_vitest(box, where, *, files=None, seconds=SUITE_SECONDS):
     # The runner imports `vitest`, so it must be below the package that has it.
     home = box.must("d=$PWD; while [ ! -e $d/node_modules/vitest ] && [ $d != / ]; do d=$(dirname $d); done; echo $d",
                     cwd=cwd).strip()
+    if home == "/":
+        raise Rejected(4, "Vitest is not installed")
     runner = f"{home}/node_modules/.study/vitest-runner.mjs"
     box.must(f"mkdir -p {home}/node_modules/.study")
     box.write({"vitest-runner.mjs": (STUDY / "container" / "vitest-runner.mjs").read_bytes()},
               root=f"{home}/node_modules/.study")
+    if files is not None:
+        longer = box.must("for f in " + " ".join(map(shlex.quote, files)) + '; do ls -d "$f"?* 2>/dev/null; done; true')
+        extra = [path for path in longer.splitlines() if is_test(path) and path not in files]
+        box.write(dict.fromkeys(extra))
     targets = [f"{WORK}/{path}" for path in files] if files is not None else [scope] if scope else []
     code, out, err = box.exec(
         f"{command} --coverage.enabled=false --reporter={reporter} " + " ".join(map(shlex.quote, targets)),
@@ -207,9 +213,8 @@ def run_vitest(box, where, *, files=None, seconds=SUITE_SECONDS):
         item["file"] = f"{prefix}/{item['file']}" if prefix else item["file"]
     if code == 0 and any(item["state"] == "failed" for item in data["cases"]):
         raise RuntimeError("the report has a failure, but Vitest exited with 0")
-    if files is not None:
-        for part in ("cases", "files"):
-            data[part] = [item for item in data[part] if item["file"] in files]
+    if files is not None and not {item["file"] for item in data["files"]} <= set(files):
+        raise RuntimeError(f"Vitest ran other files than {files}")
     return {"code": code, **data}
 
 
@@ -226,8 +231,8 @@ def problem(report):
     for item in report["files"]:
         for error in item["errors"]:
             return f"{item['file']} did not load: {error['message'][:300]}"
-    if any(item["retries"] for item in report["cases"]):
-        return "a test case ran again after a failure"
+    if any(item["reruns"] for item in report["cases"]):
+        return "a test case ran more than once"
     return None
 
 

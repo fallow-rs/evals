@@ -144,8 +144,8 @@ The harness visits the candidates of a repository in the order of the SHA-256 of
 
 The suite is `vitest run` in the directory of the package. When only the
 repository root has a Vitest or Vite configuration, the command starts there with
-the package as the filter. The harness turns off retries, coverage, and snapshot
-updates for each project of the workspace. A project with its own Vitest test
+the package as the filter. The harness turns off
+retries, repeats, coverage, and snapshot updates for each project of the workspace. A project with its own Vitest test
 runner fails condition 4.
 
 Qualification runs on a host without other load, because some suites depend on
@@ -186,8 +186,8 @@ The judge is the historical fix, not Fallow. The harness copies the files that t
 agent added or changed into clean copies of both trees. It copies only test files,
 their snapshots, and files in test directories (`test`, `tests`, `__tests__`,
 `__mocks__`, `fixtures`, `e2e`). It drops all other agent changes, also the
-removal of a file. Vitest runs the copied test files with retries and snapshot
-updates off. `detected` is 1 when both conditions are true:
+removal of a file. Vitest runs only the copied test files, with retries,
+repeats, and snapshot updates off. `detected` is 1 when both conditions are true:
 
 1. All copied test files pass 3 of 3 times on the fixed tree, and each has at
    least one test case that passes.
@@ -230,7 +230,7 @@ the bug.
 6. Tokens, turns, and wall time per round, and CPU time of the mutation run.
 
 The scripts keep the report of each judge run and the transcript of each agent
-round for an audit.
+round, also of repeated rounds, for an audit.
 
 ## Statistical analysis
 
@@ -250,8 +250,8 @@ there is no correction for multiple comparisons.
 
 **Sensitivity analyses** (no verdict): a bootstrap over repositories, a sign-flip
 test on `S_g`, a randomization test that swaps the arms within pairs, equal weight
-per repository, each repository left out once, and tasks with a complete mutation
-run only.
+per repository, each repository left out once, and tasks with a complete
+mutation run in each replicate only.
 
 **Missing pairs.** The task list gives the scheduled pairs. A pair is missing when
 either arm has no result after the retries below, or when the session of a round

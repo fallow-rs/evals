@@ -40,7 +40,6 @@ FALLOW = "/opt/fallow/node_modules/.bin/fallow"
 SESSIONS = "~/.claude/projects"
 WRITER, MUTATION, DESIGN = CONFIG["writer"], CONFIG["mutation"], CONFIG["design"]
 mutation_slot = threading.Semaphore(CONFIG["resources"]["mutation_container"]["max_parallel"])
-key_lock = threading.Lock()
 
 
 def now():
@@ -155,19 +154,25 @@ def read_outcome(code, out, err):
     return "done", result
 
 
-def agent_round(image, text, *, resume, stub, finish):
-    """Run one round from an image. Call `finish` with the container at the end."""
+def agent_round(image, text, *, resume, stub, finish, transcripts, keep_session=False):
+    """Run one round from an image. Call `finish` with the container at the end.
+
+    With `keep_session`, a round whose session is not saved is an infrastructure
+    failure, because another round must resume it.
+    """
     resources = CONFIG["resources"]["agent_container"]
     attempts = []
     for wait in (0, *RETRY_WAITS):
         time.sleep(0 if stub else wait)
-        session, started, clock = str(uuid.uuid4()), now(), time.monotonic()
-        attempt = {"session": session, "started": started.isoformat(timespec="seconds")}
+        session = str(uuid.uuid4())
+        attempt = {"session": session, "started": now().isoformat(timespec="seconds")}
         attempts.append(attempt)
         finished = None
         try:
             with (contextlib.nullcontext("none") if stub else agent_network()) as network, harness.container(
                     image, network=network, cpus=resources["cpus"], memory_gb=resources["memory_gb"]) as box:
+                clock = time.monotonic()
+                attempt["started"] = now().isoformat(timespec="seconds")
                 if stub:
                     code, out, err = box.exec(stub, env={"SESSION": session}, data=text.encode())
                 else:
@@ -175,16 +180,17 @@ def agent_round(image, text, *, resume, stub, finish):
                         agent_command(session, resume), data=text.encode(), seconds=WRITER["timeout_seconds_per_round"],
                         env={"ANTHROPIC_BASE_URL": f"http://{GATEWAY}:3128", credential(): "placeholder",
                              "DISABLE_AUTOUPDATER": "1", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"})
+                (transcripts / f"{session}.jsonl").write_text(out)
                 outcome, result = read_outcome(code, out, err)
                 attempt.update(
                     seconds=round(time.monotonic() - clock, 1), turns=result.get("num_turns"),
                     usage=result.get("usage"), models=sorted(result.get("modelUsage") or {}), error=result.get("error"))
                 if outcome != "infrastructure":
                     box.stop_processes()
-                    if box.exec(f"ls {SESSIONS}/*/{session}.jsonl")[0]:
+                    if keep_session and box.exec(f"ls {SESSIONS}/*/{session}.jsonl")[0]:
                         outcome, attempt["error"] = "infrastructure", "the session was not saved"
                     else:
-                        finished = {**finish(box), "transcript": out}
+                        finished = finish(box)
         except RuntimeError as error:
             outcome, attempt["error"], finished = "infrastructure", str(error)[-800:], None
         attempt.update(outcome=outcome, ended=now().isoformat(timespec="seconds"))
@@ -213,8 +219,8 @@ def collect(box, base_tree):
     }
 
 
-def store(args, collected, task, replicate, stage):
-    """Write a submission under a random ID. Only key.jsonl holds its arm."""
+def store(args, collected, task):
+    """Write a submission under a random ID. Only the pair record holds its arm."""
     run_id = uuid.uuid4().hex
     folder = args.out / "submissions" / run_id
     root = (folder / "files").resolve()
@@ -226,12 +232,7 @@ def store(args, collected, task, replicate, stage):
         target.write_bytes(content)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "submission.json").write_text(json.dumps({"task": task["task"]}))
-    for name, suffix, text in (("patches", "patch", collected["patch"]), ("transcripts", "jsonl", collected["transcript"])):
-        (args.out / name).mkdir(exist_ok=True)
-        (args.out / name / f"{run_id}.{suffix}").write_text(text)
-    with key_lock, (args.out / "key.jsonl").open("a") as stream:
-        stream.write(json.dumps({"run_id": run_id, "task": task["task"], "repository": task["repository"],
-                                 "replicate": replicate, "stage": stage}) + "\n")
+    (args.out / "patches" / f"{run_id}.patch").write_text(collected["patch"])
     return run_id
 
 
@@ -254,11 +255,15 @@ def mutate(task, files):
         missing, text, _ = box.exec(f"cat {report}")
         if missing:
             return {**record, "completion": "failed", "error": (err or out)[-800:], "tasks": [], "report": None}
-        data = json.loads(text)
-        listing = json.loads(box.must(f"{FALLOW} mutation tasks --report {report} --format json --quiet"))
+        try:
+            data = json.loads(text)
+            completion = data["completion"]["status"]
+            listing = json.loads(box.must(f"{FALLOW} mutation tasks --report {report} --format json --quiet"))["tasks"]
+        except (ValueError, KeyError, RuntimeError) as error:
+            return {**record, "completion": "failed", "error": repr(error)[-800:], "tasks": [], "report": None}
         # A stale entry has no source lines.
-        tasks = [t for t in listing["tasks"] if t.get("original_lines") is not None and t.get("mutated_lines") is not None]
-        return {**record, "completion": data["completion"]["status"], "error": None, "tasks": tasks, "report": data}
+        tasks = [t for t in listing if t.get("original_lines") is not None and t.get("mutated_lines") is not None]
+        return {**record, "completion": completion, "error": None, "tasks": tasks, "report": data}
 
 
 def format_mutants(tasks):
@@ -281,7 +286,7 @@ def in_window(starts):
     return apart <= DESIGN["fork_window_minutes"] and starts[0].date() == starts[1].date()
 
 
-def run_forks(snapshot, snapshot_id, texts, order, session, task, stub):
+def run_forks(snapshot, snapshot_id, texts, order, session, task, args):
     """Run both forks. Repeat both when they do not start in one window."""
     history = []
     for _ in range(FORK_ATTEMPTS):
@@ -289,8 +294,8 @@ def run_forks(snapshot, snapshot_id, texts, order, session, task, stub):
         for arm in order:
             if harness.image_id(snapshot) != snapshot_id:
                 raise RuntimeError(f"{snapshot} changed between the forks")
-            attempts, collected = agent_round(snapshot, texts[arm], resume=session, stub=stub,
-                                              finish=lambda box: collect(box, task["fixed_tree"]))
+            attempts, collected = agent_round(snapshot, texts[arm], resume=session, stub=args.stub,
+                                              transcripts=args.out / "transcripts", finish=lambda box: collect(box, task["fixed_tree"]))
             forks[arm] = {"attempts": attempts, "collected": collected}
             if collected is None:
                 break
@@ -302,9 +307,26 @@ def run_forks(snapshot, snapshot_id, texts, order, session, task, stub):
     return None, history
 
 
+def final_mutations(args, task, folder, pair):
+    """Run fallow mutation on both final submissions of replicate 1.
+
+    This is after both forks and after their record. A failure here thus cannot
+    cause a second agent run.
+    """
+    if pair["status"] != "complete" or pair["replicate"] != 1:
+        return
+    for arm in pair["order"]:
+        target = folder / f"mutation-{arm}.json"
+        if not target.exists():
+            root = args.out / "submissions" / pair[arm]["run_id"] / "files"
+            files = {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+            target.write_text(json.dumps(mutate(task, files)))
+
+
 def run_pair(args, task, replicate):
     folder = args.out / "pairs" / f"{task['task']}__{replicate}"
     if (folder / "pair.json").exists():
+        final_mutations(args, task, folder, json.loads((folder / "pair.json").read_text()))
         return "skipped"
     folder.mkdir(parents=True, exist_ok=True)
     image = f"study04/{task['task']}:fixed"
@@ -317,7 +339,11 @@ def run_pair(args, task, replicate):
     snapshot = f"study04/{task['task']}:round1-{replicate}"
 
     def finish(status):
-        (folder / "pair.json").write_text(json.dumps({**pair, "status": status}, indent=2) + "\n")
+        pair["status"] = status
+        partial = folder / "pair.json.partial"
+        partial.write_text(json.dumps(pair, indent=2) + "\n")
+        partial.replace(folder / "pair.json")
+        final_mutations(args, task, folder, pair)
         return status
 
     def finish_round_1(box):
@@ -326,7 +352,8 @@ def run_pair(args, task, replicate):
     try:
         targets = "\n".join(f"- {path}" for path in task["sources"])
         attempts, first = agent_round(image, prompt("round-1", target_files=targets, test_command=command),
-                                      resume=None, stub=args.stub, finish=finish_round_1)
+                                      resume=None, stub=args.stub, finish=finish_round_1, keep_session=True,
+                                      transcripts=args.out / "transcripts")
         pair["round_1"] = {"attempts": attempts}
         if first is None:
             return finish("missing")
@@ -343,18 +370,14 @@ def run_pair(args, task, replicate):
             "round-2-treatment", surviving_mutants=format_mutants(mutation["tasks"]), test_command=command)}
         pair["prompt_sha256"] = {arm: hashlib.sha256(text.encode()).hexdigest() for arm, text in texts.items()}
         forks, pair["fork_history"] = run_forks(snapshot, first["image"], texts, order, attempts[-1]["session"],
-                                                task, args.stub)
+                                                task, args)
         if forks is None:
             return finish("missing")
-        pair["round_1"]["run_id"] = store(args, first, task, replicate, "round-1")
+        pair["round_1"]["run_id"] = store(args, first, task)
         for arm in order:
             collected = forks[arm]["collected"]
             pair[arm] = {"attempts": forks[arm]["attempts"], "dropped": collected["dropped"],
-                         "run_id": store(args, collected, task, replicate, arm)}
-        # After both forks, so that this work does not separate them.
-        if replicate == 1:
-            for arm in order:
-                (folder / f"mutation-{arm}.json").write_text(json.dumps(mutate(task, forks[arm]["collected"]["files"])))
+                         "run_id": store(args, collected, task)}
         return finish("complete")
     finally:
         harness.docker("rmi", "-f", snapshot, check=False)
@@ -366,13 +389,15 @@ def main():
     parser.add_argument("--out", type=pathlib.Path, required=True)
     parser.add_argument("--task", action="append")
     parser.add_argument("--replicates", type=int, default=DESIGN["replicates"])
+    parser.add_argument("--pilot", action="store_true", help="accept a pilot task list")
     parser.add_argument("--stub", type=pathlib.Path)
     args = parser.parse_args()
     args.stub = args.stub.read_text() if args.stub else None
     if not args.stub and not any(os.environ.get(name) for name in CREDENTIALS):
         parser.error(f"set {' or '.join(CREDENTIALS)}")
-    tasks = [t for t in read_tasks(args.tasks) if not args.task or t["task"] in args.task]
-    args.out.mkdir(parents=True, exist_ok=True)
+    tasks = [t for t in read_tasks(args.tasks, pilot=args.pilot) if not args.task or t["task"] in args.task]
+    for name in ("patches", "transcripts"):
+        (args.out / name).mkdir(parents=True, exist_ok=True)
     versions = prepare_infrastructure(args.stub)
     with (args.out / "versions.jsonl").open("a") as stream:
         stream.write(json.dumps({"started": now().isoformat(timespec="seconds"), **versions}) + "\n")

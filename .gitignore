@@ -5,3 +5,4 @@ work/
 __pycache__/
 *.pyc
 work-build.log
+.ruff_cache/

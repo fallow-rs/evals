@@ -10,6 +10,7 @@ Usage: manifest.py --qualification data/qualification --out data/tasks.json [--p
 
 import argparse
 import json
+import os
 import pathlib
 import sys
 
@@ -42,8 +43,27 @@ def select(folder, primary, reserve):
     return used, counts
 
 
-def read_tasks(path):
+def build(qualification, pilot):
+    if pilot:
+        rows = [json.loads(line) for f in sorted(qualification.glob("*.jsonl")) for line in f.read_text().splitlines()]
+        tasks, counts, status = [row for row in rows if row["qualified"]], {}, "pilot"
+    else:
+        data = json.loads((harness.STUDY / "data" / "corpus_selection.json").read_text())
+        used, counts = select(qualification, data["primary"], data["reserve"])
+        tasks = [task for rows in used.values() for task in rows]
+        enough = len(tasks) >= DESIGN["min_tasks"] and len(used) >= DESIGN["min_repositories"]
+        status = "ready" if enough else "abandoned"
+    if len({task["task"] for task in tasks}) != len(tasks):
+        raise SystemExit("a task occurs twice")
+    return {"status": status, "repositories": counts, "tasks": tasks}
+
+
+def read_tasks(path, *, pilot=False):
+    """Read the task list. Stop when it differs from the qualification results."""
     manifest = json.loads(path.read_text())
+    source = path.parent / manifest.pop("qualification")
+    if manifest != build(source, pilot):
+        raise SystemExit(f"{path} differs from the qualification results in {source}")
     if manifest["status"] == "abandoned":
         raise SystemExit("the study is abandoned: too few tasks qualify")
     return manifest["tasks"]
@@ -55,19 +75,12 @@ def main():
     parser.add_argument("--out", type=pathlib.Path, required=True)
     parser.add_argument("--pilot", action="store_true", help="take all results, without the minimums")
     args = parser.parse_args()
-    if args.pilot:
-        rows = [json.loads(line) for f in sorted(args.qualification.glob("*.jsonl")) for line in f.read_text().splitlines()]
-        tasks, counts = [row for row in rows if row["qualified"]], {}
-        status = "pilot"
-    else:
-        data = json.loads((harness.STUDY / "data" / "corpus_selection.json").read_text())
-        used, counts = select(args.qualification, data["primary"], data["reserve"])
-        tasks = [task for rows in used.values() for task in rows]
-        enough = len(tasks) >= DESIGN["min_tasks"] and len(used) >= DESIGN["min_repositories"]
-        status = "ready" if enough else "abandoned"
-    args.out.write_text(json.dumps({"status": status, "repositories": counts, "tasks": tasks}, indent=1) + "\n")
-    print(f"{status}: {len(tasks)} tasks from {len({task['repository'] for task in tasks})} repositories")
-    return 1 if status == "abandoned" else 0
+    manifest = build(args.qualification, args.pilot)
+    source = os.path.relpath(args.qualification, args.out.parent)
+    args.out.write_text(json.dumps({"qualification": source, **manifest}, indent=1) + "\n")
+    tasks = manifest["tasks"]
+    print(f"{manifest['status']}: {len(tasks)} tasks from {len({task['repository'] for task in tasks})} repositories")
+    return 1 if manifest["status"] == "abandoned" else 0
 
 
 if __name__ == "__main__":

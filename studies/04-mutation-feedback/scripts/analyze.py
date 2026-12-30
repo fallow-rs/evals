@@ -119,7 +119,8 @@ def sensitivity(pairs):
         return float((1 + (np.abs(null) >= abs(observed) - 1e-12).sum()) / (RESAMPLES + 1))
 
     left_out = [interval(np.delete(sums, i), np.delete(sizes, i)) for i in range(count)] if count > 2 else []
-    complete = [pair for pair in pairs if pair["mutation_complete"]]
+    partial = {pair["task"] for pair in pairs if not pair["mutation_complete"]}
+    complete = [pair for pair in pairs if pair["task"] not in partial]
     complete_groups = clusters(task_means(complete)) if complete else ([], [], [])
     return {
         "bootstrap_interval": np.percentile(bootstrap, [2.5, 97.5]).tolist(),
@@ -144,7 +145,7 @@ def unique(rows, *fields):
 def load_pairs(tasks, runs, judged):
     """One record per scheduled pair. The values of a missing pair are None."""
     results = unique(read_lines(judged), "run_id")
-    keys = unique(read_lines(runs / "key.jsonl"), "run_id")
+    used = set()
     scheduled = {f"{t['task']}__{n}": (t, n) for t in tasks for n in range(1, DESIGN["replicates"] + 1)}
     unknown = {path.name for path in (runs / "pairs").iterdir()} - set(scheduled)
     if unknown:
@@ -155,13 +156,16 @@ def load_pairs(tasks, runs, judged):
         pair = json.loads(path.read_text()) if path.exists() else {"status": "missing"}
         record = {"repository": task["repository"], "task": task["task"], "replicate": replicate, "difference": None,
                   "mutation_complete": pair.get("mutation", {}).get("completion") == "complete", "record": pair}
+        identity = (task["task"], task["repository"], replicate)
+        if path.exists() and (pair["task"], pair["repository"], pair["replicate"]) != identity:
+            raise SystemExit(f"{name}: the record belongs to another pair")
         if pair["status"] == "complete":
             for stage, part in (("round-1", "round_1"), ("control", "control"), ("treatment", "treatment")):
                 run_id = pair[part]["run_id"]
-                expected = {"run_id": run_id, "task": task["task"], "repository": task["repository"],
-                            "replicate": replicate, "stage": stage}
-                if keys.get((run_id,)) != expected:
-                    raise SystemExit(f"{name}: key.jsonl does not match {stage}")
+                submission = json.loads((runs / "submissions" / run_id / "submission.json").read_text())
+                if run_id in used or submission != {"task": task["task"]}:
+                    raise SystemExit(f"{name}: {stage} has the submission of another pair")
+                used.add(run_id)
                 if (run_id,) not in results:
                     raise SystemExit(f"{name}: {stage} has no judgement")
                 record[part] = results[(run_id,)]
@@ -256,7 +260,10 @@ def operations(runs, pairs):
                     repeats[key] = repeats.get(key, 0) + 1
     mutations = [pair["record"]["mutation"] for pair in pairs if "mutation" in pair["record"]]
     counts = {arm: [c for pair in pairs if (c := kill_counts(runs, pair, arm))] for arm in ARMS}
+    # A stop of the harness before the record of a pair leaves such submissions.
+    recorded = {pair[part]["run_id"] for pair in pairs if pair["difference"] is not None for part in ("round_1", *ARMS)}
     return {
+        "unrecorded_submissions": len({path.name for path in (runs / "submissions").iterdir()} - recorded),
         "scheduled_pairs": len(pairs), "missing_pairs": sum(pair["difference"] is None for pair in pairs),
         "round_outcomes": repeats, "fallback_pairs": sum(bool(pair["record"].get("fallback")) for pair in pairs),
         "mutation_seconds": sum(m["seconds"] for m in mutations), "mutation_cpu_seconds": sum(m["cpu_seconds"] or 0 for m in mutations),
@@ -298,13 +305,14 @@ def main():
     parser.add_argument("--runs", type=pathlib.Path)
     parser.add_argument("--judged", type=pathlib.Path)
     parser.add_argument("--out", type=pathlib.Path)
+    parser.add_argument("--pilot", action="store_true", help="accept a pilot task list")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
     if not (args.tasks and args.runs and args.judged):
         parser.error("--tasks, --runs and --judged are required")
-    pairs = load_pairs(read_tasks(args.tasks), args.runs, args.judged)
+    pairs = load_pairs(read_tasks(args.tasks, pilot=args.pilot), args.runs, args.judged)
     result = {"primary": primary(pairs), "secondary": secondary(args.runs, pairs), "operations": operations(args.runs, pairs)}
     if result["primary"]["repositories"] > 1:
         result["sensitivity"] = sensitivity(pairs)
