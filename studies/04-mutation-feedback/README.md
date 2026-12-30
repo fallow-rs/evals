@@ -17,9 +17,11 @@ Status: draft pre-registration. No agent run has started. Read
 - [`scripts/select_corpus.py`](scripts/select_corpus.py): the selection rule.
 - [`scripts/power.py`](scripts/power.py): the sample size simulation.
 - [`container/`](container): the image, the Vitest reporter of the judge, and the
-  network proxy.
+  gateway to the model API.
 - [`scripts/qualify.py`](scripts/qualify.py): finds the tasks and builds their
   trees.
+- [`scripts/manifest.py`](scripts/manifest.py): replaces repositories with too few
+  tasks and writes the task list.
 - [`scripts/run.py`](scripts/run.py): runs the agent and the mutation tests.
 - [`scripts/judge.py`](scripts/judge.py): scores the submissions without the arm.
 - [`scripts/analyze.py`](scripts/analyze.py): computes the verdict.
@@ -33,10 +35,12 @@ need numpy and scipy.
 ```sh
 cd studies/04-mutation-feedback
 docker build -t study04:base container
-python3 scripts/qualify.py --work-dir ../../work/study04 --out data/tasks
-python3 scripts/run.py --tasks data/tasks --out ../../work/runs
-python3 scripts/judge.py --tasks data/tasks --runs ../../work/runs --out ../../work/runs/judged.jsonl
-python3 scripts/analyze.py --runs ../../work/runs --judged ../../work/runs/judged.jsonl
+python3 scripts/test_judge.py
+python3 scripts/qualify.py --work-dir ../../work/study04 --out data/qualification
+python3 scripts/manifest.py --qualification data/qualification --out data/tasks.json
+python3 scripts/run.py --tasks data/tasks.json --out ../../work/runs
+python3 scripts/judge.py --tasks data/tasks.json --runs ../../work/runs --out ../../work/runs/judged.jsonl
+python3 scripts/analyze.py --tasks data/tasks.json --runs ../../work/runs --judged ../../work/runs/judged.jsonl
 ```
 
 `run.py --stub <script>` runs a shell script in place of the agent, so a test of

@@ -6,12 +6,11 @@ ones that meet the five conditions of the pre-registration. Each task gets two
 images, `study04/<task>:buggy` and `study04/<task>:fixed`. Runs no agent and no
 Fallow command.
 
-Usage: qualify.py --work-dir work/study04 --out data/tasks [--only owner/name] [--jobs 2]
+Usage: qualify.py --work-dir work/study04 --out data/qualification [--only owner/name]
        qualify.py --work-dir work/study04 --out work/pilot --pilot owner/name@<sha>
 """
 
 import argparse
-import concurrent.futures
 import hashlib
 import json
 import pathlib
@@ -21,7 +20,7 @@ import sys
 
 import harness
 import select_corpus
-from harness import Rejected, WORK
+from harness import Rejected
 
 INSTALL = {
     "pnpm-lock.yaml": "pnpm install --frozen-lockfile --ignore-scripts",
@@ -110,14 +109,15 @@ def build_trees(clone, change, image):
 
 
 def repeat(image, where, *, files=None, overlay=None):
+    """Run the tests in new containers. A suite stops at its first bad run."""
     reports = []
     for _ in range(harness.REPEATS):
         with harness.container(image) as box:
             if overlay:
                 box.write(overlay)
             reports.append(harness.run_vitest(box, where, files=files))
-            if files is None and not harness.all_pass(reports[-1]):
-                break
+        if files is None and harness.failure(reports[-1]):
+            break
     return reports
 
 
@@ -126,16 +126,15 @@ def check_suites(change, image):
         where = harness.test_command(box, change["package"])
     change["test_directory"], change["test_command"], change["test_scope"] = where
     for tree in ("buggy", "fixed"):
-        report = repeat(f"{image}:{tree}", where)[-1]
-        if not harness.all_pass(report):
-            failed = [c["title"] for c in report["cases"] if c["state"] == "failed"][:3]
-            detail = failed or [e["message"][:300] for e in report["module_errors"] + report["unhandled_errors"]][:2]
-            raise Rejected(4, f"{tree} tree: exit {report['code']}: {detail}")
+        reason = harness.failure(repeat(f"{image}:{tree}", where)[-1])
+        if reason:
+            raise Rejected(4, f"{tree} tree: {reason}")
     fixed = repeat(f"{image}:fixed", where, files=change["tests"], overlay=change["regression"])
     buggy = repeat(f"{image}:buggy", where, files=change["tests"], overlay=change["regression"])
-    regressions = harness.stable(fixed, harness.is_pass) & harness.stable(buggy, harness.is_valid_failure)
+    regressions = harness.detections(fixed, buggy)
     if not regressions:
-        raise Rejected(5, "no regression test case of the fix detects the change")
+        reasons = [harness.problem(report) for report in fixed + buggy if harness.problem(report)]
+        raise Rejected(5, f"no regression test case of the fix detects the change {reasons[:1]}")
     change["regressions"] = sorted(regressions)
 
 
@@ -186,7 +185,6 @@ def main():
     parser.add_argument("--out", type=pathlib.Path, required=True)
     parser.add_argument("--only", action="append", help="repository of the corpus")
     parser.add_argument("--pilot", help="owner/name@sha of a repository outside the corpus")
-    parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     data = json.loads((harness.STUDY / "data" / "corpus_selection.json").read_text())
@@ -196,19 +194,23 @@ def main():
         name, _, commit = args.pilot.partition("@")
         if name in corpus:
             parser.error(f"{name} is in the corpus")
-        repositories = [{"name": name, "commit": commit}]
+        repositories, reserves = [{"name": name, "commit": commit}], []
     else:
         wanted = args.only or data["primary"]
         repositories = [r for r in data["repositories"] if r["name"] in wanted and r["name"] in corpus]
+        reserves = [] if args.only else [r for r in data["repositories"] if r["name"] in data["reserve"]]
     lists = args.work_dir / "lists"
     lists.mkdir(parents=True, exist_ok=True)
 
-    with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        jobs = [pool.submit(run_repository, r["name"], seeded(select_corpus.list_candidates(r, lists)), args)
-                for r in repositories]
-        for job in jobs:
-            name, tasks, visited = job.result()
-            print(f"{name}: {tasks} tasks from {visited} candidates")
+    # A repository with too few tasks adds the next reserve to the queue.
+    queue = list(repositories)
+    while queue:
+        repository = queue.pop(0)
+        shas = seeded(select_corpus.list_candidates(repository, lists))
+        name, tasks, visited = run_repository(repository["name"], shas, args)
+        print(f"{name}: {tasks} tasks from {visited} candidates", flush=True)
+        if tasks < harness.CONFIG["design"]["min_tasks_per_repository"] and reserves:
+            queue.append(reserves.pop(0))
     return 0
 
 

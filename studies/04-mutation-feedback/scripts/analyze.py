@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Compute the verdict of Study 04 (requires numpy and scipy).
 
-Joins the judged submissions with key.jsonl, which holds the arms.
+The task list gives the scheduled pairs. A pair without a result in both arms is
+missing. The script stops when a stored submission has no judgement, or when the
+records disagree.
 
-Usage: analyze.py --runs work/runs --judged work/runs/judged.jsonl [--out results.json]
+Usage: analyze.py --tasks data/tasks.json --runs work/runs --judged work/runs/judged.jsonl [--out results.json]
        analyze.py --self-test
 """
 
@@ -15,8 +17,13 @@ import sys
 import numpy as np
 from scipy.stats import t as student_t
 
+import harness
+from manifest import read_tasks
+
 BOUND = 0.05
-MIN_TASKS, MIN_REPOSITORIES = 180, 18
+DESIGN = harness.CONFIG["design"]
+MIN_TASKS, MIN_REPOSITORIES = DESIGN["min_tasks"], DESIGN["min_repositories"]
+ARMS = ("control", "treatment")
 MISSING_LIMIT = 0.05
 SEED, RESAMPLES = 20261229, 10000
 
@@ -85,6 +92,8 @@ def primary(pairs, min_tasks=MIN_TASKS, min_repositories=MIN_REPOSITORIES):
         result["verdict"] = verdicts.pop() if len(verdicts) == 1 else "inconclusive"
     if len(means) < min_tasks or len(names) < min_repositories:
         result["verdict"] = "inconclusive"
+    if result["verdict"] == "informative null" and (low > 0 or high < 0):
+        result["note"] = "direction shown, below the smallest effect of interest"
     return result
 
 
@@ -122,74 +131,137 @@ def sensitivity(pairs):
     }
 
 
-def load_pairs(runs, judged):
-    results = {row["run_id"]: row for row in read_lines(judged)}
-    keys = {row["run_id"]: row for row in read_lines(runs / "key.jsonl")}
-    unjudged = sorted(set(keys) - set(results))
-    if unjudged:
-        raise SystemExit(f"{len(unjudged)} submissions have no judgement")
+def unique(rows, *fields):
+    index = {}
+    for row in rows:
+        key = tuple(row[field] for field in fields)
+        if key in index:
+            raise SystemExit(f"two records for {key}")
+        index[key] = row
+    return index
+
+
+def load_pairs(tasks, runs, judged):
+    """One record per scheduled pair. The values of a missing pair are None."""
+    results = unique(read_lines(judged), "run_id")
+    keys = unique(read_lines(runs / "key.jsonl"), "run_id")
+    scheduled = {f"{t['task']}__{n}": (t, n) for t in tasks for n in range(1, DESIGN["replicates"] + 1)}
+    unknown = {path.name for path in (runs / "pairs").iterdir()} - set(scheduled)
+    if unknown:
+        raise SystemExit(f"results of pairs that are not scheduled: {sorted(unknown)[:3]}")
     pairs = []
-    for path in sorted((runs / "pairs").glob("*/pair.json")):
-        pair = json.loads(path.read_text())
-        arms = {arm: results.get(pair.get(arm, {}).get("run_id")) for arm in ("control", "treatment")}
-        first = results.get(pair["round_1"].get("run_id"))
-        for arm, row in arms.items():
-            if row and keys[row["run_id"]]["stage"] != arm:
-                raise SystemExit(f"{path}: the arm of {row['run_id']} differs from key.jsonl")
-        both = all(arms.values())
-        pairs.append({
-            "repository": pair["repository"], "task": pair["task"], "replicate": pair["replicate"],
-            "difference": arms["treatment"]["detected"] - arms["control"]["detected"] if both else None,
-            "mutation_complete": pair.get("mutation", {}).get("completion") == "complete",
-            "fallback": pair.get("fallback"), "round_1": first, **arms,
-        })
+    for name, (task, replicate) in scheduled.items():
+        path = runs / "pairs" / name / "pair.json"
+        pair = json.loads(path.read_text()) if path.exists() else {"status": "missing"}
+        record = {"repository": task["repository"], "task": task["task"], "replicate": replicate, "difference": None,
+                  "mutation_complete": pair.get("mutation", {}).get("completion") == "complete", "record": pair}
+        if pair["status"] == "complete":
+            for stage, part in (("round-1", "round_1"), ("control", "control"), ("treatment", "treatment")):
+                run_id = pair[part]["run_id"]
+                expected = {"run_id": run_id, "task": task["task"], "repository": task["repository"],
+                            "replicate": replicate, "stage": stage}
+                if keys.get((run_id,)) != expected:
+                    raise SystemExit(f"{name}: key.jsonl does not match {stage}")
+                if (run_id,) not in results:
+                    raise SystemExit(f"{name}: {stage} has no judgement")
+                record[part] = results[(run_id,)]
+            record["difference"] = record["treatment"]["detected"] - record["control"]["detected"]
+        pairs.append(record)
     return pairs
 
 
-def arm_summary(pairs, arm):
-    rows = [(pair["round_1"], pair[arm]) for pair in pairs if pair["difference"] is not None]
-    return {
-        "detected": float(np.mean([row["detected"] for _, row in rows])),
-        "detected_any": float(np.mean([row["detected_any"] for _, row in rows])),
-        "gains": sum(row["detected"] > first["detected"] for first, row in rows),
-        "losses": sum(row["detected"] < first["detected"] for first, row in rows),
-        "fails_fixed_share": float(np.mean([not row["passes_fixed"] for _, row in rows])),
-        "unstable_cases": sum(row["unstable"] for _, row in rows),
-        "cases": sum(row["cases"] for _, row in rows),
+KILLED = {"killed", "timeout"}
+NOT_TESTED = {"runtime_error", "pending", "flaky", "compile_error"}
+
+
+def kill_counts(runs, pair, arm):
+    """What the final tests do to the open mutants of round 1 (replicate 1)."""
+    folder = runs / "pairs" / f"{pair['task']}__{pair['replicate']}"
+    final = folder / f"mutation-{arm}.json"
+    if not final.exists():
+        return None
+    report = json.loads(final.read_text())["report"] or {"mutants": []}
+    status = {mutant["mutant_id"]: mutant["status"] for mutant in report["mutants"]}
+    states = [status.get(mutant["mutant_id"]) for mutant in json.loads((folder / "mutation.json").read_text())["tasks"]]
+    return {"killed": sum(s in KILLED for s in states), "open": sum(s is not None and s not in KILLED | NOT_TESTED for s in states),
+            "not_tested": sum(s in NOT_TESTED for s in states), "unmatched": sum(s is None for s in states)}
+
+
+def kill_share(counts):
+    tested = counts["killed"] + counts["open"] if counts else 0
+    return counts["killed"] / tested if tested else None
+
+
+ADDED = {"lines": "", "ts_expect_error": "@ts-expect-error", "as_any": "as any", "module_mocks": "vi.mock("}
+
+
+def added_lines(runs, row, pattern):
+    text = (runs / "patches" / f"{row['run_id']}.patch").read_text()
+    return sum(line.startswith("+") and not line.startswith("+++") and pattern in line for line in text.splitlines())
+
+
+def last_attempt(pair, arm, field):
+    value = pair["record"][arm]["attempts"][-1]
+    for part in field.split("."):
+        value = (value or {}).get(part)
+    return value
+
+
+def secondary(runs, pairs):
+    """The mean of each arm, and the paired difference with the primary interval."""
+    metrics = {
+        "detected": lambda pair, arm: pair[arm]["detected"],
+        "detected_any": lambda pair, arm: pair[arm]["detected_any"],
+        "gained": lambda pair, arm: int(pair[arm]["detected"] > pair["round_1"]["detected"]),
+        "lost": lambda pair, arm: int(pair[arm]["detected"] < pair["round_1"]["detected"]),
+        "open_mutants_killed": lambda pair, arm: kill_share(kill_counts(runs, pair, arm)),
+        "fails_fixed": lambda pair, arm: int(not pair[arm]["passes_fixed"]),
+        "unstable_cases": lambda pair, arm: pair[arm]["unstable"] / pair[arm]["cases"] if pair[arm]["cases"] else None,
+        "turns": lambda pair, arm: last_attempt(pair, arm, "turns"),
+        "seconds": lambda pair, arm: last_attempt(pair, arm, "seconds"),
+        "input_tokens": lambda pair, arm: last_attempt(pair, arm, "usage.input_tokens"),
+        "cache_read_tokens": lambda pair, arm: last_attempt(pair, arm, "usage.cache_read_input_tokens"),
+        "cache_write_tokens": lambda pair, arm: last_attempt(pair, arm, "usage.cache_creation_input_tokens"),
+        "output_tokens": lambda pair, arm: last_attempt(pair, arm, "usage.output_tokens"),
+        **{f"added_{name}": lambda pair, arm, pattern=pattern: added_lines(runs, pair[arm], pattern)
+           for name, pattern in ADDED.items()},
     }
+    table = {}
+    for name, read in metrics.items():
+        rows = []
+        for pair in pairs:
+            if pair["difference"] is not None:
+                control, treatment = read(pair, "control"), read(pair, "treatment")
+                if control is not None and treatment is not None:
+                    rows.append({**pair, "control": control, "treatment": treatment, "difference": treatment - control})
+        sums, sizes, names = clusters(task_means(rows)) if rows else ([], [], [])
+        table[name] = {
+            "pairs": len(rows),
+            **{arm: float(np.mean([value for _, value in task_means([{**row, "difference": row[arm]} for row in rows])]))
+               if rows else None for arm in ARMS},
+            "difference": interval(sums, sizes) if len(names) > 1 else None,
+        }
+    return table
 
 
-KILLED = {"killed", "timeout", "runtime_error"}
-
-
-def kill_share(runs, pairs, arm):
-    """Share of the open mutants of round 1 that the final tests kill (replicate 1)."""
-    killed = found = unmatched = 0
+def operations(runs, pairs):
+    """Missing pairs, repeats, fallbacks, and the cost of the mutation runs."""
+    repeats = {}
     for pair in pairs:
-        folder = runs / "pairs" / f"{pair['task']}__{pair['replicate']}"
-        final = folder / f"mutation-{arm}.json"
-        if not final.exists():
-            continue
-        report = json.loads(final.read_text())["report"] or {"mutants": []}
-        status = {mutant["mutant_id"]: mutant["status"] for mutant in report["mutants"]}
-        for mutant in json.loads((folder / "mutation.json").read_text())["tasks"]:
-            state = status.get(mutant["mutant_id"])
-            unmatched += state is None
-            found += state is not None
-            killed += state in KILLED
-    return {"killed": killed, "matched": found, "unmatched": unmatched, "share": killed / found if found else None}
-
-
-def patch_counts(runs, pairs, arm):
-    patterns = {"lines": "", "ts_expect_error": "@ts-expect-error", "as_any": "as any", "module_mocks": "vi.mock("}
-    counts = dict.fromkeys(patterns, 0)
-    for pair in pairs:
-        if pair[arm]:
-            text = (runs / "patches" / f"{pair[arm]['run_id']}.patch").read_text()
-            added = [line for line in text.splitlines() if line.startswith("+") and not line.startswith("+++")]
-            for name, pattern in patterns.items():
-                counts[name] += sum(pattern in line for line in added)
-    return counts
+        history = [{"round_1": pair["record"].get("round_1", {}).get("attempts", [])}, *pair["record"].get("fork_history", [])]
+        for attempt_set in history:
+            for part, attempts in attempt_set.items():
+                for attempt in attempts:
+                    key = f"{part}: {attempt['outcome']}"
+                    repeats[key] = repeats.get(key, 0) + 1
+    mutations = [pair["record"]["mutation"] for pair in pairs if "mutation" in pair["record"]]
+    counts = {arm: [c for pair in pairs if (c := kill_counts(runs, pair, arm))] for arm in ARMS}
+    return {
+        "scheduled_pairs": len(pairs), "missing_pairs": sum(pair["difference"] is None for pair in pairs),
+        "round_outcomes": repeats, "fallback_pairs": sum(bool(pair["record"].get("fallback")) for pair in pairs),
+        "mutation_seconds": sum(m["seconds"] for m in mutations), "mutation_cpu_seconds": sum(m["cpu_seconds"] or 0 for m in mutations),
+        "open_mutants": {arm: {k: sum(c[k] for c in rows) for k in rows[0]} if rows else None for arm, rows in counts.items()},
+    }
 
 
 def self_test():
@@ -216,11 +288,13 @@ def self_test():
     lost = [{**p, "difference": None} if i % 2 else p for i, p in enumerate(pairs)]
     assert primary(lost, 0, 0)["verdict"] == "inconclusive"
     sensitivity(pairs)
+    assert "note" in primary([pair(f"r{g}", f"r{g}t{i}", int(i == 0 and g % 4 == 0)) for g in range(24) for i in range(10)])
     print("OK: self-test passed")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tasks", type=pathlib.Path)
     parser.add_argument("--runs", type=pathlib.Path)
     parser.add_argument("--judged", type=pathlib.Path)
     parser.add_argument("--out", type=pathlib.Path)
@@ -228,20 +302,13 @@ def main():
     args = parser.parse_args()
     if args.self_test:
         return self_test()
-    if not (args.runs and args.judged):
-        parser.error("--runs and --judged are required")
-    pairs = load_pairs(args.runs, args.judged)
-    result = {
-        "primary": primary(pairs),
-        "arms": {arm: {
-            **arm_summary(pairs, arm), "round_1_mutants": kill_share(args.runs, pairs, arm),
-            "added": patch_counts(args.runs, pairs, arm),
-        } for arm in ("control", "treatment")},
-        "fallback_pairs": sum(bool(pair["fallback"]) for pair in pairs),
-    }
+    if not (args.tasks and args.runs and args.judged):
+        parser.error("--tasks, --runs and --judged are required")
+    pairs = load_pairs(read_tasks(args.tasks), args.runs, args.judged)
+    result = {"primary": primary(pairs), "secondary": secondary(args.runs, pairs), "operations": operations(args.runs, pairs)}
     if result["primary"]["repositories"] > 1:
         result["sensitivity"] = sensitivity(pairs)
-    text = json.dumps(result, indent=2)
+    text = json.dumps(result, indent=2, allow_nan=False)
     if args.out:
         args.out.write_text(text + "\n")
     print(text)

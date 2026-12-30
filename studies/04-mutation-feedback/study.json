@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "04-mutation-feedback",
-  "title": "Effect of mutation feedback on the detection of historical bugs by agent-written tests",
+  "title": "Effect of mutation feedback on the detection of historical fixes by agent-written tests",
   "status": "preregistered",
   "design": "randomized",
   "role": "confirmatory",
@@ -52,5 +52,31 @@
     "kysely",
     "h3"
   ],
-  "frozen_files": {}
+  "frozen_files": {
+    "PREREGISTRATION.md": "f9d26a7e1ffc5a32277d2fb7acc56691625718cd7a191e224fb7a317087e5ca3",
+    "container/Dockerfile": "deb38a8a487a376c3675f7c7854c37678d4a5c718c3b4a4594982b5034160971",
+    "container/export-names.mjs": "3cc1c8261a585084048d789d2ab6b731aee58795ae59bd6d5e20b0bdf50a0906",
+    "container/gateway.mjs": "22f4de8a8def65ba6b6e38c6a9f07864623dac888bb4b0313c93069d620a2855",
+    "container/vitest-reporter.mjs": "145a39d04f6d7d08d9ce6f598cf13a4c7ef7403cf6a601824d2114aeff222dc0",
+    "container/vitest-runner.mjs": "5dd846fb6583ec19224f7163dd8386c49493871c86d9bab4f2c5ce35ecb7ff94",
+    "data/corpus_selection.json": "e4d74ca72dddf4d1a893cff820a902c03b4db23454614919340ea180fa201783",
+    "data/repository_screen.csv": "3aeb4788910a6fbb63d193c50f540ce5cc1371d6e5e4658093b69de41d547868",
+    "harness.json": "91f0c9b9dae3e6f842e28d26496368ba193ca8250abba4fee5dc98583fbc95f2",
+    "prompts/round-1.md": "2dee2f1290e2355250f47022a86538490ae29e8d991019397979d612d97de6d8",
+    "prompts/round-2-control.md": "7fbc18a1c7dabeaf6abb9de3dcf02d011d5a113a6c9bac9928b5c4d5e5cf5d14",
+    "prompts/round-2-treatment.md": "c624e27e3c7baa4cdc10769f9f921c61bfd28dc5dfd705ba9baf9e6ba7cce244",
+    "scripts/.ruff_cache/.gitignore": "9e3a60f1e6ec4ae60215c11d54b171392745ec25e9dded433d5bd921363af316",
+    "scripts/.ruff_cache/0.17.8/1087020845397662759": "50f3bd0992081c2d56c1c5340290b43030783d5294b010e49654267386fa05a9",
+    "scripts/.ruff_cache/0.17.8/16069372733907592107": "9cec6b66a945922a4c540fede4b56e0ab5957c4e79d15134bf1f4f105976ddb1",
+    "scripts/.ruff_cache/CACHEDIR.TAG": "5953156d7e0c564a427251316eaf26f8870e6483ae2197f916b630e4f93e31ae",
+    "scripts/analyze.py": "ce0fd219d5c31c3a994b571166170a38ad188b1fcd198f4be0e0df53748af09a",
+    "scripts/harness.py": "7b807eecc26c50b4ef01b8c985a47dde5350298ad7d8509b2a608385284d3bc2",
+    "scripts/judge.py": "7c37a8618ce0618090c0f64db3df4b2ce5397a0b7cbb3bc906bb75c5ebdd4c5c",
+    "scripts/manifest.py": "a3054ff353a6fbea3505ae575030fa4dee501b1e0f4f88181db71f08ff318d2a",
+    "scripts/power.py": "3a4534a72c580febef92a2a01e9cab914b743e336c3c5a1ac29a6b425cd7f668",
+    "scripts/qualify.py": "602a8b915da531b694ec2a6b2736e23f52721dbd5ac87a0ac83174adcaba3cbd",
+    "scripts/run.py": "f9fccf79408084a6873c0453dc51368c0457abbe8e04e971f8d5a4a8fd3f27f0",
+    "scripts/select_corpus.py": "d26ae7307f44d27ee8ba39ce7ef4c3f17c59cfbae83e0b8a7f5129e69a670068",
+    "scripts/test_judge.py": "8f63956cc435aeebc3a543abf5324c5697764ea5bee0e7222599c841cb779db5"
+  }
 }

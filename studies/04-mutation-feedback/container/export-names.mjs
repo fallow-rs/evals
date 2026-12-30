@@ -14,6 +14,11 @@ for (const file of process.argv.slice(2)) {
     console.error(`${file}: ${errors[0].message}`);
     process.exit(3);
   }
+  // The parser lists no exports for CommonJS.
+  if (!module.hasModuleSyntax) {
+    console.error(`${file}: not an ES module`);
+    process.exit(3);
+  }
   names[file] = module.staticExports
     .flatMap((statement) => statement.entries)
     .map((entry) => {

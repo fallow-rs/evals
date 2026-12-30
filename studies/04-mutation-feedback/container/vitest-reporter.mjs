@@ -1,60 +1,56 @@
-// Writes one record per test case to $STUDY_REPORT. The judge needs more than the
-// JSON reporter of Vitest gives: which phase of a test failed.
+// Writes one record per test case, and sets the controls of the judge on each
+// project of the workspace. A command-line option does not reach each project.
 import { writeFileSync } from "node:fs";
 import { relative } from "node:path";
 
-const TIMEOUT = /^(Test|Hook) timed out in /;
+// The variables are gone before a worker starts, so a test cannot read them.
+const { STUDY_REPORT: reportPath, STUDY_RUNNER: runnerPath } = process.env;
+delete process.env.STUDY_REPORT;
+delete process.env.STUDY_RUNNER;
 
-/** A test body failed only when each `beforeEach` hook of the test passed. */
-const failurePhase = (testCase, errors) => {
-  const hooks = testCase.task?.result?.hooks ?? {};
-  if (errors.some((error) => TIMEOUT.test(error.message ?? ""))) return "timeout";
-  if (hooks.beforeEach && hooks.beforeEach !== "pass") return "hook";
-  if (hooks.afterEach && hooks.afterEach !== "pass") return "hook";
-  return "body";
-};
+const describeError = ({ name, message }) => ({ name, message: String(message ?? "").slice(0, 2000) });
 
 export default class StudyReporter {
+  onInit(vitest) {
+    for (const { config, name } of vitest.projects) {
+      if (config.runner) throw new Error(`project ${name} has its own test runner`);
+      config.runner = runnerPath;
+    }
+    // Vitest reads some options from the workspace, not from the project.
+    for (const { config } of [vitest, ...vitest.projects]) {
+      config.retry = 0;
+      config.snapshotOptions.updateSnapshot = "none";
+    }
+  }
+
   onTestRunEnd(modules, unhandledErrors, reason) {
     const cases = [];
-    const moduleErrors = [];
+    const files = [];
     for (const module of modules) {
       const file = relative(process.cwd(), module.moduleId);
+      const project = module.project?.name ?? "";
       const seen = new Map();
-      for (const error of module.errors()) moduleErrors.push({ file, message: error.message });
-      for (const suite of module.children.allSuites()) {
-        for (const error of suite.errors()) moduleErrors.push({ file, message: error.message });
-      }
+      const suites = [...module.children.allSuites()];
+      const errors = [module, ...suites].flatMap((part) => part.errors()).map(describeError);
+      files.push({ file, project, state: module.state(), errors });
       for (const testCase of module.children.allTests()) {
         const title = testCase.fullName;
         const index = seen.get(title) ?? 0;
         seen.set(title, index + 1);
-        const result = testCase.result();
-        const errors = result.errors ?? [];
+        const { state, errors: caseErrors = [] } = testCase.result();
         cases.push({
           file,
-          project: module.project?.name ?? "",
+          project,
           title,
           index,
-          state: result.state,
-          ...(result.state === "failed"
-            ? {
-                phase: failurePhase(testCase, errors),
-                errors: errors.map((error) => ({
-                  name: error.name,
-                  message: String(error.message ?? "").slice(0, 2000),
-                })),
-              }
-            : {}),
+          state,
+          body: testCase.meta().studyBody ?? "not run",
+          retries: testCase.diagnostic()?.retryCount ?? 0,
+          errors: caseErrors.map(describeError),
         });
       }
     }
-    const report = {
-      reason,
-      cases,
-      module_errors: moduleErrors,
-      unhandled_errors: unhandledErrors.map((error) => ({ message: String(error.message) })),
-    };
-    writeFileSync(process.env.STUDY_REPORT, JSON.stringify(report));
+    const report = { reason, files, cases, unhandled_errors: unhandledErrors.map(describeError) };
+    writeFileSync(reportPath, JSON.stringify(report));
   }
 }

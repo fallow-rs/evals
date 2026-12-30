@@ -7,9 +7,10 @@ section in `RESULTS.md`, with a number, a date, the reason, and whether outcomes
 were known.
 
 The scripts in [`scripts/`](scripts) implement the rules below: `qualify.py`,
-`run.py`, `judge.py`, and `analyze.py`. The image in [`container/`](container)
-runs all project code. `study.json` records the SHA-256 of each prompt, script,
-data file, container file, and of `harness.json` before the tag.
+`manifest.py`, `run.py`, `judge.py`, and `analyze.py`. The image in
+[`container/`](container) runs all project code. `study.json` records the SHA-256
+of each prompt, script, data file, container file, and of `harness.json` before
+the tag.
 
 ## Question
 
@@ -39,10 +40,11 @@ Randomized, paired, two arms. The two arms share round 1.
    and writes tests for the target files.
 2. **Snapshot.** The harness stops the agent and stores the workspace and the
    session. It records a hash of both.
-3. **Mutation run.** `fallow mutation` runs in a separate copy, which is then
-   deleted. No report or cache enters an agent workspace.
-4. **Round 2, two forks.** Each fork starts from the snapshot with
-   `claude --resume <session> --fork-session`. The harness checks the hashes.
+3. **Mutation run.** `fallow mutation` runs on the task tree plus the test files
+   of round 1, in a separate container that is then deleted. No report or cache
+   enters an agent workspace.
+4. **Round 2, two forks.** Each fork starts from the snapshot with `claude
+   --resume <session> --fork-session`. The harness checks the hashes.
    - Control: [`prompts/round-2-control.md`](prompts/round-2-control.md).
    - Treatment: [`prompts/round-2-treatment.md`](prompts/round-2-treatment.md),
      the same request plus the list of open mutants.
@@ -52,7 +54,9 @@ constant, condition, or call. The control is therefore a strong plain baseline.
 
 Each task has 3 replicates, each with its own round 1. The treatment fork runs
 first when the first byte of SHA-256(`20261229:<task>:<replicate>`) is even. Both
-forks of a pair start within one hour.
+forks of a pair start within one hour and on the same UTC day. If they do not, the
+harness repeats both forks from the snapshot, up to 2 times, and discards the
+earlier forks unjudged. After that, the pair is missing.
 
 Both arms have the same model, tools, turn limit, and time limit per round
 ([`harness.json`](harness.json)). The treatment also gets more context and the
@@ -66,8 +70,9 @@ compute time of the mutation run. Both are reported as costs of the treatment.
 - Each fork runs in its own container with a clean home directory. There are no
   user settings, hooks, skills, plugins, MCP servers, or session memory. Agent
   instruction files and agent settings of the repository are removed in both arms.
-- Web tools are off, and the container reaches only the model API. The fix, its
-  tests, and the study files are never in the container.
+- Web tools are off. The container reaches only a gateway that forwards requests
+  to the model API. Only the gateway holds the credential. The fix, its tests, and
+  the study files are never in the container.
 - The workspace is a new Git repository with one commit and no upstream history.
 - The agent has no Fallow binary. No prompt names Fallow, a bug, or a study.
 - Fallow: version `4.1.0`, commit `79cb25b6b597cb95599d61d7afc10c332c29ffbb`.
@@ -122,14 +127,15 @@ Agent instruction files and agent settings are removed from both trees.
 The harness visits the candidates of a repository in the order of the SHA-256 of
 `04-mutation-feedback:<sha>`. It keeps the first 10 that meet each condition:
 
-1. All changed source and test files are in one package. This is the nearest
-   directory with a `package.json` that contains them all.
+1. All changed source and test files have the same nearest directory with a
+   `package.json`. This directory is the package.
 2. The dependencies of the parent install from its lockfile with install scripts
-   off.
+   off. This is the only step in which project files have internet access.
 3. The source change is at most 100 added plus removed lines. The changed files
-   export the same names in both trees, as Oxc parses them.
-4. The Vitest suite of the package passes 3 of 3 times on both trees, and each
-   run takes at most 5 minutes with 4 CPU cores. The existing tests thus miss the
+   are ES modules, and they export the same names in both trees, as Oxc parses
+   them.
+4. The Vitest suite of the package passes 3 of 3 times on both trees, and each run
+   takes at most 5 minutes with 4 CPU cores. The existing tests thus miss the
    change.
 5. With the test files of the fix added, at least one test case passes 3 of 3
    times on the fixed tree and has a valid failure (see "Judge") 3 of 3 times on
@@ -137,13 +143,16 @@ The harness visits the candidates of a repository in the order of the SHA-256 of
 
 The suite is `vitest run` in the directory of the package. When only the
 repository root has a Vitest or Vite configuration, the command starts there with
-the package as the filter. The harness turns retries and coverage off.
+the package as the filter. The harness turns off retries, coverage, and snapshot
+updates for each project of the workspace. A project with its own Vitest test
+runner fails condition 4.
 
 Qualification runs on a host without other load, because some suites depend on
 time. It runs no agent and no Fallow command. The study publishes both tree
 hashes per task, and each rejected candidate with its first failed condition.
 
 A repository with fewer than 5 tasks is replaced by the next reserve.
+`manifest.py` then writes the task list, and `run.py` accepts no other tasks.
 Replacement ends before the first agent run. The target is 240 tasks. When fewer
 than 180 tasks or 18 repositories qualify after all reserves, the study is
 `abandoned`, and the ledger records the reason.
@@ -172,24 +181,32 @@ treatment arm. The study reports how often this occurs.
 
 **Primary outcome:** `detected`, 1 or 0 per replicate and arm.
 
-The judge is the historical fix, not Fallow. The harness copies the files
-that the agent added or changed into clean copies of both trees. It copies only
-test files, their snapshots, and files in test directories (`test`, `tests`,
-`__tests__`, `__mocks__`, `fixtures`, `e2e`). It drops all other agent changes.
-Vitest runs the copied test files with retries and snapshot updates off. `detected` is 1 when both conditions are true:
+The judge is the historical fix, not Fallow. The harness copies the files that the
+agent added or changed into clean copies of both trees. It copies only test files,
+their snapshots, and files in test directories (`test`, `tests`, `__tests__`,
+`__mocks__`, `fixtures`, `e2e`). It drops all other agent changes, also the
+removal of a file. Vitest runs the copied test files with retries and snapshot
+updates off. `detected` is 1 when both conditions are true:
 
-1. All copied test files pass 3 of 3 times on the fixed tree.
+1. All copied test files pass 3 of 3 times on the fixed tree, and each has at
+   least one test case that passes.
 2. At least one test case in these files has a valid failure 3 of 3 times on the
    buggy tree.
 
 The original suite passes on both trees, so a case that fails on the buggy tree
-is a case that the agent added or changed.
+is a case that the agent added or changed, directly or through a support file.
 
-A test case is identified by its file, its full title, and its index among equal
-titles. A **valid failure** is an assertion failure, or an error that the test
-body throws. A load, collection, hook, or worker failure and a timeout are not
-valid failures. The reporter of the harness reads the state of the hooks from
-Vitest to separate them.
+A test case is identified by its Vitest project, its file, its full title, and its
+index among equal titles. A **valid failure** is an assertion failure, or an error
+that the test body throws. A load, collection, hook, or worker failure and a
+timeout are not valid failures. A test runner of the harness records the result of
+the test body apart from hooks and cleanup. `test_judge.py` checks this on Vitest
+4.0, 4.1, and 5.1. An error in a fixture that the test requests counts as an error
+of the body.
+
+A run is not valid evidence when it stops early, has an unhandled error, has a
+test file that does not load, or has a repeated test case. When one of the 6 runs
+is not valid evidence, `detected` is 0.
 
 The judge script gets a random run ID and no arm label. It stores the failure
 message of each case.
@@ -202,13 +219,17 @@ the bug.
 
 1. `detected` without condition 1 for the other test cases of the submission.
 2. Gains and losses of `detected` compared with the round 1 snapshot.
-3. Share of the round 1 open mutants, matched by `mutant_id`, that the final
-   tests kill. It uses replicate 1 only. Mutants without a match are reported
-   apart. Fallow computes this value, so it is only a manipulation check.
+3. Share of the round 1 open mutants, matched by `mutant_id`, that the final tests
+   kill. A timeout counts as a kill. It uses replicate 1 only. Mutants that have
+   no match or no test result are reported apart. Fallow computes this value, so
+   it is only a manipulation check.
 4. Share of submissions that fail condition 1, and of test cases with different
-   results in 3 runs.
+   results in 3 runs on the fixed tree.
 5. Added test lines, and added `@ts-expect-error`, `as any`, and module mocks.
 6. Tokens, turns, and wall time per round, and CPU time of the mutation run.
+
+The scripts keep the report of each judge run and the transcript of each agent
+round for an audit.
 
 ## Statistical analysis
 
@@ -231,8 +252,9 @@ test on `S_g`, a randomization test that swaps the arms within pairs, equal weig
 per repository, each repository left out once, and tasks with a complete mutation
 run only.
 
-**Missing pairs.** A pair is missing when either arm has no result after the
-retries below. A task without a complete pair is excluded. The minimum of 180
+**Missing pairs.** The task list gives the scheduled pairs. A pair is missing when
+either arm has no result after the retries below, or when the session of a round
+cannot be resumed. A task without a complete pair is excluded. The minimum of 180
 tasks and 18 repositories applies again after the runs. Below it, the verdict is
 `inconclusive`. When more than 5% of the pairs are missing, the analysis runs
 again with each missing difference set to -1 and to +1. The verdict is
@@ -241,18 +263,21 @@ again with each missing difference set to -1 and to +1. The verdict is
 ### Sample size
 
 [`scripts/power.py`](scripts/power.py) simulates the full verdict with unequal
-repository sizes, lost detections, failed mutation runs, and missing pairs.
+repository sizes, lost detections, failed mutation runs, and missing pairs. Each
+simulated study has at least 180 tasks. The table gives the share of the studies
+with the verdict `supported`.
 
-| True effect | `supported`, 24 repositories | `supported`, 18 repositories |
+| True effect | 24 repositories, 210 to 240 tasks | 20 repositories, 180 to 200 tasks |
 |---|---|---|
-| 0 points | 2% | 2% |
-| 3.4 points | 58% | 45% |
-| 4.5 points | 82% | 68% |
-| 5.2 points | 90% | 78% |
-| 6.2 points | 97% | 89% |
+| 0 points | 1% | 2% |
+| 3.4 points | 57% | 50% |
+| 4.5 points | 81% | 73% |
+| 5.1 points | 89% | 83% |
+| 6.2 points | 97% | 93% |
 
 With no true effect, the verdict is `informative null` in 92% of the simulations
-with 24 repositories. The variances are assumptions, so these values are a guide.
+with 24 repositories and in 83% with 20. An abandoned study is not in the table.
+The variances are assumptions, so these values are a guide.
 The sample size does not change after the first run.
 
 ## Decision rules
