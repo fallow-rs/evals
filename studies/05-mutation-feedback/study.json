@@ -66,7 +66,7 @@
     "prompts/round-2-control.md": "7fbc18a1c7dabeaf6abb9de3dcf02d011d5a113a6c9bac9928b5c4d5e5cf5d14",
     "prompts/round-2-treatment.md": "c624e27e3c7baa4cdc10769f9f921c61bfd28dc5dfd705ba9baf9e6ba7cce244",
     "scripts/analyze.py": "7806b8eafcb127874bef9e8d25de72a2a2e8d2ff056078135578d8b0f5bb4beb",
-    "scripts/harness.py": "3d4f5c3a6a5dd2304eda9409d18e3770cda6d2ebedadb75e3f547b65380c0d5a",
+    "scripts/harness.py": "41eb7f012856be3aaef31943397723773ad86a37dcc46f9f8a328ae3a1bf25ed",
     "scripts/judge.py": "05e29d81644e404b454c388358157722d60d284f40fe8532c0f2817bb9b3b6d7",
     "scripts/manifest.py": "1410c2dd49892575bf2929c4641418b22c061468e1e27d29947a32109efdc62a",
     "scripts/power.py": "5395e5c6bac037f8a853d252d4d10dfa134846261d22448ea60f54b5c7c5fa65",

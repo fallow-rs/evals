@@ -144,12 +144,14 @@ def reset_git(box):
     """Replace the history with one commit, and give each file the same time.
 
     No upstream data remains, and a time does not show which files changed.
+    The commit starts no background cleanup, because that still writes to .git
+    during the next step.
     """
     box.must(
         "rm -rf .git && git init -q -b main && echo node_modules >> .git/info/exclude"
         " && git ls-files -o -z --exclude-standard | xargs -0 touch -h -r .git/HEAD"
         " && git add -A && git -c user.name=dev -c user.email=dev@example.invalid"
-        " -c commit.gpgsign=false commit -q --no-verify -m 'Initial commit'"
+        " -c gc.auto=0 -c maintenance.auto=false -c commit.gpgsign=false commit -q --no-verify -m 'Initial commit'"
     )
     return box.must("git rev-parse 'HEAD^{tree}'").strip()
 
