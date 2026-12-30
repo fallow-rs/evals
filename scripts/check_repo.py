@@ -139,10 +139,11 @@ def check_studies(corpus_entries, errors):
         for corpus_name in meta.get("corpora", []):
             if corpus_name not in corpus_entries:
                 errors.append(f"{sid}: unknown corpus {corpus_name!r}")
-        if meta.get("status") == "frozen":
-            frozen = meta.get("frozen_files", {})
-            if not frozen:
-                errors.append(f"{sid}: frozen study must list frozen_files")
+        frozen = meta.get("frozen_files", {})
+        if meta.get("status") == "frozen" and not frozen:
+            errors.append(f"{sid}: frozen study must list frozen_files")
+        # A pre-registered study can list its inputs before its results exist.
+        if frozen:
             for rel, expected_hash in frozen.items():
                 if not SHA64_RE.match(str(expected_hash)):
                     errors.append(f"{sid}: invalid sha256 for {rel}")

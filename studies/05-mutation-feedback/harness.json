@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "writer": {
+    "cli": "claude",
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "max_turns_per_round": 40,
+    "timeout_seconds_per_round": 900,
+    "allowed_tools": ["Read", "Glob", "Grep", "Edit", "Write", "Bash"],
+    "disallowed_tools": ["WebFetch", "WebSearch", "Agent", "Skill"],
+    "network": "model API only"
+  },
+  "design": {
+    "tasks_per_repository": 10,
+    "min_tasks_per_repository": 5,
+    "min_tasks": 180,
+    "min_repositories": 18,
+    "replicates": 3,
+    "seed": 20261229,
+    "fork_window_minutes": 60
+  },
+  "mutation": {
+    "fallow_version": "4.1.0",
+    "max_mutants": 150,
+    "time_budget": "10m",
+    "concurrency": 4,
+    "max_listed_mutants": 40
+  },
+  "resources": {
+    "agent_container": { "cpus": 2, "memory_gb": 4, "max_parallel": 4 },
+    "mutation_container": { "cpus": 4, "memory_gb": 8, "max_parallel": 1 }
+  }
+}

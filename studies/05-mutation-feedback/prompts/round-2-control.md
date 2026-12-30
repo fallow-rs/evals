@@ -1,0 +1,8 @@
+Continue with the tests for the same files. Find behavior that the tests do not
+protect yet: a change to the code that would not make any test fail. Add or
+improve tests for it.
+
+Some changes cannot affect any valid input. Do not write a test for those.
+
+The same rules apply. Change only test files, and run the tests with:
+{{TEST_COMMAND}}

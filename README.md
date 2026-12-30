@@ -79,6 +79,10 @@ Read [`LEDGER.md`](LEDGER.md) for the full table.
   rate than same-file random mutable lines on all three estimands (-4.7 pp
   line, -6.9 pp commit hit, -4.0 pp mutant); all three hypotheses classify as
   `inconclusive` with no demonstrated positive lift.
+- [`studies/05-mutation-feedback/`](studies/05-mutation-feedback/README.md) (draft
+  pre-registration, randomized): tests whether surviving mutants help a coding
+  agent to write tests that detect more real, historical bugs than an equal
+  round of self-review. No agent run has started.
 
 ## Verify locally
 
