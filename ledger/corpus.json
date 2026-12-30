@@ -534,6 +534,36 @@
       "tuned_by": [],
       "spent_by": [],
       "notes": "Reserve repository of Study 04 (historical bug fixes in a Vitest project)."
+    },
+    "concurrently": {
+      "kind": "repository",
+      "source": "https://github.com/open-cli-tools/concurrently",
+      "commit": "5b7a92e956e11a7c0340f81f776a0ee25130ff39",
+      "role": "tuning",
+      "tuned_by": [
+        {
+          "ref": "studies/04-mutation-feedback",
+          "date": "2026-12-30",
+          "reason": "Harness test of the qualification, run, and judge scripts before the pre-registration; cannot confirm results of Study 04."
+        }
+      ],
+      "spent_by": [],
+      "notes": "Pilot repository of Study 04, outside its corpus."
+    },
+    "tanstack-table": {
+      "kind": "repository",
+      "source": "https://github.com/TanStack/table",
+      "commit": "fd32d8eaf8140fc2c1eba45fa923d50c171a0cf4",
+      "role": "tuning",
+      "tuned_by": [
+        {
+          "ref": "studies/04-mutation-feedback",
+          "date": "2026-12-30",
+          "reason": "Harness test of the qualification, run, and judge scripts before the pre-registration; cannot confirm results of Study 04."
+        }
+      ],
+      "spent_by": [],
+      "notes": "Pilot repository of Study 04, outside its corpus."
     }
   }
 }

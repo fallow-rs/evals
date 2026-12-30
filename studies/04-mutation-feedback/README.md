@@ -16,3 +16,28 @@ Status: draft pre-registration. No agent run has started. Read
   repositories and the result for each.
 - [`scripts/select_corpus.py`](scripts/select_corpus.py): the selection rule.
 - [`scripts/power.py`](scripts/power.py): the sample size simulation.
+- [`container/`](container): the image, the Vitest reporter of the judge, and the
+  network proxy.
+- [`scripts/qualify.py`](scripts/qualify.py): finds the tasks and builds their
+  trees.
+- [`scripts/run.py`](scripts/run.py): runs the agent and the mutation tests.
+- [`scripts/judge.py`](scripts/judge.py): scores the submissions without the arm.
+- [`scripts/analyze.py`](scripts/analyze.py): computes the verdict.
+
+## Run the study
+
+The host needs Docker, Python 3.10 or later, and a Claude credential in
+`CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`. `analyze.py` and `power.py` also
+need numpy and scipy.
+
+```sh
+cd studies/04-mutation-feedback
+docker build -t study04:base container
+python3 scripts/qualify.py --work-dir ../../work/study04 --out data/tasks
+python3 scripts/run.py --tasks data/tasks --out ../../work/runs
+python3 scripts/judge.py --tasks data/tasks --runs ../../work/runs --out ../../work/runs/judged.jsonl
+python3 scripts/analyze.py --runs ../../work/runs --judged ../../work/runs/judged.jsonl
+```
+
+`run.py --stub <script>` runs a shell script in place of the agent, so a test of
+the harness needs no model.

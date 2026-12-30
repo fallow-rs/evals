@@ -6,9 +6,10 @@ starts before that tag. Changes after the tag go to an append-only `Deviations`
 section in `RESULTS.md`, with a number, a date, the reason, and whether outcomes
 were known.
 
-The tag also needs the executable qualification, run, and judge scripts in
-`scripts/`. They implement the rules below. `study.json` records the SHA-256 of
-each prompt, script, data file, and of `harness.json` before the tag.
+The scripts in [`scripts/`](scripts) implement the rules below: `qualify.py`,
+`run.py`, `judge.py`, and `analyze.py`. The image in [`container/`](container)
+runs all project code. `study.json` records the SHA-256 of each prompt, script,
+data file, container file, and of `harness.json` before the tag.
 
 ## Question
 
@@ -116,6 +117,8 @@ only these two trees for qualification, agent runs, and judging:
 - the **buggy tree** is the parent of the fix;
 - the **fixed tree** is the parent plus only the source files of the fix.
 
+Agent instruction files and agent settings are removed from both trees.
+
 The harness visits the candidates of a repository in the order of the SHA-256 of
 `04-mutation-feedback:<sha>`. It keeps the first 10 that meet each condition:
 
@@ -132,7 +135,12 @@ The harness visits the candidates of a repository in the order of the SHA-256 of
    times on the fixed tree and has a valid failure (see "Judge") 3 of 3 times on
    the buggy tree. A fix that needs other changed files for this is rejected.
 
-Qualification runs no agent and no Fallow command. The study publishes both tree
+The suite is `vitest run` in the directory of the package. When only the
+repository root has a Vitest or Vite configuration, the command starts there with
+the package as the filter. The harness turns retries and coverage off.
+
+Qualification runs on a host without other load, because some suites depend on
+time. It runs no agent and no Fallow command. The study publishes both tree
 hashes per task, and each rejected candidate with its first failed condition.
 
 A repository with fewer than 5 tasks is replaced by the next reserve.
@@ -164,19 +172,24 @@ treatment arm. The study reports how often this occurs.
 
 **Primary outcome:** `detected`, 1 or 0 per replicate and arm.
 
-The judge is the historical fix, not Fallow. The harness copies the test files
-that the agent added or changed, and their snapshots, into clean copies of both
-trees. It drops all other agent changes. Vitest runs these files with
-retries and snapshot updates off. `detected` is 1 when both conditions are true:
+The judge is the historical fix, not Fallow. The harness copies the files
+that the agent added or changed into clean copies of both trees. It copies only
+test files, their snapshots, and files in test directories (`test`, `tests`,
+`__tests__`, `__mocks__`, `fixtures`, `e2e`). It drops all other agent changes.
+Vitest runs the copied test files with retries and snapshot updates off. `detected` is 1 when both conditions are true:
 
 1. All copied test files pass 3 of 3 times on the fixed tree.
-2. At least one test case that the agent added or changed has a valid failure 3
-   of 3 times on the buggy tree.
+2. At least one test case in these files has a valid failure 3 of 3 times on the
+   buggy tree.
+
+The original suite passes on both trees, so a case that fails on the buggy tree
+is a case that the agent added or changed.
 
 A test case is identified by its file, its full title, and its index among equal
 titles. A **valid failure** is an assertion failure, or an error that the test
 body throws. A load, collection, hook, or worker failure and a timeout are not
-valid failures.
+valid failures. The reporter of the harness reads the state of the hooks from
+Vitest to separate them.
 
 The judge script gets a random run ID and no arm label. It stores the failure
 message of each case.
@@ -259,8 +272,8 @@ An `informative null` with an interval that excludes 0 is published with the not
 - **Agent failure:** a run that reaches a limit is scored on the files that it
   left. A run without test changes scores 0.
 - **Infrastructure failure:** an API error, a rate limit, or a host failure
-  repeats that round from its snapshot, up to 3 times. The study reports each
-  repeat by arm and reason.
+  repeats that round from its snapshot, up to 3 times, after 1, 10, and 60
+  minutes. The study reports each repeat by arm and reason.
 - **Stop rule:** run all tasks one time and publish the result for each verdict.
   There is no interim analysis. The judge starts after the last agent run.
 - **Pilot:** a harness test can use at most 2 repositories outside this corpus.
