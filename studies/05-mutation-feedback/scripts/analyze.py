@@ -266,7 +266,7 @@ def operations(runs, pairs):
         "unrecorded_submissions": len({path.name for path in (runs / "submissions").iterdir()} - recorded),
         "scheduled_pairs": len(pairs), "missing_pairs": sum(pair["difference"] is None for pair in pairs),
         "round_outcomes": repeats, "fallback_pairs": sum(bool(pair["record"].get("fallback")) for pair in pairs),
-        "mutation_seconds": sum(m["seconds"] for m in mutations), "mutation_cpu_seconds": sum(m["cpu_seconds"] or 0 for m in mutations),
+        "mutation_seconds": sum(m["seconds"] or 0 for m in mutations), "mutation_cpu_seconds": sum(m["cpu_seconds"] or 0 for m in mutations),
         "open_mutants": {arm: {k: sum(c[k] for c in rows) for k in rows[0]} if rows else None for arm, rows in counts.items()},
     }
 

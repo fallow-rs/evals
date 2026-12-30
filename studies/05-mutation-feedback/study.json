@@ -53,7 +53,7 @@
     "h3"
   ],
   "frozen_files": {
-    "PREREGISTRATION.md": "3a77f99a339f313d2dd605690b71874178a8639d7ceb3b8560dbac99d0a8ce86",
+    "PREREGISTRATION.md": "b5d0a659aa87fc4047b71f4fdf2d81520662613548f00c808d9126b3a40181ed",
     "container/Dockerfile": "deb38a8a487a376c3675f7c7854c37678d4a5c718c3b4a4594982b5034160971",
     "container/export-names.mjs": "3cc1c8261a585084048d789d2ab6b731aee58795ae59bd6d5e20b0bdf50a0906",
     "container/gateway.mjs": "b85e13a1acdbdd12210a9b0db0f1922b5a79c57ea50cf61bbaa1cbaf56b71a1a",
@@ -65,13 +65,13 @@
     "prompts/round-1.md": "2dee2f1290e2355250f47022a86538490ae29e8d991019397979d612d97de6d8",
     "prompts/round-2-control.md": "7fbc18a1c7dabeaf6abb9de3dcf02d011d5a113a6c9bac9928b5c4d5e5cf5d14",
     "prompts/round-2-treatment.md": "c624e27e3c7baa4cdc10769f9f921c61bfd28dc5dfd705ba9baf9e6ba7cce244",
-    "scripts/analyze.py": "7806b8eafcb127874bef9e8d25de72a2a2e8d2ff056078135578d8b0f5bb4beb",
+    "scripts/analyze.py": "809e5d916cdf1c8517db6fb72dc2a61fc58813d1f6978d474635492f1038257d",
     "scripts/harness.py": "41eb7f012856be3aaef31943397723773ad86a37dcc46f9f8a328ae3a1bf25ed",
     "scripts/judge.py": "05e29d81644e404b454c388358157722d60d284f40fe8532c0f2817bb9b3b6d7",
     "scripts/manifest.py": "1410c2dd49892575bf2929c4641418b22c061468e1e27d29947a32109efdc62a",
     "scripts/power.py": "5395e5c6bac037f8a853d252d4d10dfa134846261d22448ea60f54b5c7c5fa65",
     "scripts/qualify.py": "d7315d831b31deac8d1b4a976a32e59c12bd7ad8b558fab7d31a78774d7c78d8",
-    "scripts/run.py": "062a96e2c2072b051d45eaaa66ff9339b5fdd95643703e2cf1d692e5774199cb",
+    "scripts/run.py": "09847efa29f2634e9ef162a9584448a3f61f8730e1fc546b4901884b7780c928",
     "scripts/select_corpus.py": "72b2e8fb487535f6b609ede53fe7c9a830f06bb6d273b5bae4fe9580d6d232ae",
     "scripts/test_judge.py": "8bf52c329c7dcfab9faa2a9e1d8efaa72dcc8d126d049c160e8f849753dcde7c"
   }

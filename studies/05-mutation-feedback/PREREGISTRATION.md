@@ -48,6 +48,7 @@ Randomized, paired, two arms. The two arms share round 1.
 3. **Mutation run.** `fallow mutation` runs on the task tree plus the test files
    of round 1, in a separate container that is then deleted. No report or cache
    enters an agent workspace.
+   Fallow starts in the directory of the test command.
 4. **Round 2, two forks.** Each fork starts from the snapshot with `claude
    --resume <session> --fork-session`. The harness checks the hashes.
    - Control: [`prompts/round-2-control.md`](prompts/round-2-control.md).
@@ -306,7 +307,8 @@ An `informative null` with an interval that excludes 0 is published with the not
   left. A run without test changes scores 0.
 - **Infrastructure failure:** an API error, a rate limit, or a host failure
   repeats that round from its snapshot, up to 3 times, after 1, 10, and 60
-  minutes. The study reports each repeat by arm and reason.
+  minutes. A mutation run repeats in the same way. After the last repeat, the pair is
+  missing. The study reports each repeat by arm and reason.
 - **Stop rule:** run all tasks one time and publish the result for each verdict.
   There is no interim analysis. The judge starts after the last agent run.
 - **Pilot:** a harness test can use at most 2 repositories outside this corpus.

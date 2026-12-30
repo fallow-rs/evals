@@ -43,5 +43,8 @@ python3 scripts/judge.py --tasks data/tasks.json --runs ../../work/runs --out ..
 python3 scripts/analyze.py --tasks data/tasks.json --runs ../../work/runs --judged ../../work/runs/judged.jsonl
 ```
 
+Use a Docker host that nothing else cleans up. `docker system prune` removes the
+task images, and the study cannot continue without them.
+
 `run.py --stub <script>` runs a shell script in place of the agent, so a test of
 the harness needs no model.

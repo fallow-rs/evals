@@ -21,6 +21,7 @@ import hashlib
 import json
 import os
 import pathlib
+import posixpath
 import re
 import shlex
 import sys
@@ -74,6 +75,8 @@ def prepare_infrastructure(stub):
         # Docker reads the value of the variable itself, so it is in no argument list.
         harness.docker("run", "-d", "--init", "--name", GATEWAY, "--cap-drop", "ALL", "-e", credential(),
                        "-e", f"STUDY_MODEL={WRITER['model']}", "--restart", "on-failure",
+                       # This keeps the volume in use, so that a cleanup of Docker does not remove it.
+                       "-v", f"{FALLOW_VOLUME}:/opt/fallow:ro",
                        harness.BASE_IMAGE, "node", "--input-type=module", "-e",
                        (STUDY / "container" / "gateway.mjs").read_text())
         check_isolation()
@@ -236,45 +239,54 @@ def store(args, collected, task):
     return run_id
 
 
-def mutate(task, files):
+def mutate(task, files, *, stub=None):
     """Run fallow mutation on the task tree with the test files of a submission.
 
-    Each fault gives a `failed` record, so that it cannot cause a second round of
-    the agent.
+    A fault of Fallow gives a `failed` record. A fault of the host, such as a lost
+    image, is no result of the study: it gives an error after the last repeat.
     """
-    started = time.monotonic()
-    record = {"exit_code": None, "cpu_seconds": None}
-    try:
-        with mutation_slot:
-            started = time.monotonic()
-            record.update(run_mutation(task, files, record))
-    except (RuntimeError, ValueError, KeyError, TypeError, AttributeError) as error:
-        record.update(completion="failed", error=repr(error)[-800:], tasks=[], report=None)
-    return {"seconds": round(time.monotonic() - started, 1), **record}
+    for wait in (0, *RETRY_WAITS):
+        time.sleep(0 if stub else wait)
+        record = {"exit_code": None, "seconds": None, "cpu_seconds": None}
+        try:
+            with mutation_slot:
+                result = run_mutation(task, files, record)
+            return {**record, **result}
+        except RuntimeError as error:
+            fault = error
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            return {**record, "completion": "failed", "error": repr(error)[-800:], "tasks": [], "report": None}
+    raise fault
 
 
 def run_mutation(task, files, record):
+    """Fallow starts in the directory of the test command, as the agent does."""
     resources = CONFIG["resources"]["mutation_container"]
-    report = "/tmp/report.json"
-    targets = " ".join(map(shlex.quote, task["sources"]))
+    report, cwd = "/tmp/report.json", task["test_directory"]
+    prefix = cwd[len(WORK):].strip("/")
+    targets = " ".join(shlex.quote(posixpath.relpath(path, prefix or ".")) for path in task["sources"])
     with harness.container(task["fixed_image"], cpus=resources["cpus"], memory_gb=resources["memory_gb"],
                            options=("-v", f"{FALLOW_VOLUME}:/opt/fallow:ro")) as box:
+        box.must(f"{FALLOW} --version | grep -qw {MUTATION['fallow_version']}")
         box.write(files)
         started = time.monotonic()
         record["exit_code"], out, err = box.exec(
-            f"{FALLOW} mutation {targets} --allow-dirty --format json --quiet --no-cache"
+            f"{FALLOW} mutation {targets} --root . --allow-dirty --format json --quiet --no-cache"
             f" --max-mutants {MUTATION['max_mutants']} --time-budget {MUTATION['time_budget']}"
-            f" --concurrency {MUTATION['concurrency']} -o {report}", seconds=1800)
+            f" --concurrency {MUTATION['concurrency']} -o {report}", cwd=cwd, seconds=1800)
         record["seconds"] = round(time.monotonic() - started, 1)
         cpu = re.search(r"usage_usec (\d+)", box.exec("cat /sys/fs/cgroup/cpu.stat")[1])
         record["cpu_seconds"] = round(int(cpu[1]) / 1e6, 1) if cpu else None
         missing, text, _ = box.exec(f"cat {report}")
         if missing:
-            raise RuntimeError((err or out)[-700:])
+            raise ValueError((err or out)[-700:])
         data = json.loads(text)
-        listing = json.loads(box.must(f"{FALLOW} mutation tasks --report {report} --format json --quiet"))["tasks"]
+        code, listing, err = box.exec(f"{FALLOW} mutation tasks --root . --report {report} --format json --quiet", cwd=cwd)
+        if code:
+            raise ValueError((err or listing)[-700:])
         # A stale entry has no source lines.
-        tasks = [t for t in listing if t.get("original_lines") is not None and t.get("mutated_lines") is not None]
+        tasks = [{**t, "file": posixpath.join(prefix, t["file"])} for t in json.loads(listing)["tasks"]
+                 if t.get("original_lines") is not None and t.get("mutated_lines") is not None]
         return {"completion": data["completion"]["status"], "error": None, "tasks": tasks, "report": data}
 
 
@@ -339,7 +351,7 @@ def final_mutations(args, task, folder, pair):
         if not target.exists():
             root = args.out / "submissions" / pair[arm]["run_id"] / "files"
             files = {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
-            write_json(target, mutate(task, files))
+            write_json(target, mutate(task, files, stub=args.stub))
 
 
 def run_pair(args, task, replicate):
@@ -376,7 +388,12 @@ def run_pair(args, task, replicate):
             return finish("missing")
         pair["round_1"].update(dropped=first["dropped"], snapshot=first["image"])
 
-        mutation = mutate(task, first["files"])
+        try:
+            mutation = mutate(task, first["files"], stub=args.stub)
+        except RuntimeError as error:
+            # The control prompt in both arms would hide the fault as a zero effect.
+            pair["mutation_fault"] = str(error)[-800:]
+            return finish("missing")
         write_json(folder / "mutation.json", mutation)
         pair["mutation"] = {k: mutation[k] for k in ("exit_code", "seconds", "cpu_seconds", "completion", "error")}
         pair["mutation"]["listed"] = min(len(mutation["tasks"]), MUTATION["max_listed_mutants"])
