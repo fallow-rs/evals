@@ -32,3 +32,12 @@ gold patches or source files from upstream benchmark datasets.
   - License: MIT
   - Derived fields used: per-task resolved run counts (`k`, `n`) and per-run
     aggregate counts.
+
+## Study 06: Rule-value trace screen (Stage A)
+
+- **SWE-PolyBench** (`AmazonScience/SWE-PolyBench`, Hugging Face)
+  - Source: https://huggingface.co/datasets/AmazonScience/SWE-PolyBench
+  - License: MIT
+  - Derived fields used: task identifiers, repository names, base commit
+    hashes, pull request numbers, language, task category, and patch-size /
+    file-level localization summary metrics (no gold patches redistributed).

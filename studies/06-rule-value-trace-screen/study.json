@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "06-rule-value-trace-screen",
+  "title": "Exploratory trace screen of clone-sibling and dead-code failure mechanisms on held-out JS/TS tasks",
+  "status": "preregistered",
+  "design": "observational",
+  "role": "exploratory",
+  "preregistered_on": "2026-12-31",
+  "completed_on": null,
+  "published_on": null,
+  "preregistration_commit": null,
+  "results_commit": null,
+  "timestamp_authority": "github_release_and_swh",
+  "fallow_version": "4.1.0",
+  "fallow_commit": "79cb25b6b597cb95599d61d7afc10c332c29ffbb",
+  "agent_generation": "OpenCode CLI v2.7.0 with opencode-go/deepseek-v4-pro (baseline control arm, no Fallow)",
+  "corpora": [
+    "swe-polybench-stage-a-screen-2026-12-31"
+  ],
+  "frozen_files": {
+    "PREREGISTRATION.md": "d62b855b3edd181e4c95c9c688b306bd8890c2d69f3c751e6a63d298b49ee339",
+    "prompts/baseline.md": "a78ee32e2a55e03cede215ab0a9acbac1e2b1c015c08d45bc47ba2bccf2d506f",
+    "scripts/analyze.py": "aef5a500630c2a02a0f88f0ebe82866ddbd9d232cc1dffe27a707a5236323b28",
+    "scripts/common.py": "2501cc1b191c0ebc152e3c137e0b343aff92438369c551370ace3d8dd5dc1408",
+    "scripts/run_traces.py": "fbc3f23af63643d5c73853ab406e749b0309671b047c45e2137dc932d94453e2",
+    "scripts/screen_static.py": "51cf5b41b434c4b6d63120490de9fd7cebf9a5e2e187936565b586679abe8401",
+    "scripts/test_pipeline.py": "38ef26e544f45f80a1745ad0f14bd098b263b71ae7ae15692c24164c255c4bb7"
+  }
+}

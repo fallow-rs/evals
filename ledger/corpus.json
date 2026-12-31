@@ -221,6 +221,15 @@
         "04-mutation-base-rate"
       ],
       "notes": "Fix commits with tests selected from TanStack/oracles manifests (packages/bug-search/bench) through 2026-12-09T00:00:00Z (max 5 per project). Fixed-line Fact (a) was previously measured in fallow benchmarks/mutation-signal.json (v3.55.0); no control base rate or prompt was tuned on these commits."
+    },
+    "swe-polybench-stage-a-screen-2026-12-31": {
+      "kind": "task_set",
+      "source": "https://huggingface.co/datasets/AmazonScience/SWE-PolyBench",
+      "commit": "d56445f9940eae4e9d2974ec66820c2f1d7754e6",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Deterministic Stage A screening subset (up to 30 eligible tasks per repo across 5 <=250 MB JS/TS repos: coder/code-server, prettier/prettier, serverless/serverless, sveltejs/svelte, tailwindlabs/tailwindcss; zero overlap with Study 01 or Studies 02-05). Preserves >900 unselected SWE-PolyBench JS/TS tasks untouched for future confirmatory Stage B studies."
     }
   }
 }
