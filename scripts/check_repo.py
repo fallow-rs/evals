@@ -139,10 +139,12 @@ def check_studies(corpus_entries, errors):
         for corpus_name in meta.get("corpora", []):
             if corpus_name not in corpus_entries:
                 errors.append(f"{sid}: unknown corpus {corpus_name!r}")
-        if meta.get("status") == "frozen":
+        if meta.get("status") == "frozen" or (
+            meta.get("status") == "abandoned" and meta.get("results_commit")
+        ):
             frozen = meta.get("frozen_files", {})
             if not frozen:
-                errors.append(f"{sid}: frozen study must list frozen_files")
+                errors.append(f"{sid}: {meta.get('status')} study must list frozen_files")
             for rel, expected_hash in frozen.items():
                 if not SHA64_RE.match(str(expected_hash)):
                     errors.append(f"{sid}: invalid sha256 for {rel}")
@@ -417,6 +419,42 @@ def reproduce_study04(errors):
         errors.append("study04[historical_v355_comparison]: mismatch")
 
 
+def reproduce_study07(errors):
+    import tempfile
+
+    study_dir = os.path.join(ROOT, "studies", "07-proven-dead-curve")
+    expected_json = os.path.join(study_dir, "results", "summary.json")
+    expected_csv = os.path.join(study_dir, "results", "curve.csv")
+    if not os.path.isfile(expected_json):
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run(
+            [
+                sys.executable,
+                os.path.join(study_dir, "scripts", "analyze.py"),
+                "--data-dir",
+                os.path.join(study_dir, "data"),
+                "--results-dir",
+                tmp,
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        if r.returncode != 0:
+            errors.append(f"study07: analyze.py failed: {r.stderr.strip()}")
+            return
+        with open(expected_json, encoding="utf-8") as fh:
+            e_sum = json.load(fh)
+        with open(os.path.join(tmp, "summary.json"), encoding="utf-8") as fh:
+            g_sum = json.load(fh)
+        if g_sum != e_sum:
+            errors.append("study07: reproduced summary.json does not match committed summary.json")
+        if os.path.isfile(expected_csv):
+            if sha256_file(os.path.join(tmp, "curve.csv")) != sha256_file(expected_csv):
+                errors.append("study07: reproduced curve.csv does not match committed curve.csv")
+
+
 def main():
     errors = []
     corpus_entries = check_corpus(errors)
@@ -429,6 +467,7 @@ def main():
         reproduce_study02(errors)
         reproduce_study03(errors)
         reproduce_study04(errors)
+        reproduce_study07(errors)
 
     if errors:
         for e in errors:

@@ -52,6 +52,9 @@ Read [`LEDGER.md`](LEDGER.md) for the full table.
 | 2026-12-30 | [04-mutation-base-rate](studies/04-mutation-base-rate/RESULTS.md) | `mutation-survivor (line base rate)` | deterministic | -4.7 pp (40.2% vs 44.8%, 0.90x; N=53) | -13.6 pp to +4.8 pp | 0.674 | **inconclusive** |
 | 2026-12-30 | [04-mutation-base-rate](studies/04-mutation-base-rate/RESULTS.md) | `mutation-survivor (commit hit base rate)` | deterministic | -6.9 pp (64.6% vs 71.5%, 0.90x; N=48) | -17.5 pp to +3.5 pp | 0.672 | **inconclusive** |
 | 2026-12-30 | [04-mutation-base-rate](studies/04-mutation-base-rate/RESULTS.md) | `mutation-survivor (mutant base rate)` | deterministic | -4.0 pp (29.8% vs 33.8%, 0.88x; N=53) | -11.6 pp to +3.9 pp | 0.674 | **inconclusive** |
+| 2027-01-01 | [07-proven-dead-curve](studies/07-proven-dead-curve/RESULTS.md) | `get_proven_dead (false-dead rate)` | deterministic | abandoned (stop rule) | n/a | n/a | **abandoned** |
+| 2027-01-01 | [07-proven-dead-curve](studies/07-proven-dead-curve/RESULTS.md) | `runtime never_called (false-cold rate)` | deterministic | abandoned (stop rule) | n/a | n/a | **abandoned** |
+| 2027-01-01 | [07-proven-dead-curve](studies/07-proven-dead-curve/RESULTS.md) | `get_proven_dead vs runtime never_called` | deterministic | abandoned (stop rule) | n/a | n/a | **abandoned** |
 
 ## Studies
 
@@ -79,6 +82,15 @@ Read [`LEDGER.md`](LEDGER.md) for the full table.
   rate than same-file random mutable lines on all three estimands (-4.7 pp
   line, -6.9 pp commit hit, -4.0 pp mutant); all three hypotheses classify as
   `inconclusive` with no demonstrated positive lift.
+- [`studies/07-proven-dead-curve/`](studies/07-proven-dead-curve/README.md) (abandoned, deterministic):
+  attempted to measure the false-dead curve of `get_proven_dead` and runtime
+  `never_called` across three containerized Node.js applications
+  (`prereg/07-proven-dead-curve`, `fallow 4.1.0`, `@fallow-cli/beacon@0.19.0`).
+  Abandoned before freezing after an independent cross-family audit confirmed
+  unexecuted Better Auth workloads in `uptime-kuma` and an unmatched `SIGINT`
+  shutdown handler in `audiobookshelf`, leaving fewer than 2 clean apps under
+  the pre-registered stop rule. Preserved diagnostic data and all audit
+  findings are published in [`RESULTS.md`](studies/07-proven-dead-curve/RESULTS.md).
 
 ## Verify locally
 

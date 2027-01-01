@@ -116,12 +116,19 @@
       "kind": "repository",
       "source": "https://github.com/louislam/uptime-kuma",
       "commit": "d35c3fafa1da1fe42d86de55e60632255fd9a225",
-      "role": "held_out",
-      "tuned_by": [],
-      "spent_by": [
-        "02-dead-code-lifecycle"
+      "role": "tuning",
+      "tuned_by": [
+        {
+          "ref": "studies/07-proven-dead-curve",
+          "date": "2027-01-01",
+          "reason": "Runtime coverage outcomes and server auth/static-matching behavior inspected during Study 07 (abandoned after cross-family audit); retired from future confirmatory studies."
+        }
       ],
-      "notes": "Pinned precision corpus Vue and Node app."
+      "spent_by": [
+        "02-dead-code-lifecycle",
+        "07-proven-dead-curve"
+      ],
+      "notes": "Pinned precision corpus Vue and Node app; retired to tuning after Study 07 audit."
     },
     "dokploy": {
       "kind": "repository",
@@ -235,19 +242,35 @@
       "kind": "repository",
       "source": "https://github.com/audiobookshelf/audiobookshelf",
       "commit": "d590a580e83909a1098dfd51d804e191274686a6",
-      "role": "held_out",
-      "tuned_by": [],
-      "spent_by": [],
-      "notes": "Held-out Node.js, Express, Socket.io, and SQLite media server (GPL-3.0); disjoint from fallow precision corpus."
+      "role": "tuning",
+      "tuned_by": [
+        {
+          "ref": "studies/07-proven-dead-curve",
+          "date": "2027-01-01",
+          "reason": "Runtime coverage outcomes, SIGINT shutdown handler, and ApiCacheManager behavior inspected during Study 07 (abandoned after cross-family audit); retired from future confirmatory studies."
+        }
+      ],
+      "spent_by": [
+        "07-proven-dead-curve"
+      ],
+      "notes": "Node.js, Express, Socket.io, and SQLite media server (GPL-3.0); retired to tuning after Study 07 audit."
     },
     "node-red": {
       "kind": "repository",
       "source": "https://github.com/node-red/node-red",
       "commit": "3d7a7c4b7432a52189bce4fc53fbdd8b8e281252",
-      "role": "held_out",
-      "tuned_by": [],
-      "spent_by": [],
-      "notes": "Held-out Node.js flow-based runtime and admin HTTP server (Apache-2.0); disjoint from fallow precision corpus."
+      "role": "tuning",
+      "tuned_by": [
+        {
+          "ref": "studies/07-proven-dead-curve",
+          "date": "2027-01-01",
+          "reason": "Runtime coverage outcomes and packages/node_modules workspace exclusion inspected during Study 07 (abandoned after cross-family audit); retired from future confirmatory studies."
+        }
+      ],
+      "spent_by": [
+        "07-proven-dead-curve"
+      ],
+      "notes": "Node.js flow-based runtime and admin HTTP server (Apache-2.0); retired to tuning after Study 07 audit."
     },
     "etherpad": {
       "kind": "repository",
