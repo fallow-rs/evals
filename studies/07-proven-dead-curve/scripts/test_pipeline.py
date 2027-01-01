@@ -2,10 +2,10 @@
 """End-to-end synthetic Docker smoke test for Study 07.
 
 Runs a synthetic Node.js HTTP server inside node:24-bookworm with the real
-@fallow-cli/beacon@0.19.0 package, real NODE_V8_COVERAGE, real SIGUSR2 flushes,
-real SIGTERM shutdown capture, real pinned fallow 4.1.0 static analysis, and
-analyze.py. Asserts exact capture of every phase, static-to-runtime join,
-completeness gating, and curve monotonicity before touching any held-out repo.
+@fallow-cli/beacon@0.19.0 package, real NODE_V8_COVERAGE, real file-triggered
+phase flushes, real SIGTERM shutdown capture, real pinned fallow 4.1.0 static
+analysis, and analyze.py. Asserts exact capture of every phase, static-to-runtime
+join, completeness gating, and curve monotonicity before touching any held-out repo.
 """
 
 from __future__ import annotations

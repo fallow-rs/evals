@@ -1,0 +1,4 @@
+app,repo,commit,status,fallow_version,beacon_version,normal_categories,total_functions,notes
+node-red,node-red/node-red,3d7a7c4b7432a52189bce4fc53fbdd8b8e281252,completed,4.1.0,0.19.0,6,1836,Node 24 pure JS server; 6 normal HTTP flows + admin/error/cron/SIGTERM.
+audiobookshelf,audiobookshelf/audiobookshelf,d590a580e83909a1098dfd51d804e191274686a6,completed,4.1.0,0.19.0,6,4201,"Node 24 tsc+sourceMap server (remapped=5505, fallback=6); 6 normal API categories + admin/error/cron/SIGTERM."
+uptime-kuma,louislam/uptime-kuma,d35c3fafa1da1fe42d86de55e60632255fd9a225,completed,4.1.0,0.19.0,6,1703,Node 26 tsx server; 6 normal HTTP categories + admin/error/cron/SIGTERM.

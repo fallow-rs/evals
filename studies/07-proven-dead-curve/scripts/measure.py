@@ -292,7 +292,11 @@ def match_static_status(
 # Beacon payload parsing
 # ---------------------------------------------------------------------------
 
-def normalize_runtime_path(raw_path: str, container_root: str = "/app") -> Optional[str]:
+def normalize_runtime_path(
+    raw_path: str,
+    container_root: str = "/app",
+    allow_workspace_node_modules: bool = False,
+) -> Optional[str]:
     p = raw_path.strip()
     if not p:
         return None
@@ -311,8 +315,25 @@ def normalize_runtime_path(raw_path: str, container_root: str = "/app") -> Optio
     else:
         rel = p
     rel = os.path.normpath(rel).replace("\\", "/")
-    if rel.startswith("../") or rel == "." or "node_modules/" in rel or rel.startswith("node_modules"):
+    if rel.startswith("../") or rel == ".":
         return None
+    if allow_workspace_node_modules:
+        if rel.startswith("node_modules/") or rel == "node_modules":
+            return None
+        # Allow first-party workspace packages under packages/node_modules/{@node-red,node-red}/
+        # but reject nested third-party node_modules inside them.
+        if "/node_modules/" in rel:
+            if not (
+                rel.startswith("packages/node_modules/@node-red/")
+                or rel.startswith("packages/node_modules/node-red/")
+            ):
+                return None
+            tail = rel.split("packages/node_modules/", 1)[1]
+            if "/node_modules/" in tail:
+                return None
+    else:
+        if "node_modules/" in rel or rel.startswith("node_modules"):
+            return None
     if TEST_PATH_RE.search(rel):
         return None
     return rel
@@ -322,6 +343,7 @@ def parse_beacon_files(
     file_paths: Sequence[str],
     container_root: str = "/app",
     resolver: Optional[SourceMapResolver] = None,
+    allow_workspace_node_modules: bool = False,
 ) -> Tuple[Dict[Tuple[str, str, int], int], Set[Tuple[str, str, int]], int]:
     """Parse real @fallow-cli/beacon transport:'fs' JSON batch files.
 
@@ -347,7 +369,11 @@ def parse_beacon_files(
             for fn in fns:
                 raw_records += 1
                 raw_path = str(fn.get("filePath") or "")
-                rel = normalize_runtime_path(raw_path, container_root=container_root)
+                rel = normalize_runtime_path(
+                    raw_path,
+                    container_root=container_root,
+                    allow_workspace_node_modules=allow_workspace_node_modules,
+                )
                 if rel is None:
                     continue
                 name = str(fn.get("functionName") or "")
@@ -361,7 +387,7 @@ def parse_beacon_files(
                 if resolver is not None:
                     rel, line = resolver.resolve(rel, line)
                     # Re-check exclusion after source-map resolution
-                    if "node_modules/" in rel or TEST_PATH_RE.search(rel):
+                    if (not allow_workspace_node_modules and "node_modules/" in rel) or TEST_PATH_RE.search(rel):
                         continue
                 hc = int(fn.get("hitCount") or 0)
                 key = (rel, name, line)
@@ -454,8 +480,10 @@ class ContainerBeaconSession:
 
     def flush_phase(self, phase: str, timeout_s: float = 25.0) -> List[str]:
         target_seq = self.ack_seq + 1
+        req_path = os.path.join(self.beacon_out_dir, f".flush-req-{target_seq}")
         ack_path = os.path.join(self.beacon_out_dir, f".flush-ack-{target_seq}.json")
-        run_cmd(["docker", "kill", "-s", "USR2", self.container_name], timeout=15)
+        with open(req_path, "w", encoding="utf-8") as fh:
+            fh.write(phase)
         deadline = time.time() + timeout_s
         while time.time() < deadline:
             if os.path.isfile(ack_path):
@@ -479,14 +507,26 @@ class ContainerBeaconSession:
         )
         return new_files
 
-    def shutdown_phase(self, timeout_s: float = 25.0) -> List[str]:
+    def shutdown_phase(self, timeout_s: float = 12.0) -> List[str]:
         run_cmd(["docker", "kill", "-s", "TERM", self.container_name], timeout=15, check=False)
-        r = run_cmd(["docker", "wait", self.container_name], timeout=int(timeout_s) + 5, check=False)
-        if r.returncode != 0:
+        exited = False
+        try:
+            r = run_cmd(["docker", "wait", self.container_name], timeout=int(timeout_s), check=False)
+            exited = r.returncode == 0
+        except subprocess.TimeoutExpired:
+            exited = False
+        prekill_files: List[str] = []
+        if not exited:
+            # App handled SIGTERM without exiting (for example, keep-alive sockets or child process).
+            # Trigger one explicit beacon flush to capture executed SIGTERM handlers before SIGKILL.
+            try:
+                prekill_files = self.flush_phase("heldout_shutdown_prekill", timeout_s=10.0)
+            except Exception:
+                pass
             run_cmd(["docker", "kill", self.container_name], timeout=10, check=False)
         time.sleep(0.3)
         now_files = self._list_payload_files()
-        new_files = sorted(now_files - self.seen_files)
+        new_files = sorted(set(prekill_files) | (now_files - self.seen_files))
         self.seen_files = now_files
         self.flush_log.append(
             {
@@ -543,12 +583,18 @@ def _aggregate_phase_into_records(
     static_prod: StaticIndex,
     static_default: StaticIndex,
     resolver: Optional[SourceMapResolver],
+    allow_workspace_node_modules: bool = False,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]]]:
     """Join parsed beacon files across phases with static indices into CSV rows."""
     parsed: Dict[str, Tuple[Dict[Tuple[str, str, int], int], Set[Tuple[str, str, int]], int]] = {}
     all_keys: Set[Tuple[str, str, int]] = set()
     for phase, files in phase_files.items():
-        h_map, obs_set, raw_n = parse_beacon_files(files, container_root="/app", resolver=resolver)
+        h_map, obs_set, raw_n = parse_beacon_files(
+            files,
+            container_root="/app",
+            resolver=resolver,
+            allow_workspace_node_modules=allow_workspace_node_modules,
+        )
         parsed[phase] = (h_map, obs_set, raw_n)
         all_keys.update(obs_set)
 
@@ -665,42 +711,42 @@ def run_node_red(work_dir: str, fallow_bin: str) -> Dict[str, Any]:
     with open(os.path.join(build_dir, "settings.js"), "w", encoding="utf-8") as fh:
         fh.write(settings_js)
 
-    # Seeded normal flows: 6 real HTTP-in/out normal workflow routes + 1 rare-path error route + 1 cron inject flow (disabled initially, enabled in cron phase)
+    # Seeded normal flows: 6 real HTTP-in/out normal workflow routes + 1 rare-path error route
     seed_flows = [
         {"id": "tab-normal", "type": "tab", "label": "Normal Flows"},
         # cat 1: health ping
-        {"id": "in-health", "type": "http in", "z": "tab-normal", "name": "health", "url": "/app/health", "method": "get", "wires": [["tpl-health"]]},
-        {"id": "tpl-health", "type": "template", "z": "tab-normal", "name": "health-tpl", "field": "payload", "format": "json", "template": "{\"ok\":true,\"service\":\"node-red\"}", "output": "json", "wires": [["out-health"]]},
-        {"id": "out-health", "type": "http response", "z": "tab-normal", "name": "out-health", "statusCode": "200", "wires": []},
+        {"id": "in-health", "type": "http in", "z": "tab-normal", "name": "ep-health", "url": "/app/health", "method": "get", "x": 100, "y": 60, "wires": [["tpl-health"]]},
+        {"id": "tpl-health", "type": "template", "z": "tab-normal", "name": "ep-health-tpl", "field": "payload", "format": "json", "template": "{\"ok\":true,\"service\":\"node-red\"}", "output": "json", "x": 300, "y": 60, "wires": [["out-health"]]},
+        {"id": "out-health", "type": "http response", "z": "tab-normal", "name": "ep-out-health", "statusCode": "200", "x": 500, "y": 60, "wires": []},
         # cat 2: echo json parser
-        {"id": "in-echo", "type": "http in", "z": "tab-normal", "name": "echo", "url": "/app/echo", "method": "post", "wires": [["chg-echo"]]},
-        {"id": "chg-echo", "type": "change", "z": "tab-normal", "name": "tag-echo", "rules": [{"t": "set", "p": "payload.echoed", "pt": "msg", "to": "true", "tot": "bool"}], "wires": [["out-echo"]]},
-        {"id": "out-echo", "type": "http response", "z": "tab-normal", "name": "out-echo", "statusCode": "200", "wires": []},
+        {"id": "in-echo", "type": "http in", "z": "tab-normal", "name": "ep-echo", "url": "/app/echo", "method": "post", "x": 100, "y": 120, "wires": [["chg-echo"]]},
+        {"id": "chg-echo", "type": "change", "z": "tab-normal", "name": "ep-tag-echo", "rules": [{"t": "set", "p": "payload.echoed", "pt": "msg", "to": "true", "tot": "bool"}], "x": 300, "y": 120, "wires": [["out-echo"]]},
+        {"id": "out-echo", "type": "http response", "z": "tab-normal", "name": "ep-out-echo", "statusCode": "200", "x": 500, "y": 120, "wires": []},
         # cat 3: switch router
-        {"id": "in-route", "type": "http in", "z": "tab-normal", "name": "route", "url": "/app/route", "method": "get", "wires": [["sw-route"]]},
-        {"id": "sw-route", "type": "switch", "z": "tab-normal", "name": "tier", "property": "req.query.tier", "propertyType": "msg", "rules": [{"t": "eq", "v": "pro", "vt": "str"}, {"t": "else"}], "outputs": 2, "wires": [["chg-pro"], ["chg-std"]]},
-        {"id": "chg-pro", "type": "change", "z": "tab-normal", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"tier\":\"pro\"}", "tot": "json"}], "wires": [["out-route"]]},
-        {"id": "chg-std", "type": "change", "z": "tab-normal", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"tier\":\"std\"}", "tot": "json"}], "wires": [["out-route"]]},
-        {"id": "out-route", "type": "http response", "z": "tab-normal", "name": "out-route", "statusCode": "200", "wires": []},
+        {"id": "in-route", "type": "http in", "z": "tab-normal", "name": "ep-route", "url": "/app/route", "method": "get", "x": 100, "y": 180, "wires": [["sw-route"]]},
+        {"id": "sw-route", "type": "switch", "z": "tab-normal", "name": "ep-tier", "property": "req.query.tier", "propertyType": "msg", "rules": [{"t": "eq", "v": "pro", "vt": "str"}, {"t": "else"}], "outputs": 2, "x": 300, "y": 180, "wires": [["chg-pro"], ["chg-std"]]},
+        {"id": "chg-pro", "type": "change", "z": "tab-normal", "name": "ep-pro", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"tier\":\"pro\"}", "tot": "json"}], "x": 480, "y": 160, "wires": [["out-route"]]},
+        {"id": "chg-std", "type": "change", "z": "tab-normal", "name": "ep-std", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"tier\":\"std\"}", "tot": "json"}], "x": 480, "y": 200, "wires": [["out-route"]]},
+        {"id": "out-route", "type": "http response", "z": "tab-normal", "name": "ep-out-route", "statusCode": "200", "x": 660, "y": 180, "wires": []},
         # cat 4: json stringify/parse transform
-        {"id": "in-json", "type": "http in", "z": "tab-normal", "name": "json", "url": "/app/json", "method": "post", "wires": [["node-json"]]},
-        {"id": "node-json", "type": "json", "z": "tab-normal", "action": "str", "property": "payload", "wires": [["out-json"]]},
-        {"id": "out-json", "type": "http response", "z": "tab-normal", "name": "out-json", "statusCode": "200", "wires": []},
+        {"id": "in-json", "type": "http in", "z": "tab-normal", "name": "ep-json", "url": "/app/json", "method": "post", "x": 100, "y": 260, "wires": [["node-json"]]},
+        {"id": "node-json", "type": "json", "z": "tab-normal", "name": "ep-json-node", "action": "str", "property": "payload", "x": 300, "y": 260, "wires": [["out-json"]]},
+        {"id": "out-json", "type": "http response", "z": "tab-normal", "name": "ep-out-json", "statusCode": "200", "x": 500, "y": 260, "wires": []},
         # cat 5: split/join batch
-        {"id": "in-batch", "type": "http in", "z": "tab-normal", "name": "batch", "url": "/app/batch", "method": "post", "wires": [["node-split"]]},
-        {"id": "node-split", "type": "split", "z": "tab-normal", "splt": "\\n", "spltType": "str", "arraySplt": 1, "arraySpltType": "len", "wires": [["node-join"]]},
-        {"id": "node-join", "type": "join", "z": "tab-normal", "mode": "auto", "wires": [["out-batch"]]},
-        {"id": "out-batch", "type": "http response", "z": "tab-normal", "name": "out-batch", "statusCode": "200", "wires": []},
+        {"id": "in-batch", "type": "http in", "z": "tab-normal", "name": "ep-batch", "url": "/app/batch", "method": "post", "x": 100, "y": 320, "wires": [["node-split"]]},
+        {"id": "node-split", "type": "split", "z": "tab-normal", "name": "ep-split", "splt": "\\n", "spltType": "str", "arraySplt": 1, "arraySpltType": "len", "x": 280, "y": 320, "wires": [["node-join"]]},
+        {"id": "node-join", "type": "join", "z": "tab-normal", "name": "ep-join", "mode": "auto", "x": 440, "y": 320, "wires": [["out-batch"]]},
+        {"id": "out-batch", "type": "http response", "z": "tab-normal", "name": "ep-out-batch", "statusCode": "200", "x": 600, "y": 320, "wires": []},
         # cat 6: function node computation + flow context write
-        {"id": "in-calc", "type": "http in", "z": "tab-normal", "name": "calc", "url": "/app/calc", "method": "post", "wires": [["fn-calc"]]},
-        {"id": "fn-calc", "type": "function", "z": "tab-normal", "name": "calc", "func": "const n = Number(msg.payload && msg.payload.n || 1); flow.set('lastN', n); msg.payload = { doubled: n * 2 }; return msg;", "outputs": 1, "wires": [["out-calc"]]},
-        {"id": "out-calc", "type": "http response", "z": "tab-normal", "name": "out-calc", "statusCode": "200", "wires": []},
+        {"id": "in-calc", "type": "http in", "z": "tab-normal", "name": "ep-calc", "url": "/app/calc", "method": "post", "x": 100, "y": 380, "wires": [["fn-calc"]]},
+        {"id": "fn-calc", "type": "function", "z": "tab-normal", "name": "ep-calc-fn", "func": "const n = Number(msg.payload && msg.payload.n || 1); flow.set('lastN', n); msg.payload = { doubled: n * 2 }; return msg;", "outputs": 1, "x": 300, "y": 380, "wires": [["out-calc"]]},
+        {"id": "out-calc", "type": "http response", "z": "tab-normal", "name": "ep-out-calc", "statusCode": "200", "x": 500, "y": 380, "wires": []},
         # Rare-path error flow (not called during normal traffic)
-        {"id": "in-err", "type": "http in", "z": "tab-normal", "name": "err", "url": "/app/boom", "method": "get", "wires": [["fn-err"]]},
-        {"id": "fn-err", "type": "function", "z": "tab-normal", "name": "boom", "func": "node.error('intentional eval error', msg); return null;", "outputs": 1, "wires": [[]]},
-        {"id": "catch-err", "type": "catch", "z": "tab-normal", "name": "catch-all", "scope": None, "uncaught": False, "wires": [["chg-err"]]},
-        {"id": "chg-err", "type": "change", "z": "tab-normal", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"caught\":true}", "tot": "json"}], "wires": [["out-err"]]},
-        {"id": "out-err", "type": "http response", "z": "tab-normal", "name": "out-err", "statusCode": "500", "wires": []},
+        {"id": "in-err", "type": "http in", "z": "tab-normal", "name": "ep-err", "url": "/app/boom", "method": "get", "x": 100, "y": 460, "wires": [["fn-err"]]},
+        {"id": "fn-err", "type": "function", "z": "tab-normal", "name": "ep-boom", "func": "node.error('intentional eval error', msg); return null;", "outputs": 1, "x": 300, "y": 460, "wires": [[]]},
+        {"id": "catch-err", "type": "catch", "z": "tab-normal", "name": "ep-catch-all", "scope": None, "uncaught": False, "x": 100, "y": 520, "wires": [["chg-err"]]},
+        {"id": "chg-err", "type": "change", "z": "tab-normal", "name": "ep-chg-err", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "{\"caught\":true}", "tot": "json"}], "x": 300, "y": 520, "wires": [["out-err"]]},
+        {"id": "out-err", "type": "http response", "z": "tab-normal", "name": "ep-out-err", "statusCode": "500", "x": 500, "y": 520, "wires": []},
     ]
     with open(os.path.join(build_dir, "flows.json"), "w", encoding="utf-8") as fh:
         json.dump(seed_flows, fh, indent=2)
@@ -719,6 +765,7 @@ ENV NODE_OPTIONS="--import /opt/fallow-beacon/preload.mjs"
 ENV FALLOW_BEACON_OUT_DIR=/data/beacon-out
 ENV FALLOW_PROJECT_ID={app}
 ENV FALLOW_COMMIT_SHA={sha}
+ENV FALLOW_ALLOW_WORKSPACE_NODE_MODULES=1
 EXPOSE 1880
 CMD ["node", "packages/node_modules/node-red/red.js", "--settings", "/data/nodered-user/settings.js", "--userDir", "/data/nodered-user"]
 """
@@ -838,6 +885,8 @@ CMD ["node", "packages/node_modules/node-red/red.js", "--settings", "/data/noder
                 "onceDelay": 0.2,
                 "payload": "tick",
                 "payloadType": "str",
+                "x": 100,
+                "y": 600,
                 "wires": [["dbg-cron"]],
             },
             {
@@ -851,6 +900,8 @@ CMD ["node", "packages/node_modules/node-red/red.js", "--settings", "/data/noder
                 "tostatus": False,
                 "complete": "payload",
                 "targetType": "msg",
+                "x": 320,
+                "y": 600,
                 "wires": [],
             },
         ]
@@ -871,7 +922,13 @@ CMD ["node", "packages/node_modules/node-red/red.js", "--settings", "/data/noder
         _docker_cleanup(cname)
 
     func_rows, ep_rows, flushes = _aggregate_phase_into_records(
-        app, phase_files, categories, static_prod, static_default, resolver=None
+        app,
+        phase_files,
+        categories,
+        static_prod,
+        static_default,
+        resolver=None,
+        allow_workspace_node_modules=True,
     )
     return {
         "app_meta": {
@@ -910,12 +967,19 @@ RUN git init . && git remote add origin {repo} && \\
     npm ci --no-audit --no-fund && \\
     npx tsc -p tsconfig.server.json --sourceMap
 {_write_beacon_install_snippet()}
-RUN mkdir -p /data/abs-config /data/abs-metadata /data/abs-books/AuthorOne/BookOne && \\
-    printf 'dummy audio placeholder' > /data/abs-books/AuthorOne/BookOne/metadata.txt
+RUN mkdir -p /data/abs-config /data/abs-metadata /data/abs-backups /data/abs-client /data/abs-books/AuthorOne/BookOne && \\
+    printf 'dummy audio placeholder' > /data/abs-books/AuthorOne/BookOne/metadata.txt && \\
+    node scripts/fetch-client-react-runtime.js --out /data/abs-client
 ENV NODE_ENV=production
 ENV PORT=13378
 ENV CONFIG_PATH=/data/abs-config
 ENV METADATA_PATH=/data/abs-metadata
+ENV BACKUP_PATH=/data/abs-backups
+ENV REACT_CLIENT_PATH=/data/abs-client
+ENV ROUTER_BASE_PATH=""
+ENV FFMPEG_PATH=/usr/bin/true
+ENV FFPROBE_PATH=/usr/bin/true
+ENV SKIP_BINARIES_CHECK=1
 ENV NODE_V8_COVERAGE=/data/v8-coverage
 ENV NODE_OPTIONS="--import /opt/fallow-beacon/preload.mjs"
 ENV FALLOW_BEACON_OUT_DIR=/data/beacon-out
@@ -999,7 +1063,14 @@ CMD ["node", "dist-server/index.js"]
         token = ""
         if st_login == 200:
             parsed_login = json.loads(login_body)
-            token = (parsed_login.get("user") or {}).get("token") or parsed_login.get("token") or ""
+            user_obj = parsed_login.get("user") or {}
+            token = (
+                user_obj.get("accessToken")
+                or user_obj.get("token")
+                or parsed_login.get("accessToken")
+                or parsed_login.get("token")
+                or ""
+            )
         auth_hdr = {"Authorization": f"Bearer {token}"} if token else {}
 
         # Create one seeded library during boot setup
@@ -1155,6 +1226,7 @@ RUN mkdir -p /data/kuma-data /app/dist && \\
     printf '<!doctype html><html><body>kuma</body></html>' > /app/dist/index.html
 ENV NODE_ENV=production
 ENV DATA_DIR=/data/kuma-data/
+ENV UPTIME_KUMA_DB_TYPE=sqlite
 ENV UPTIME_KUMA_PORT=3001
 ENV NODE_V8_COVERAGE=/data/v8-coverage
 ENV NODE_OPTIONS="--import /opt/fallow-beacon/preload.mjs"
@@ -1376,7 +1448,13 @@ setTimeout(() => process.exit(0), 15000);
         _docker_cleanup(cname)
 
     func_rows, ep_rows, flushes = _aggregate_phase_into_records(
-        app, phase_files, categories, static_prod, static_default, resolver=None
+        app,
+        phase_files,
+        categories,
+        static_prod,
+        static_default,
+        resolver=None,
+        allow_workspace_node_modules=False,
     )
     return {
         "app_meta": {
@@ -1510,7 +1588,13 @@ CMD ["node", "--require", "tsx/cjs", "node/server.ts"]
         _docker_cleanup(cname)
 
     func_rows, ep_rows, flushes = _aggregate_phase_into_records(
-        app, phase_files, categories, static_prod, static_default, resolver=None
+        app,
+        phase_files,
+        categories,
+        static_prod,
+        static_default,
+        resolver=None,
+        allow_workspace_node_modules=False,
     )
     return {
         "app_meta": {
@@ -1631,6 +1715,8 @@ def main() -> int:
             res = APP_RUNNERS[app](args.work_dir, fallow_bin)
             if res["app_meta"]["total_functions"] == 0:
                 raise RuntimeError(f"Beacon captured zero app functions for {app}")
+            if not res["episodes"]:
+                raise RuntimeError(f"Beacon captured zero normal episode observations for {app}")
             results.append(res)
             completed += 1
             print(
