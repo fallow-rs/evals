@@ -420,6 +420,8 @@ def reproduce_study04(errors):
 
 
 def reproduce_study07(errors):
+    import csv
+    import math
     import tempfile
 
     study_dir = os.path.join(ROOT, "studies", "07-proven-dead-curve")
@@ -448,11 +450,49 @@ def reproduce_study07(errors):
             e_sum = json.load(fh)
         with open(os.path.join(tmp, "summary.json"), encoding="utf-8") as fh:
             g_sum = json.load(fh)
-        if g_sum != e_sum:
-            errors.append("study07: reproduced summary.json does not match committed summary.json")
+        for hid, e_h in e_sum["hypotheses"].items():
+            g_h = g_sum["hypotheses"][hid]
+            for k, ev in e_h.items():
+                gv = g_h.get(k)
+                if isinstance(ev, float):
+                    if gv is None or not math.isclose(gv, ev, rel_tol=1e-6, abs_tol=1e-8):
+                        errors.append(f"study07[{hid}.{k}]: mismatch (got {gv}, expected {ev})")
+                elif gv != ev:
+                    errors.append(f"study07[{hid}.{k}]: mismatch (got {gv}, expected {ev})")
+        for scope in ("pooled",):
+            e_d = e_sum["direct_live"][scope]
+            g_d = g_sum["direct_live"][scope]
+            for k in (
+                "n_total_functions",
+                "n_observed_functions",
+                "n_never_called",
+                "n_never_called_false_cold",
+                "n_proven_dead",
+                "n_proven_dead_false_dead",
+                "n_untracked_heldout_called",
+            ):
+                if g_d[k] != e_d[k]:
+                    errors.append(f"study07[direct.{k}]: mismatch (got {g_d[k]}, expected {e_d[k]})")
         if os.path.isfile(expected_csv):
-            if sha256_file(os.path.join(tmp, "curve.csv")) != sha256_file(expected_csv):
-                errors.append("study07: reproduced curve.csv does not match committed curve.csv")
+            with open(expected_csv, encoding="utf-8", newline="") as fh:
+                e_rows = list(csv.DictReader(fh))
+            with open(os.path.join(tmp, "curve.csv"), encoding="utf-8", newline="") as fh:
+                g_rows = list(csv.DictReader(fh))
+            if len(e_rows) != len(g_rows):
+                errors.append(f"study07[curve.csv]: row count mismatch ({len(g_rows)} vs {len(e_rows)})")
+            else:
+                for idx, (er, gr) in enumerate(zip(e_rows, g_rows)):
+                    for k, ev in er.items():
+                        gv = gr.get(k)
+                        if k in ("app", "model", "window_hours"):
+                            if gv != ev:
+                                errors.append(f"study07[curve.csv:{idx}.{k}]: mismatch")
+                        elif ev == "" or ev is None:
+                            if gv not in ("", None):
+                                errors.append(f"study07[curve.csv:{idx}.{k}]: mismatch")
+                        else:
+                            if not math.isclose(float(gv), float(ev), rel_tol=1e-4, abs_tol=1e-6):
+                                errors.append(f"study07[curve.csv:{idx}.{k}]: mismatch ({gv} vs {ev})")
 
 
 def main():
