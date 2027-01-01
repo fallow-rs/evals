@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "07-proven-dead-curve",
+  "title": "False-dead curve of get_proven_dead and runtime never_called across observation windows and traffic models",
+  "status": "preregistered",
+  "design": "deterministic",
+  "role": "confirmatory",
+  "preregistered_on": "2027-01-01",
+  "completed_on": null,
+  "published_on": null,
+  "preregistration_commit": null,
+  "results_commit": null,
+  "timestamp_authority": "github_release_and_swh",
+  "fallow_version": "4.1.0",
+  "fallow_commit": "79cb25b6b597cb95599d61d7afc10c332c29ffbb",
+  "agent_generation": "none (deterministic zero-LLM containerized measurement with @fallow-cli/beacon@0.19.0)",
+  "corpora": [
+    "uptime-kuma",
+    "audiobookshelf",
+    "node-red"
+  ],
+  "frozen_files": {
+    "PREREGISTRATION.md": "29df4f4896eb593c24a1c8f359059ea88e3d67403b3bcf986b8a13a69ed32dfd",
+    "scripts/analyze.py": "0a74652bc35c5e42f1661a50beba8c76a22db022cef528d4e82e165ec1d02241",
+    "scripts/beacon-preload.mjs": "33702f9466490381f29bc556a43fc79964d18179d4215466d0d9ba01b02d934f",
+    "scripts/measure.py": "c9558d3b9da8bf6eda76b3ed884af91f288cde37932bb2ad390222bb7ed4ad90",
+    "scripts/proven_dead_eval.py": "26d9f4a76b59c6a76fcd3177674426ebc956927d9dfe3b13c287201a35a74720",
+    "scripts/test_pipeline.py": "34b817bb29fef22dc496e94745203065a059b8ae727ff37fd7e64bab6ea244bd"
+  }
+}

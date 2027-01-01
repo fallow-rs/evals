@@ -230,6 +230,33 @@
       "tuned_by": [],
       "spent_by": [],
       "notes": "Deterministic Stage A screening subset (up to 30 eligible tasks per repo across 5 <=250 MB JS/TS repos: coder/code-server, prettier/prettier, serverless/serverless, sveltejs/svelte, tailwindlabs/tailwindcss; zero overlap with Study 01 or Studies 02-05). Preserves >900 unselected SWE-PolyBench JS/TS tasks untouched for future confirmatory Stage B studies."
+    },
+    "audiobookshelf": {
+      "kind": "repository",
+      "source": "https://github.com/audiobookshelf/audiobookshelf",
+      "commit": "d590a580e83909a1098dfd51d804e191274686a6",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Held-out Node.js, Express, Socket.io, and SQLite media server (GPL-3.0); disjoint from fallow precision corpus."
+    },
+    "node-red": {
+      "kind": "repository",
+      "source": "https://github.com/node-red/node-red",
+      "commit": "3d7a7c4b7432a52189bce4fc53fbdd8b8e281252",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Held-out Node.js flow-based runtime and admin HTTP server (Apache-2.0); disjoint from fallow precision corpus."
+    },
+    "etherpad": {
+      "kind": "repository",
+      "source": "https://github.com/ether/etherpad",
+      "commit": "5332cc988ed32f35415ab9ad83a05b220db7324e",
+      "role": "held_out",
+      "tuned_by": [],
+      "spent_by": [],
+      "notes": "Pre-registered fallback held-out Node.js and TypeScript collaborative editor server (Apache-2.0); disjoint from fallow precision corpus."
     }
   }
 }
